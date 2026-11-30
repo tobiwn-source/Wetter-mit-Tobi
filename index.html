@@ -581,8 +581,9 @@ function rvLayer(i){const f=frames[i];if(!layers[i]){const g=gen;
   if(!map.hasLayer(layers[i]))layers[i].addTo(map);return layers[i]}
 /* DWD-Kurzfristvorhersage (Produkt RV: 1 km, 5 min, 2 h voraus) als Rohdaten über Bright Sky – ein schneller Abruf
    statt vieler fertig gerenderter Bilder. Das Gitter ist polarstereografisch; für die Karte wird je Bildpunkt einmal
-   ausgerechnet, welche Gitterzelle dort liegt. Gezeichnet wird im Browser in ein einziges Bild, das je Zeitschritt neu gefüllt wird. */
-const BSLUT=(()=>{const st=[[1,159,230,255,125],[3,110,200,255,170],[6,59,163,255,200],[12,30,120,240,215],[25,0,80,208,230],[50,0,50,160,238],[80,255,224,0,242],[125,255,150,0,246],[250,224,0,0,250],[500,176,0,138,255]],T=new Uint32Array(601);
+   ausgerechnet, welche Gitterzelle dort liegt. Gezeichnet wird im Browser in ein einziges Bild, das je Zeitschritt neu gefüllt wird.
+   Farbstufen (Einheit 0,01 mm je 5 min) entsprechen den Radar-Stufen 10…50 dBZ von RainViewer, damit Livebild und Vorhersage gleich aussehen. */
+const BSLUT=(()=>{const st=[[1,225,215,150,105],[3,136,221,238,175],[5,0,153,204,205],[11,0,119,170,218],[23,0,85,136,232],[47,255,238,0,240],[96,255,150,0,245],[200,238,0,0,250],[400,153,0,0,255]],T=new Uint32Array(601);
   for(let v=1;v<=600;v++){let c=st[0];for(const x of st)if(v>=x[0])c=x;T[v]=((c[4]<<24)|(c[3]<<16)|(c[2]<<8)|c[1])>>>0}return T})();
 let bs=null,bsL=null,bsTm;
 async function inflate(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();return new Uint16Array(buf,0,buf.byteLength>>1)}
