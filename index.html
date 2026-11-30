@@ -68,7 +68,7 @@ a{color:inherit}
 svg text{fill:var(--mut);font-size:11px}
 svg .v{font-size:11px;font-weight:600}
 /* Radar */
-#rad{position:absolute;inset:0}.basemap{filter:grayscale(1) contrast(.85) brightness(1.05)}#map{position:absolute;inset:0;background:var(--we)}
+#rad{position:absolute;inset:0}#rad.off{visibility:hidden;pointer-events:none}.basemap{filter:grayscale(1) contrast(.85) brightness(1.05)}#map{position:absolute;inset:0;background:var(--we)}
 .rc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:500;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px 10px;width:min(560px,calc(100% - 20px))}
 .rr{display:flex;align-items:center;gap:10px}
 .rr input{flex:1;padding:0;accent-color:#2a6db5;background:none}
@@ -132,7 +132,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 <div id="load" hidden><span id="lt">Lade Wetterdaten …</span></div>
 <div id="sum" hidden></div>
 <main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Wetterdiagramm"></svg></div>
-<div id="rad" hidden><div id="map"></div>
+<div id="rad" class="off"><div id="map"></div>
   <div class="rw" id="rw" hidden></div>
   <div class="rbar" id="rbar" hidden><div><b>Lädt Radardaten …</b> <span id="rbn"></span></div><div class="rbt"><i id="rbi"></i></div></div>
   <div class="rc">
@@ -280,7 +280,10 @@ function wake(){
   if(document.hidden)return;
   if(!busy&&Date.now()>=nextTry&&(!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
   else if(view==='h0'||view==='d16')draw();
-  if(view==='radar'&&map&&!timer&&frames.length&&Date.now()-framesAt>5*60e3)radar();
+  // Radar alle 5 min auffrischen, auch wenn gerade eine andere Ansicht offen ist – aber nicht, während jemand daran schiebt
+  // (im Mobilfunk nur, solange das Radar zu sehen ist; sonst lädt es beim Antippen frisch)
+  const cell=navigator.connection&&(navigator.connection.type==='cellular'||navigator.connection.saveData);
+  if(map&&!timer&&frames.length&&Date.now()-framesAt>5*60e3&&Date.now()-rTouch>90e3&&(view==='radar'||!cell))radar(view!=='radar');
   if(view==='globe'&&glb)globe();
 }
 
@@ -376,7 +379,7 @@ function render(){
   tabs();legend();status();
   const r=view==='radar',g=view==='globe';
   $('#mods').hidden=!(view==='d16'&&showMods);$('#mb').hidden=view!=='d16';$('#mb').textContent=showMods?'Modelle ausblenden':'Modelle';
-  $('#rad').hidden=!r;$('#gl').hidden=!g;$('#fig').hidden=r||g;$('#hint').hidden=r||g;
+  $('#rad').classList.toggle('off',!r);$('#gl').hidden=!g;$('#fig').hidden=r||g;$('#hint').hidden=r||g;
   if(!r)stop();
   if(r){$('#sum').hidden=true;radar()}else if(g){$('#sum').hidden=true;globe()}else draw()
 }
@@ -550,26 +553,30 @@ const ro=new ResizeObserver(()=>draw());ro.observe($('.wrap'));
      damit beim Zoomen nicht alle Zeitschritte gleichzeitig neu laden (Limit 100 Abrufe/Minute).
    - Vorhersage: DWD-Nowcast als Rohdaten (siehe rvFetch) – ein Abruf, gezeichnet wird im Browser. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',LAYER='dwd:Niederschlagsradar';
-let map=null,marker=null,frames=[],layers=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide;
+let map=null,marker=null,frames=[],layers=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide,rTouch=0,pendRv=null;
+/* Radar schon beim Öffnen der App vorbereiten (nicht im Datensparmodus), damit der Reiter ohne Wartezeit da ist */
+function preRadar(){if(view==='radar'||document.hidden||(navigator.connection&&navigator.connection.saveData))return;radar(true)}
 function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{
   const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
   const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function radar(){
-  windNow();
-  try{await loadLeaflet()}catch(e){$('#rt').textContent='Karte konnte nicht laden';return}
-  if(view!=='radar')return;
+/* bg = im Hintergrund vorbereiten: Karte, Livebild und Vorhersage laden, während eine andere Ansicht zu sehen ist */
+async function radar(bg){
+  if(!bg)windNow();
+  try{await loadLeaflet()}catch(e){if(!bg)$('#rt').textContent='Karte konnte nicht laden';return}
+  if(!bg&&view!=='radar')return;
   if(!map){
     map=L.map('map',{zoomControl:true,attributionControl:false,minZoom:4,maxZoom:12,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90}).setView([loc.lat,loc.lon],8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,className:'basemap'}).addTo(map);
     marker=L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',weight:2,fillColor:'#e4002b',fillOpacity:1}).addTo(map);mapKey=lkey(loc);
     // beim Zoomen/Verschieben ausgeblendete RainViewer-Zeitschritte abhängen (sie würden sonst alle neu laden)
-    map.on('zoomstart movestart',()=>{if(timer)return;frames.forEach((f,j)=>{if(f.src==='rv'&&j!==fi&&layers[j]&&map.hasLayer(layers[j]))map.removeLayer(layers[j])})});
-    // Vorhersage-Ausschnitt (800 km) nachholen, wenn die Karte weit verschoben wurde
-    map.on('moveend',()=>{clearTimeout(bsTm);if(bs&&!timer&&frames.some(f=>f.src==='bs')&&!bs.inner.contains(map.getCenter()))bsTm=setTimeout(bsMove,600)});
+    map.on('zoomstart movestart',()=>{if(view==='radar')rTouch=Date.now();if(timer)return;frames.forEach((f,j)=>{if(f.src==='rv'&&j!==fi&&layers[j]&&map.hasLayer(layers[j]))map.removeLayer(layers[j])})});
+    // Vorhersage-Ausschnitt nachholen, wenn die Karte weit verschoben oder weit herausgezoomt wurde
+    map.on('moveend',()=>{clearTimeout(bsTm);if(bs&&!timer&&frames.some(f=>f.src==='bs')&&(!bs.inner.contains(map.getCenter())||rvDist()>bs.dist*1.35))bsTm=setTimeout(bsMove,600)});
   }
   map.invalidateSize();
   if(lkey(loc)!==mapKey){map.setView([loc.lat,loc.lon],8);marker.setLatLng([loc.lat,loc.lon]);mapKey=lkey(loc)}
   if(!frames.length||Date.now()-framesAt>5*60e3)await loadFrames();
+  if(!bg&&view==='radar'&&pendRv)pendRv();
 }
 function prog(){const el=$('#rbar');clearTimeout(ldHide);
   if(ldT&&ldD>=ldT){$('#rbi').style.width='100%';$('#rbn').textContent='fertig';ldHide=setTimeout(()=>el.hidden=true,600);return}
@@ -587,10 +594,10 @@ const BSLUT=(()=>{const st=[[1,225,215,150,105],[3,136,221,238,175],[5,0,153,204
   for(let v=1;v<=600;v++){let c=st[0];for(const x of st)if(v>=x[0])c=x;T[v]=((c[4]<<24)|(c[3]<<16)|(c[2]<<8)|c[1])>>>0}return T})();
 let bs=null,bsL=null,bsTm;
 async function inflate(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();return new Uint16Array(buf,0,buf.byteLength>>1)}
-async function rvFetch(lat,lon){
+async function rvFetch(lat,lon,dist){
   if(!window.DecompressionStream)throw new Error('nicht unterstützt');
   const iso=d=>d.toISOString().slice(0,16),n=Date.now();
-  const j=await getJSON(`https://api.brightsky.dev/radar?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&distance=400000&tz=Etc/UTC&date=${iso(new Date(n-20*60e3))}&last_date=${iso(new Date(n+130*60e3))}`,12000);
+  const j=await getJSON(`https://api.brightsky.dev/radar?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&distance=${dist}&tz=Etc/UTC&date=${iso(new Date(n-20*60e3))}&last_date=${iso(new Date(n+130*60e3))}`,12000);
   const R=(j.radar||[]).map(f=>({t:new Date(f.timestamp),run:+new Date(String(f.source).split('::')[2]),b:f.precipitation_5})).filter(f=>!isNaN(f.t)&&f.b).sort((x,y)=>x.t-y.t);
   if(!R.length||!j.bbox||!j.geometry){const e=new Error('keine Radardaten');e.api=true;throw e}
   const runs=R.map(f=>f.run).filter(x=>!isNaN(x)),t0=runs.length?Math.max(...runs):+R[0].t;
@@ -603,13 +610,13 @@ async function rvFetch(lat,lon){
   const idx=new Int32Array(w*h);
   for(let y=0;y<h;y++){const la=2*Math.atan(Math.exp(yT-(y+.5)/h*(yT-yB)))-Math.PI/2,rho=k*tf(Math.sin(la));
     for(let x=0;x<w;x++){const c=Math.round((543196.83521776402+rho*sn[x])/1000)-left,r=Math.round((rho*cs[x]-3622588.8619310018)/1000)-top;idx[y*w+x]=c>=0&&c<W&&r>=0&&r<Hh?r*W+c:-1}}
-  return{R,t0,w,h,idx,bounds:[[latS,lonW],[latN,lonE]]}}
+  return{R,t0,w,h,idx,dist,bounds:[[latS,lonW],[latN,lonE]]}}
 function bsDraw(d){const o=bs.out,ix=bs.idx,n=d.length;for(let p=0;p<ix.length;p++){const i=ix[p],v=i<0||i>=n?0:d[i];o[p]=v?BSLUT[v>600?600:v]:0}bs.cx.putImageData(bs.im,0,0)}
 /* Vorhersage-Zeitschritte (alle 10 min) an die Bildfolge anhängen; ersetzt eine frühere Vorhersage */
 function addFc(r,g){
   if(bsL){map.removeLayer(bsL);bsL=null}
   const cv=document.createElement('canvas');cv.width=r.w;cv.height=r.h;const cx=cv.getContext('2d'),im=cx.createImageData(r.w,r.h);
-  bs={idx:r.idx,cx,im,out:new Uint32Array(im.data.buffer),inner:L.latLngBounds(r.bounds).pad(-.28)};
+  bs={idx:r.idx,cx,im,out:new Uint32Array(im.data.buffer),inner:L.latLngBounds(r.bounds).pad(-.28),dist:r.dist};
   const Cv=L.ImageOverlay.extend({_initImage(){const c=this._image=this._url;c.classList.add('leaflet-image-layer');if(this._zoomAnimated)c.classList.add('leaflet-zoom-animated');c.onselectstart=L.Util.falseFn;c.onmousemove=L.Util.falseFn}});
   bsL=new Cv(cv,r.bounds,{opacity:0}).addTo(map);
   const keepT=frames[fi]?+frames[fi].t:0,cut=frames.findIndex(f=>f.src==='bs');if(cut>=0){frames.length=cut;layers.length=cut}
@@ -620,15 +627,17 @@ function addFc(r,g){
   ldT=frames.length;ldD=frames.filter(f=>f.ok).length;$('#rs').max=frames.length-1;prog();show(fi);
   for(const f of frames)if(f.src==='bs'&&!f.d)inflate(f.b).then(d=>{if(g!==gen)return;f.d=d;f.b=null;done(g,f)},()=>done(g,f));
 }
+/* halbe Kantenlänge des Vorhersage-Ausschnitts: 1,6-fache halbe Bilddiagonale, 200…450 km */
+const rvDist=()=>Math.max(200,Math.min(450,Math.ceil(map.getCenter().distanceTo(map.getBounds().getNorthEast())/1000*1.6/50)*50))*1000;
 async function bsMove(){
-  const g=gen,c=map.getCenter();let r;try{r=await rvFetch(c.lat,c.lng)}catch(e){return}
-  if(g===gen&&view==='radar'&&!timer)addFc(r,g)}
+  const g=gen,c=map.getCenter();let r;try{r=await rvFetch(c.lat,c.lng,rvDist())}catch(e){return}
+  if(g===gen&&!timer)addFc(r,g)}
 let loadingP=null;
 function loadFrames(){if(!loadingP)loadingP=_loadFrames().finally(()=>loadingP=null);return loadingP}
 async function _loadFrames(){
   const g=++gen;ldT=0;ldD=0;prog();stop();
   layers.forEach(l=>l&&map.removeLayer(l));frames=[];layers=[];
-  const c=map.getCenter(),fcP=rvFetch(c.lat,c.lng).then(r=>({r}),e=>({e}));
+  const c=map.getCenter(),fcP=rvFetch(c.lat,c.lng,rvDist()).then(r=>({r}),e=>({e}));
   let rv=null;try{rv=await getJSON('https://api.rainviewer.com/public/weather-maps.json',10000)}catch(e){}
   if(g!==gen)return;
   // 1) Livebild sofort: letzte Stunde in 20-min-Schritten (RainViewer)
@@ -639,7 +648,9 @@ async function _loadFrames(){
     // übrige Zeitschritte erst nachladen, wenn das Livebild da ist – nacheinander
     const rest=frames.map((_,i)=>i).filter(i=>i!==fi).reverse();
     const nextRv=()=>{if(g!==gen)return;const i=rest.shift();if(i==null)return;const l=rvLayer(i);if(frames[i].ok)return nextRv();l.once('load',()=>setTimeout(nextRv,150))};
-    layers[fi].once('load',nextRv)}
+    // beim Vorladen im Hintergrund nur das aktuelle Bild; die älteren erst, wenn das Radar zu sehen ist (spart Daten)
+    pendRv=()=>{pendRv=null;if(g===gen)nextRv()};
+    layers[fi].once('load',()=>{if(view==='radar'&&pendRv)pendRv()})}
   // 2) Vorhersage: DWD-Rohdaten; außerhalb des DWD-Gebiets gibt es keine; nur wenn der Abruf scheitert, die langsamen DWD-Bilder
   const fc=await fcP;if(g!==gen)return;
   framesAt=Date.now();
@@ -678,8 +689,8 @@ function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=t
   if(!h||h.w==null){el.hidden=true;return}const g=h.g??h.w;
   el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind jetzt <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`;el.hidden=false}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶'}
-$('#rs').addEventListener('input',e=>{stop();show(+e.target.value)});
-$('#rp').onclick=()=>{if(timer){stop();return}if(!frames.length)return;$('#rp').textContent='❚❚';
+$('#rs').addEventListener('input',e=>{rTouch=Date.now();stop();show(+e.target.value)});
+$('#rp').onclick=()=>{rTouch=Date.now();if(timer){stop();return}if(!frames.length)return;$('#rp').textContent='❚❚';
   frames.forEach((f,j)=>{if(f.src==='rv')rvLayer(j)});let hold=0;
   timer=setInterval(()=>{if(fi>=frames.length-1){if(++hold<3)return;hold=0;show(0);return}show(fi+1)},700)};
 
@@ -823,7 +834,7 @@ function choose(p){
   if(p.name!=='Mein Standort'){recent=[loc,...recent.filter(r=>lkey(r)!==lkey(loc))].slice(0,6);sv('recent',recent)}
   $('#sug').hidden=true;q.value=loc.name;q.blur();
   reqId++;busy=false;fail=false;nextTry=0;raw={};H=null;skill=null;loadedAt=null;sel16=0;selH=-1;
-  chips();compute();render();refresh();
+  chips();compute();render();refresh();setTimeout(preRadar,1500);
 }
 q.value=loc.name;
 q.addEventListener('focus',()=>{setTimeout(()=>q.select(),0);showRecent()});
@@ -841,7 +852,8 @@ $('#fs').onclick=async()=>{try{if(document.fullscreenElement){await document.exi
 {const c=ld('data',null),k=lkey(loc);
  if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3){raw=c.raw||{};H=c.H||null;loadedAt=new Date(c.ts);const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute()}
  chips();render();
- if(!loadedAt||Date.now()-loadedAt>10*60e3)refresh();else loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{})}
+ if(!loadedAt||Date.now()-loadedAt>10*60e3)refresh();else loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});
+ setTimeout(preRadar,1200)}
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
