@@ -32,7 +32,7 @@ a{color:inherit}
 .top form{display:flex;gap:6px;flex:1 1 280px;max-width:560px;align-items:center;position:relative;z-index:2}
 .logo{flex:none}
 .top h1{display:none;font-size:17px;margin:0 6px 0 0;white-space:nowrap}
-@media (min-width:1100px){.top h1{display:block}.top form{max-width:720px}}
+@media (min-width:1280px){.top h1{display:block}.top form{flex-basis:440px;max-width:720px}}
 .top input{flex:1;height:40px;font-size:16px;padding:0 10px;border-radius:8px;border:0;background:#fff;color:#14202e;font-weight:600}
 .top input:focus{font-weight:400}
 .ic{flex:none;width:42px;padding:0;display:grid;place-items:center}
@@ -352,7 +352,7 @@ function tabs(){
 }
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
-  if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='Radar: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> (nur Deutschland) · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';return}
+  if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='Radar: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> (nur Deutschland) · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';return}
   if(view==='globe'){$('#lg').innerHTML='';$('#cr').innerHTML='Wolken (Satellit, alle 3 h) und Temperatur: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · Erdbild: NASA Blue Marble · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a>';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
   $('#lg').innerHTML=view==='d16'
@@ -548,8 +548,7 @@ const ro=new ResizeObserver(()=>draw());ro.observe($('.wrap'));
 /* ---------- Regenradar ----------
    - Vergangenheit + jetzt: RainViewer-Kacheln (sofort da). Nur das gerade sichtbare Bild ist aktiv,
      damit beim Zoomen nicht alle Zeitschritte gleichzeitig neu laden (Limit 100 Abrufe/Minute).
-   - Vorhersage: DWD-Nowcast als EIN Bild für ganz Deutschland je Zeitschritt (~1 km). Wird einmal geladen
-     und beim Zoomen/Verschieben nur skaliert – kein Nachladen, keine Lücken. */
+   - Vorhersage: DWD-Nowcast als Rohdaten (siehe rvFetch) – ein Abruf, gezeichnet wird im Browser. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',LAYER='dwd:Niederschlagsradar';
 let map=null,marker=null,frames=[],layers=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide;
 function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{
@@ -565,6 +564,8 @@ async function radar(){
     marker=L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',weight:2,fillColor:'#e4002b',fillOpacity:1}).addTo(map);mapKey=lkey(loc);
     // beim Zoomen/Verschieben ausgeblendete RainViewer-Zeitschritte abhängen (sie würden sonst alle neu laden)
     map.on('zoomstart movestart',()=>{if(timer)return;frames.forEach((f,j)=>{if(f.src==='rv'&&j!==fi&&layers[j]&&map.hasLayer(layers[j]))map.removeLayer(layers[j])})});
+    // Vorhersage-Ausschnitt (800 km) nachholen, wenn die Karte weit verschoben wurde
+    map.on('moveend',()=>{clearTimeout(bsTm);if(bs&&!timer&&frames.some(f=>f.src==='bs')&&!bs.inner.contains(map.getCenter()))bsTm=setTimeout(bsMove,600)});
   }
   map.invalidateSize();
   if(lkey(loc)!==mapKey){map.setView([loc.lat,loc.lon],8);marker.setLatLng([loc.lat,loc.lon]);mapKey=lkey(loc)}
@@ -578,14 +579,55 @@ function rvLayer(i){const f=frames[i];if(!layers[i]){const g=gen;
   layers[i]=L.tileLayer(f.url,{tileSize:512,zoomOffset:-1,minNativeZoom:5,maxNativeZoom:8,maxZoom:12,opacity:0,updateWhenZooming:false,keepBuffer:1});
   layers[i].on('load',()=>done(g,f))}
   if(!map.hasLayer(layers[i]))layers[i].addTo(map);return layers[i]}
+/* DWD-Kurzfristvorhersage (Produkt RV: 1 km, 5 min, 2 h voraus) als Rohdaten über Bright Sky – ein schneller Abruf
+   statt vieler fertig gerenderter Bilder. Das Gitter ist polarstereografisch; für die Karte wird je Bildpunkt einmal
+   ausgerechnet, welche Gitterzelle dort liegt. Gezeichnet wird im Browser in ein einziges Bild, das je Zeitschritt neu gefüllt wird. */
+const BSLUT=(()=>{const st=[[1,159,230,255,125],[3,110,200,255,170],[6,59,163,255,200],[12,30,120,240,215],[25,0,80,208,230],[50,0,50,160,238],[80,255,224,0,242],[125,255,150,0,246],[250,224,0,0,250],[500,176,0,138,255]],T=new Uint32Array(601);
+  for(let v=1;v<=600;v++){let c=st[0];for(const x of st)if(v>=x[0])c=x;T[v]=((c[4]<<24)|(c[3]<<16)|(c[2]<<8)|c[1])>>>0}return T})();
+let bs=null,bsL=null,bsTm;
+async function inflate(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();return new Uint16Array(buf,0,buf.byteLength>>1)}
+async function rvFetch(lat,lon){
+  if(!window.DecompressionStream)throw new Error('nicht unterstützt');
+  const iso=d=>d.toISOString().slice(0,16),n=Date.now();
+  const j=await getJSON(`https://api.brightsky.dev/radar?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&distance=400000&tz=Etc/UTC&date=${iso(new Date(n-20*60e3))}&last_date=${iso(new Date(n+130*60e3))}`,12000);
+  const R=(j.radar||[]).map(f=>({t:new Date(f.timestamp),run:+new Date(String(f.source).split('::')[2]),b:f.precipitation_5})).filter(f=>!isNaN(f.t)&&f.b).sort((x,y)=>x.t-y.t);
+  if(!R.length||!j.bbox||!j.geometry){const e=new Error('keine Radardaten');e.api=true;throw e}
+  const runs=R.map(f=>f.run).filter(x=>!isNaN(x)),t0=runs.length?Math.max(...runs):+R[0].t;
+  const[top,left,bottom,right]=j.bbox,W=right-left+1,Hh=bottom-top+1,G=j.geometry.coordinates,rad=Math.PI/180;
+  const lons=G.map(c=>c[0]),lats=G.map(c=>c[1]),lonW=Math.min(...lons),lonE=Math.max(...lons),latS=Math.min(...lats),latN=Math.min(84,Math.max(...lats)+.5);
+  const my=p=>Math.log(Math.tan(Math.PI/4+p*rad/2)),yT=my(latN),yB=my(latS),w=900,h=Math.round(w*(yT-yB)/((lonE-lonW)*rad));
+  // Polarstereografie des DWD-Gitters (WGS84, längentreu bei 60° N, Mittelmeridian 10° O); Zellmitte (Spalte, Zeile) = (x, −y) in km
+  const a=6378137,b=6356752.3142451802,e=Math.sqrt(1-b*b/(a*a)),tf=q=>Math.tan(Math.PI/4-Math.asin(q)/2)/Math.pow((1-e*q)/(1+e*q),e/2),sT=Math.sin(60*rad),k=a*(.5/Math.sqrt(1-e*e*sT*sT))/tf(sT);
+  const sn=new Float64Array(w),cs=new Float64Array(w);for(let x=0;x<w;x++){const dl=(lonW+(x+.5)/w*(lonE-lonW)-10)*rad;sn[x]=Math.sin(dl);cs[x]=Math.cos(dl)}
+  const idx=new Int32Array(w*h);
+  for(let y=0;y<h;y++){const la=2*Math.atan(Math.exp(yT-(y+.5)/h*(yT-yB)))-Math.PI/2,rho=k*tf(Math.sin(la));
+    for(let x=0;x<w;x++){const c=Math.round((543196.83521776402+rho*sn[x])/1000)-left,r=Math.round((rho*cs[x]-3622588.8619310018)/1000)-top;idx[y*w+x]=c>=0&&c<W&&r>=0&&r<Hh?r*W+c:-1}}
+  return{R,t0,w,h,idx,bounds:[[latS,lonW],[latN,lonE]]}}
+function bsDraw(d){const o=bs.out,ix=bs.idx,n=d.length;for(let p=0;p<ix.length;p++){const i=ix[p],v=i<0||i>=n?0:d[i];o[p]=v?BSLUT[v>600?600:v]:0}bs.cx.putImageData(bs.im,0,0)}
+/* Vorhersage-Zeitschritte (alle 10 min) an die Bildfolge anhängen; ersetzt eine frühere Vorhersage */
+function addFc(r,g){
+  if(bsL){map.removeLayer(bsL);bsL=null}
+  const cv=document.createElement('canvas');cv.width=r.w;cv.height=r.h;const cx=cv.getContext('2d'),im=cx.createImageData(r.w,r.h);
+  bs={idx:r.idx,cx,im,out:new Uint32Array(im.data.buffer),inner:L.latLngBounds(r.bounds).pad(-.28)};
+  const Cv=L.ImageOverlay.extend({_initImage(){const c=this._image=this._url;c.classList.add('leaflet-image-layer');if(this._zoomAnimated)c.classList.add('leaflet-zoom-animated');c.onselectstart=L.Util.falseFn;c.onmousemove=L.Util.falseFn}});
+  bsL=new Cv(cv,r.bounds,{opacity:0}).addTo(map);
+  const keepT=frames[fi]?+frames[fi].t:0,cut=frames.findIndex(f=>f.src==='bs');if(cut>=0){frames.length=cut;layers.length=cut}
+  if(!frames.length){const m0=r.R.filter(f=>+f.t<=r.t0).pop();if(m0){frames.push({t:m0.t,src:'bs',b:m0.b,m:0});layers.push(null)}}
+  const now=frames.length?frames[frames.length-1].t:new Date(r.t0),jetzt=frames.length-1;
+  for(const f of r.R){const dm=Math.round((f.t-r.t0)/60e3);if(dm<=0||dm%10||f.t-now<4*60e3)continue;frames.push({t:f.t,src:'bs',b:f.b,m:Math.round((f.t-now)/3e5)*5});layers.push(null)}
+  fi=keepT?frames.reduce((best,f,i)=>Math.abs(f.t-keepT)<Math.abs(frames[best].t-keepT)?i:best,0):Math.max(0,jetzt);
+  ldT=frames.length;ldD=frames.filter(f=>f.ok).length;$('#rs').max=frames.length-1;prog();show(fi);
+  for(const f of frames)if(f.src==='bs'&&!f.d)inflate(f.b).then(d=>{if(g!==gen)return;f.d=d;f.b=null;done(g,f)},()=>done(g,f));
+}
+async function bsMove(){
+  const g=gen,c=map.getCenter();let r;try{r=await rvFetch(c.lat,c.lng)}catch(e){return}
+  if(g===gen&&view==='radar'&&!timer)addFc(r,g)}
 let loadingP=null;
 function loadFrames(){if(!loadingP)loadingP=_loadFrames().finally(()=>loadingP=null);return loadingP}
 async function _loadFrames(){
   const g=++gen;ldT=0;ldD=0;prog();stop();
   layers.forEach(l=>l&&map.removeLayer(l));frames=[];layers=[];
-  const capP=(async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),10000);
-    const t=await(await fetch(WMS.replace('/wms','/Niederschlagsradar/ows')+'?service=WMS&version=1.3.0&request=GetCapabilities',{signal:c.signal})).text();
-    const m=t.match(/name="REFERENCE_TIME" default="([^"]+)"/);return m?new Date(m[1]):null}catch(e){return null}})();
+  const c=map.getCenter(),fcP=rvFetch(c.lat,c.lng).then(r=>({r}),e=>({e}));
   let rv=null;try{rv=await getJSON('https://api.rainviewer.com/public/weather-maps.json',10000)}catch(e){}
   if(g!==gen)return;
   // 1) Livebild sofort: letzte Stunde in 20-min-Schritten (RainViewer)
@@ -597,13 +639,24 @@ async function _loadFrames(){
     const rest=frames.map((_,i)=>i).filter(i=>i!==fi).reverse();
     const nextRv=()=>{if(g!==gen)return;const i=rest.shift();if(i==null)return;const l=rvLayer(i);if(frames[i].ok)return nextRv();l.once('load',()=>setTimeout(nextRv,150))};
     layers[fi].once('load',nextRv)}
-  // 2) Vorhersage (DWD): ein Bild je Zeitschritt für ganz Deutschland
-  let ref=await capP;if(g!==gen)return;
+  // 2) Vorhersage: DWD-Rohdaten; außerhalb des DWD-Gebiets gibt es keine; nur wenn der Abruf scheitert, die langsamen DWD-Bilder
+  const fc=await fcP;if(g!==gen)return;
+  framesAt=Date.now();
+  if(fc.r)addFc(fc.r,g);
+  else if(fc.e&&fc.e.api){ldT=frames.length;prog();if(!frames.length)$('#rt').textContent='Für diesen Ort gibt es kein Radar'}
+  else await wmsFrames(g);
+}
+/* Ersatzweg: fertig gerenderte DWD-Bilder (langsam, je Bild 5–15 s) */
+async function wmsFrames(g){
+  let ref=null;try{const c=new AbortController();setTimeout(()=>c.abort(),10000);
+    const t=await(await fetch(WMS.replace('/wms','/Niederschlagsradar/ows')+'?service=WMS&version=1.3.0&request=GetCapabilities',{signal:c.signal})).text();
+    const m=t.match(/name="REFERENCE_TIME" default="([^"]+)"/);if(m)ref=new Date(m[1])}catch(e){}
+  if(g!==gen)return;
   if(!ref||isNaN(ref)){const n=Date.now()-15*60e3;ref=new Date(n-n%(5*60e3))}
   if(!frames.length){for(let m=-60;m<=0;m+=20)frames.push({t:new Date(ref.getTime()+m*60e3),src:'dwd',m});layers=frames.map(()=>null);fi=frames.length-1}
   const now=frames[frames.length-1].t;
   for(let m=15;m<=120;m+=15){const t=new Date(ref.getTime()+m*60e3);frames.push({t,src:'dwd',m:Math.round((t-now)/60e3)});layers.push(null)}
-  ldT=frames.length;framesAt=Date.now();$('#rs').max=frames.length-1;prog();show(fi);
+  ldT=frames.length;$('#rs').max=frames.length-1;prog();show(fi);
   const B=L.latLngBounds([45.6,1.8],[56.3,18.8]),p1=L.CRS.EPSG3857.project(B.getSouthWest()),p2=L.CRS.EPSG3857.project(B.getNorthEast());
   const W=1500,Hh=Math.round(W*(p2.y-p1.y)/(p2.x-p1.x));
   const url=t=>`${WMS}?service=WMS&version=1.3.0&request=GetMap&layers=${LAYER}&styles=&format=image/png&transparent=true&crs=EPSG:3857&bbox=${p1.x},${p1.y},${p2.x},${p2.y}&width=${W}&height=${Hh}&time=${t.toISOString().replace('.000Z','Z')}`;
@@ -615,9 +668,10 @@ async function _loadFrames(){
 function show(i){fi=i;const f=frames[i];if(!f)return;
   if(f.src==='rv'){const l=rvLayer(i);l.setOpacity(.8)}
   layers.forEach((l,j)=>{if(l&&j!==i)l.setOpacity(0)});if(f.src==='dwd'&&layers[i])layers[i].setOpacity(.85);
+  if(bsL){const on=f.src==='bs'&&f.d;if(on)bsDraw(f.d);bsL.setOpacity(on?.85:0)}
   $('#rs').value=i;
   $('#rt').innerHTML=`<b>${hm(f.t)} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${!f.ok?' <small>· lädt …</small>':''}`;
-  const rv=f.src==='rv';$('#rli').className=rv?'rv':'dw';$('#rln').textContent=rv?'Regen jetzt':'Vorhersage';$('#rl0').textContent=rv?'leicht':'0,1';$('#rl1').textContent=rv?'stark':'50+ mm/h'}
+  const dw=f.src==='dwd';$('#rli').className=dw?'dw':'rv';$('#rln').textContent=f.m>0?'Vorhersage':'Regen jetzt';$('#rl0').textContent=dw?'0,1':'leicht';$('#rl1').textContent=dw?'50+ mm/h':'stark'}
 function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=true;return}
   const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.time===key);
   if(!h||h.w==null){el.hidden=true;return}const g=h.g??h.w;
