@@ -927,13 +927,13 @@ function showFx(k){
   $('#rs').max=fx.t.length-1;$('#rs').value=k;const dh=k-fx.k0,night=rLay==='sun'&&!fx.P[(fx.P.length/2)|0].is_day[k];
   $('#rt').innerHTML=`<b>${hm(fx.t[k])} Uhr</b> · ${dh===0?'jetzt':dh<0?'vor '+(-dh)+' h':'in '+dh+' h'}`;
   $('#rli').className=rLay==='wind'?'wd':rLay==='sun'?'sn':'fg';$('#rln').textContent=rLay==='wind'?'Wind':rLay==='sun'?(night?'Himmel':'Sonne'):'Nebel';
-  $('#rl0').textContent=rLay==='wind'?'0':rLay==='sun'?'bewölkt':'Dunst';$('#rl1').textContent=rLay==='wind'?'80+ km/h':rLay==='sun'?(night?'klar':'sonnig'):'dicht'}
+  $('#rl0').textContent=rLay==='wind'?'0':rLay==='sun'?'bewölkt':'Dunst';$('#rl1').textContent=rLay==='wind'?'80+ km/h':rLay==='sun'?(night?'klar':'sonnig'):'dicht';windNow()}
 function layTabs(){document.querySelectorAll('#rl button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date.now();layTabs();legend();
   if(l==='rain'){if(fxL)fxL.setOpacity(0);if(fxA&&map.hasLayer(fxA))map.removeLayer(fxA);$('#rbar').hidden=true;
     if(!frames.length||Date.now()-framesAt>5*60e3)loadFrames().then(()=>{if(view==='radar'&&pendRv)pendRv()});else{prog();showRain(fi)}}
   else{layers.forEach(x=>x&&x.setOpacity(0));if(bsL)bsL.setOpacity(0);$('#rbar').hidden=true;$('#rt').textContent='';fxEnsure();if(fx&&!fxBusy)showFx(fk)}
-  dryHint()}
+  dryHint();windNow()}
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLay(b.dataset.l)});
 
 /* ---------- Regenkarte leer? Dann regnet es dort gerade nicht – Hinweis und Blick auf die weite Umgebung ---------- */
@@ -964,7 +964,23 @@ function euGo(out){euOn=out;stop();
   if(out)map.flyTo(zone(loc)==='eu'?[(loc.lat+51)/2,(loc.lon+9)/2]:[loc.lat,loc.lon],map.getSize().x<600?4:4.7,{duration:1.3});
   else{euDone=lkey(loc);map.flyTo([loc.lat,loc.lon],8,{duration:1.3})}}
 $('#rh').addEventListener('click',e=>{const b=e.target.closest('[data-eu]');if(b){rTouch=Date.now();euGo(b.dataset.eu==='1')}});
-function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=true;return}
+// Werte der Kartenebene am gewählten Ort (zwischen den Gitterpunkten gemittelt; Sicht und Richtung vom nächsten Punkt)
+function fxAt(k){if(!fx||!loc)return null;const my=p=>Math.log(Math.tan(Math.PI/4+p*Math.PI/360)),yN=my(fx.n),yS=my(fx.s);let lo=loc.lon;if(lo<fx.w)lo+=360;else if(lo>fx.e)lo-=360;
+  if(lo<fx.w||lo>fx.e||loc.lat>fx.n||loc.lat<fx.s)return null;
+  const fy=(yN-my(loc.lat))/(yN-yS)*(fx.ny-1),fX=(lo-fx.w)/(fx.e-fx.w)*(fx.nx-1),j=Math.min(fx.ny-2,fy|0),i=Math.min(fx.nx-2,fX|0),ty=fy-j,tx=fX-i,a=j*fx.nx+i,
+    q=[fx.P[a],fx.P[a+1],fx.P[a+fx.nx],fx.P[a+fx.nx+1]],wt=[(1-tx)*(1-ty),tx*(1-ty),(1-tx)*ty,tx*ty],nr=q[wt.indexOf(Math.max(...wt))],
+    bl=f=>{let v=0,W=0;q.forEach((h,n)=>{const x=h[f][k];if(x!=null){v+=x*wt[n];W+=wt[n]}});return W?v/W:null};
+  return{w:bl('wind_speed_10m'),g:bl('wind_gusts_10m'),d:nr.wind_direction_10m[k],cc:bl('cloud_cover'),sun:bl('sunshine_duration'),day:nr.is_day[k],vis:nr.visibility[k],code:nr.weather_code[k]}}
+function windNow(){const el=$('#rw');
+  if(rLay!=='rain'){const a=fx&&!fxBusy?fxAt(fk):null,T=a&&(fk===fx.k0?'jetzt':'um '+hm(fx.t[fk])+' Uhr');let s='';
+    if(a&&rLay==='wind'&&a.w!=null&&a.d!=null){const g=a.g??a.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,a.d,g,1.2)}</svg><span>Wind ${T} <b>${r0(a.w)} km/h</b> aus ${dirN(a.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}
+    else if(a&&rLay==='sun'&&a.cc!=null){const v=a.day?Math.max((a.sun??0)/3600,1-a.cc/100):1-a.cc/100;
+      s=`<span>Himmel ${T}: <b>${a.day?(v>=.75?'sonnig':v>=.4?'teils sonnig':'bewölkt'):(v>=.75?'klar':v>=.4?'teils bewölkt':'bewölkt')}</b> · ${r0(a.cc)} % Wolken</span>`}
+    else if(a&&rLay==='fog'&&a.vis!=null){const v=a.vis;
+      s=`<span>Sicht ${T}: <b>${v<1000?Math.max(50,Math.round(v/50)*50)+' m':v<10000?(v/1000).toFixed(v<3000?1:0).replace('.',',')+' km':'über 10 km'}</b> · ${v<1000?'Nebel':a.code===45||a.code===48?'Nebelfelder':v<5000?'Dunst':'freie Sicht'}</span>`}
+    if(s){el.innerHTML=s;el.hidden=false;return}
+    if(rLay!=='wind'){el.hidden=true;return}}
+  if(utcOff==null||!hours.length){el.hidden=true;return}
   const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.time===key);
   if(!h||h.w==null){el.hidden=true;return}const g=h.g??h.w;
   el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind jetzt <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`;el.hidden=false}
