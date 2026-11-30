@@ -67,6 +67,7 @@ a{color:inherit}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;cursor:pointer;touch-action:manipulation}
 svg text{fill:var(--mut);font-size:11px}
 svg .v{font-size:11px;font-weight:600}
+.o{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 /* Radar */
 #rad{position:absolute;inset:0}#rad.off{visibility:hidden;pointer-events:none}.basemap{filter:grayscale(1) contrast(.85) brightness(1.05)}#map{position:absolute;inset:0;background:var(--we)}
 .rc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:500;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px 10px;width:min(560px,calc(100% - 20px))}
@@ -529,17 +530,18 @@ function drawH(k){
     if(cw*wsSt>=26)s+=`<text x="${x}" y="${yWg}" text-anchor="middle" font-size="9" style="fill:${wcol(g)}">${r0(g)}</text>`});
   s+=band(hs,'tLo','tHi',cx,ty,'var(--max)');
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.a)]))}" fill="none" stroke="var(--feel)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+  // Jetzt-Linie: beginnt erst unter den Windwerten und liegt hinter Kurve und Zahlen, damit sie nichts verdeckt.
+  // Die Werte einer Stunde stehen in der Spaltenmitte – um 15:00 liegt die Linie also genau auf der „15“.
+  if(date===today()){const n=new Date(Date.now()+utcOff*1000),x=Math.min(x1,cx(n.getUTCHours()+n.getUTCMinutes()/60-hs[0].h)),yN=yWg+5;
+    if(x>=x0&&x<=x1)s+=`<path d="M${x-4.5},${yN} L${x+4.5},${yN} L${x},${yN+7} Z" fill="#e4002b"/><line x1="${x}" x2="${x}" y1="${yN+4}" y2="${y1}" stroke="#e4002b" stroke-width="2"/><text class="o" x="${x+(x>x1-34?-4:4)}" y="${tBot+14}" ${x>x1-34?'text-anchor="end"':''} font-size="10" style="fill:#e4002b" font-weight="700">jetzt</text>`}
   const fs=cw>=44?2:cw>=26?4:6;
   hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;
-    s+=`<text x="${cx(i)}" y="${ty(h.a)+(h.a<=h.t?14:-6)}" text-anchor="middle" font-size="10" style="fill:var(--feel)">${r0(h.a)}°</text>`});
+    s+=`<text class="o" x="${cx(i)}" y="${ty(h.a)+(h.a<=h.t?14:-6)}" text-anchor="middle" font-size="10" style="fill:var(--feel)">${r0(h.a)}°</text>`});
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.t)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   const ls=cw>=44?1:cw>=26?2:3,hl=cw>=30?1:3;
   hs.forEach((h,i)=>{if(h.t==null)return;const x=cx(i);
-    if(h.h%ls===0||i===selH)s+=`<circle cx="${x}" cy="${ty(h.t)}" r="2.5" fill="var(--max)"/><text class="v" x="${x}" y="${ty(h.t)-8}" text-anchor="middle" style="fill:var(--max)">${r0(h.t)}°</text>`;
+    if(h.h%ls===0||i===selH)s+=`<circle cx="${x}" cy="${ty(h.t)}" r="2.5" fill="var(--max)"/><text class="v o" x="${x}" y="${ty(h.t)-8}" text-anchor="middle" style="fill:var(--max)">${r0(h.t)}°</text>`;
     if(h.h%hl===0)s+=`<text x="${x}" y="${y1+15}" text-anchor="middle" style="fill:var(--ink)">${h.h}${h.h===0&&cw*hl>=40?' Uhr':''}</text>`});
-  // Jetzt-Linie
-  if(date===today()){const n=new Date(Date.now()+utcOff*1000),x=x0+cw*(n.getUTCHours()+n.getUTCMinutes()/60-hs[0].h);
-    if(x>=x0&&x<=x1)s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="#e4002b" stroke-width="2"/><text x="${x+(x>x1-34?-4:4)}" y="${tBot+14}" ${x>x1-34?'text-anchor="end"':''} font-size="10" style="fill:#e4002b" font-weight="700">jetzt</text>`}
   geo={x0,cw,n:N};
   svg.innerHTML=s;
 }
