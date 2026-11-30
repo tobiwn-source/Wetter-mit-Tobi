@@ -358,7 +358,7 @@ function buildImgs(){
   const mk=i=>{const o=L.imageOverlay(url(frames[i].t),b,{opacity:i===fi?.85:0,attribution:'Radar © DWD'}).addTo(map);layers[i]=o;return o};
   show(fi);
   const order=[...frames.keys()].sort((x,y)=>Math.abs(x-fi)-Math.abs(y-fi));
-  let busy=0;const pump=()=>{while(busy<2&&order.length&&g===gen){const i=order.shift();busy++;const o=mk(i);
+  let busy=0;const pump=()=>{while(busy<4&&order.length&&g===gen){const i=order.shift();busy++;const o=mk(i);
     if(i===fi)$('#rt').innerHTML+=' <small>· lädt …</small>';
     o.once('load error',()=>{busy--;if(i===fi)show(fi);pump()})}};pump();
 }
