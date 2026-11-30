@@ -1,2 +1,31 @@
-{"name":"Wetter mit Tobi","short_name":"Wetter","start_url":"./","display":"standalone","orientation":"any","background_color":"#0f3d6e","theme_color":"#0f3d6e",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+ "name": "Wetter mit Tobi",
+ "short_name": "Wetter",
+ "start_url": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0f3d6e",
+ "theme_color": "#0f3d6e",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "lang": "de",
+ "scope": "./",
+ "description": "16-Tage-Wetter aus den besten Modellen für deinen Ort, stündliche Vorschau und Live-Regenradar"
+}
