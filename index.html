@@ -89,6 +89,7 @@ svg .v{font-size:11px;font-weight:600}
 #gl{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1a3555,#050b14 78%)}#glb{position:absolute;inset:0}
 .gc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 20px));background:var(--bg);color:var(--ink);border:1px solid var(--grid);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.45);padding:6px 10px}
 .gk{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.gtl{flex:1;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);min-width:90px}.gtl i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#7a1fa2,#2c5fc4,#9fd0f0,#f4f4e8,#f3e37a,#f39a3c,#d83a1e,#7a0f0f)}
 .gp{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin-top:6px;min-height:30px;font-size:14px}
 .gp .k{color:var(--mut);font-size:13px}.gn{flex:1 1 140px}.gn small{color:var(--mut)}.gt{font-size:16px;white-space:nowrap}
 .gp .lnk[disabled]{opacity:.5}
@@ -140,7 +141,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
   </div>
 </div>
 <div id="gl" hidden><div id="glb"></div>
-  <div class="gc"><div class="gk" id="gk"></div><div class="gp" id="gp"></div></div>
+  <div class="gc"><div class="gk"><span id="gk" style="display:contents"></span><span class="gtl" id="gtl" hidden>kalt<i></i>warm</span></div><div class="gp" id="gp"></div></div>
 </div></main>
 <footer>
   <span id="lg" style="display:contents"></span>
@@ -641,7 +642,7 @@ const CITY=[['Berlin',52.52,13.4,1],['Madrid',40.42,-3.7,1],['Moskau',55.75,37.6
  ['Rostock',54.09,12.13,3],['Freiburg',47.99,7.84,3],['Innsbruck',47.27,11.39,3],['Salzburg',47.8,13.04,3],['Bern',46.95,7.45,3],['Genf',46.2,6.14,3],['Bozen',46.5,11.35,3],['Straßburg',48.57,7.75,3],['Venedig',45.44,12.32,3],['Danzig',54.35,18.65,3]];
 const GLU='https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl',CORN=[[-180,85.0511],[180,85.0511],[180,-85.0511],[-180,-85.0511]];
 const gWms=(layer,px)=>`${WMS}?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true&crs=EPSG:3857&bbox=-20037508.34,-20037508.34,20037508.34,20037508.34&width=${px}&height=${px}`;
-let glb=null,gReady=false,gMe=null,gPin=null,gKey='',gOn=ld('gl',{cl:1,rn:1,tp:0}),gAt={},gBusy={},gMsg='',cityEls=[],cityAt=0,gPick=null,pickId=0;
+let glb=null,gReady=false,gMe=null,gPin=null,gKey='',gOn=ld('gl',{cl:1,rn:1,tp:0}),gAt={},gBusy={},gMsg='',gErr='',cityEls=[],cityAt=0,gPick=null,pickId=0;
 function loadGL(){if(window.maplibregl)return Promise.resolve();return new Promise((res,rej)=>{
   const c=document.createElement('link');c.rel='stylesheet';c.href=GLU+'.css';document.head.appendChild(c);
   const s=document.createElement('script');s.src=GLU+'.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -650,8 +651,9 @@ function gCard(){
   $('#gk').innerHTML=[['cl','Wolken'],['rn','Regen'],['tp','Temperatur']].map(([k,l])=>`<button class="chip${gOn[k]?' on':''}" data-l="${k}">${l}</button>`).join('');
   const p=gPick;
   $('#gp').innerHTML=p?`<span class="gn"><b>${esc(p.name||'Ort wird gesucht …')}</b>${p.sub?` <small>${esc(p.sub)}</small>`:''}</span>${p.t!=null?`<b class="gt" style="color:${tcol(p.t)}">${r0(p.t)} °C</b>`:''}<button class="lnk" data-fc${p.done?'':' disabled'}>Vorhersage ›</button>`
-    :`<span class="k">${gMsg||'Kugel drehen, zoomen und einen Ort antippen'}</span>`}
-const gNote=t=>{gMsg=t;if(!gPick)gCard()};
+    :`<span class="k">${gMsg||'Kugel drehen, zoomen und einen Ort antippen'}</span>`;
+  $('#gtl').hidden=!gOn.tp}
+const gNote=t=>{gMsg=t!=null?t:gBusy.cl&&gBusy.tp?'Wolken und Temperatur laden … (ein paar Sekunden)':gBusy.cl?'Wolkenbild lädt …':gBusy.tp?'Temperaturkarte lädt … (ein paar Sekunden)':gErr;gCard()};
 async function globe(){
   gCard();
   try{await loadGL()}catch(e){gNote('Die Weltkugel konnte nicht geladen werden – besteht eine Internetverbindung?');return}
@@ -678,19 +680,26 @@ async function globe(){
 function gLayers(){
   if(!glb||!gReady)return;
   const old=k=>!glb.getSource(k)||Date.now()-(gAt[k]||0)>30*60e3;
-  if(gOn.tp&&old('tp')){gDrop('tp');glb.addSource('tp',{type:'image',url:gWms('dwd:Icon_reg025_fd_sl_T2M',1024),coordinates:CORN});
-    glb.addLayer({id:'tp',type:'raster',source:'tp',paint:{'raster-opacity':.62,'raster-fade-duration':0}},gAbove('tp'));gAt.tp=Date.now()}
+  if(gOn.tp&&old('tp')&&!gBusy.tp)gTemp();
   if(gOn.cl&&old('cl')&&!gBusy.cl)gClouds();
   if(gOn.rn&&old('rn')&&!gBusy.rn)gRain();
   for(const k of['tp','cl','rn'])if(glb.getLayer(k))glb.setLayoutProperty(k,'visibility',gOn[k]?'visible':'none');
 }
 const gDrop=k=>{if(glb.getLayer(k))glb.removeLayer(k);if(glb.getSource(k))glb.removeSource(k)};
 const gAbove=k=>['tp','cl','rn'].slice(['tp','cl','rn'].indexOf(k)+1).find(x=>glb.getLayer(x));
+async function gImg(url){const c=new AbortController(),tm=setTimeout(()=>c.abort(),45000);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;const b=await r.blob();if(!b.type.startsWith('image'))throw 0;return b}finally{clearTimeout(tm)}}
+async function gTemp(){
+  gBusy.tp=1;gErr='';gNote();
+  try{const url=URL.createObjectURL(await gImg(gWms('dwd:Icon_reg025_fd_sl_T2M',1024)));
+    gDrop('tp');glb.addSource('tp',{type:'image',url,coordinates:CORN});
+    glb.addLayer({id:'tp',type:'raster',source:'tp',paint:{'raster-opacity':.62,'raster-fade-duration':0},layout:{visibility:gOn.tp?'visible':'none'}},gAbove('tp'));gAt.tp=Date.now()
+  }catch(e){gErr='Temperaturkarte ist gerade nicht verfügbar'}
+  gBusy.tp=0;gNote()}
 async function gClouds(){
-  gBusy.cl=1;gNote('Wolkenbild lädt …');
+  gBusy.cl=1;gErr='';gNote();
   try{
-    const c=new AbortController(),tm=setTimeout(()=>c.abort(),40000),r=await fetch(gWms('dwd:Satellite_worldmosaic_3km_world_ir108_3h',2048),{signal:c.signal});clearTimeout(tm);
-    if(!r.ok)throw 0;const bm=await createImageBitmap(await r.blob()),cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;
+    const bm=await createImageBitmap(await gImg(gWms('dwd:Satellite_worldmosaic_3km_world_ir108_3h',2048))),cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);const im=cx.getImageData(0,0,cv.width,cv.height),p=im.data;
     // graues Infrarotbild -> weiße Wolken: je heller (kälter), desto deckender; eingefärbte hohe Wolken ganz deckend
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const a=p[i],b=p[i+1],d=p[i+2],mx=Math.max(a,b,d),mn=Math.min(a,b,d);
@@ -698,9 +707,9 @@ async function gClouds(){
     cx.putImageData(im,0,0);const url=URL.createObjectURL(await new Promise(res=>cv.toBlob(res,'image/png')));
     gDrop('cl');glb.addSource('cl',{type:'image',url,coordinates:CORN});
     glb.addLayer({id:'cl',type:'raster',source:'cl',paint:{'raster-opacity':.88,'raster-fade-duration':0},layout:{visibility:gOn.cl?'visible':'none'}},gAbove('cl'));
-    gAt.cl=Date.now();gNote('')
-  }catch(e){gNote('Wolkenbild ist gerade nicht verfügbar')}
-  gBusy.cl=0}
+    gAt.cl=Date.now()
+  }catch(e){gErr='Wolkenbild ist gerade nicht verfügbar'}
+  gBusy.cl=0;gNote()}
 async function gRain(){
   gBusy.rn=1;
   try{const rv=await getJSON('https://api.rainviewer.com/public/weather-maps.json',10000),p=rv.radar.past[rv.radar.past.length-1];
