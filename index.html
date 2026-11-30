@@ -361,74 +361,80 @@ svg.addEventListener('click',e=>{if(view!=='d16'||!geo)return;const i=Math.floor
 svg.addEventListener('mousemove',e=>{if(view!=='d16'||!geo){svg.style.cursor='';return}const i=Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw);svg.style.cursor=i>=0&&i<3?'pointer':''});
 const ro=new ResizeObserver(()=>draw());ro.observe(document.querySelector('.wrap'));
 
-/* Regenradar (DWD, Deutschland) */
+/* Regenradar
+   - Vergangenheit + jetzt: RainViewer-Kacheln (sofort da). Nur das gerade sichtbare Bild ist aktiv,
+     damit beim Zoomen nicht alle Zeitschritte gleichzeitig neu geladen werden (Limit 100 Abrufe/Minute).
+     Detailstufen: Kachel-Zoom 4…7 (512er Kacheln); dazwischen wird stufenlos skaliert.
+   - Vorhersage: DWD-Nowcast als EIN Bild für ganz Deutschland je Zeitschritt (~1 km Auflösung = Originalauflösung).
+     Das Bild wird nur einmal geladen und beim Zoomen/Verschieben nur skaliert – kein Nachladen, keine Lücken. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',LAYER='dwd:Niederschlagsradar';
-let map=null,marker=null,frames=[],layers=[],fi=0,timer=null,framesAt=0,mapKey='';
+let map=null,marker=null,frames=[],layers=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide;
 function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{
   const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
   const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function radar(){
   windNow();
   try{await loadLeaflet()}catch(e){$('#rt').textContent='Karte konnte nicht laden';return}
-  if(!map){map=L.map('map',{zoomControl:true}).setView([loc.lat,loc.lon],8);
+  if(!map){
+    map=L.map('map',{zoomControl:true,minZoom:4,maxZoom:12,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90}).setView([loc.lat,loc.lon],8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,className:'basemap',attribution:'© OpenStreetMap'}).addTo(map);
     marker=L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',weight:2,fillColor:'#e4002b',fillOpacity:1}).addTo(map);mapKey=loc.lat+','+loc.lon;
-    let mt;map.on('moveend',()=>{clearTimeout(mt);if(frames.length)mt=setTimeout(buildImgs,600)})}
+    // beim Zoomen/Verschieben ausgeblendete RainViewer-Zeitschritte abhängen (sie würden sonst alle neu laden)
+    map.on('zoomstart movestart',()=>{if(timer)return;frames.forEach((f,j)=>{if(f.src==='rv'&&j!==fi&&layers[j]&&map.hasLayer(layers[j]))map.removeLayer(layers[j])})});
+  }
   map.invalidateSize();
   const k=loc.lat+','+loc.lon;if(k!==mapKey){map.setView([loc.lat,loc.lon],8);marker.setLatLng([loc.lat,loc.lon]);mapKey=k}
   if(!frames.length||Date.now()-framesAt>5*60e3)await loadFrames();
 }
-/* Vergangenheit + jetzt: RainViewer (fertige Kacheln, sofort da, max. Zoom 7)
-   Vorhersage +15…+120 min: DWD-Nowcast (wird im Hintergrund als Einzelbild geladen) */
+function prog(){const el=$('#rbar');clearTimeout(ldHide);
+  if(ldT&&ldD>=ldT){$('#rbi').style.width='100%';$('#rbn').textContent='fertig';ldHide=setTimeout(()=>el.hidden=true,600);return}
+  el.hidden=false;$('#rbi').style.width=(ldT?Math.max(5,ldD/ldT*100):5)+'%';$('#rbn').textContent=ldT?`${ldD} von ${ldT} Bildern`:''}
+const done=(g,f)=>{if(g!==gen||f.ok)return;f.ok=true;ldD++;prog();if(frames[fi]===f)show(fi)};
+function rvLayer(i){const f=frames[i];if(!layers[i]){const g=gen;
+  layers[i]=L.tileLayer(f.url,{tileSize:512,zoomOffset:-1,minNativeZoom:5,maxNativeZoom:8,maxZoom:12,opacity:0,updateWhenZooming:false,keepBuffer:1,
+    attribution:'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'});
+  layers[i].on('load',()=>done(g,f))}
+  if(!map.hasLayer(layers[i]))layers[i].addTo(map);return layers[i]}
 let loadingP=null;
 function loadFrames(){if(!loadingP)loadingP=_loadFrames().finally(()=>loadingP=null);return loadingP}
 async function _loadFrames(){
-  ldT=0;ldD=0;prog();gen++;
+  const g=++gen;ldT=0;ldD=0;prog();stop();
   layers.forEach(l=>l&&map.removeLayer(l));frames=[];layers=[];
   const capP=(async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),10000);
     const t=await(await fetch(WMS.replace('/wms','/Niederschlagsradar/ows')+'?service=WMS&version=1.3.0&request=GetCapabilities',{signal:c.signal})).text();
     const m=t.match(/name="REFERENCE_TIME" default="([^"]+)"/);return m?new Date(m[1]):null}catch(e){return null}})();
   let rv=null;try{rv=await(await fetch('https://api.rainviewer.com/public/weather-maps.json')).json()}catch(e){}
-  const past=rv&&rv.radar&&rv.radar.past?rv.radar.past.slice(-7):[];
-  // 1) Livebild sofort (RainViewer)
-  const g0=gen;
-  past.forEach(p=>frames.push({t:new Date(p.time*1000),src:'rv',url:rv.host+p.path+'/256/{z}/{x}/{y}/2/1_0.png'}));
+  if(g!==gen)return;
+  // 1) Livebild sofort: letzte Stunde in 20-min-Schritten (RainViewer)
+  const past=rv&&rv.radar&&rv.radar.past?rv.radar.past.slice(-7).filter((_,i,a)=>(a.length-1-i)%2===0):[];
+  past.forEach(p=>frames.push({t:new Date(p.time*1000),src:'rv',url:rv.host+p.path+'/512/{z}/{x}/{y}/2/1_0.png'}));
   if(frames.length){const now=frames[frames.length-1].t;frames.forEach(f=>f.m=Math.round((f.t-now)/60e3));
-    layers=frames.map(()=>null);fi=frames.length-1;$('#rs').max=frames.length-1;ldT=frames.length;
-    frames.forEach((f,i)=>{layers[i]=L.tileLayer(f.url,{maxNativeZoom:7,maxZoom:12,opacity:i===fi?.8:0,
-      attribution:'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);
-      layers[i].once('load',()=>{if(gen===g0){ldD++;prog()}})});
-    show(fi);prog()}
-  // 2) Vorhersage (DWD) anhängen
-  let ref=await capP;if(g0!==gen)return;
+    layers=frames.map(()=>null);fi=frames.length-1;$('#rs').max=frames.length-1;ldT=frames.length;prog();show(fi);
+    // übrige Zeitschritte erst nachladen, wenn das Livebild da ist – nacheinander
+    const rest=frames.map((_,i)=>i).filter(i=>i!==fi).reverse();
+    const nextRv=()=>{if(g!==gen)return;const i=rest.shift();if(i==null)return;const l=rvLayer(i);if(frames[i].ok)return nextRv();l.once('load',()=>setTimeout(nextRv,150))};
+    layers[fi].once('load',nextRv)}
+  // 2) Vorhersage (DWD): ein Bild je Zeitschritt für ganz Deutschland
+  let ref=await capP;if(g!==gen)return;
   if(!ref||isNaN(ref)){const n=Date.now()-15*60e3;ref=new Date(n-n%(5*60e3))}
-  if(!frames.length){for(let m=-60;m<=0;m+=15)frames.push({t:new Date(ref.getTime()+m*60e3),src:'dwd',m});layers=frames.map(()=>null);fi=frames.length-1}
+  if(!frames.length){for(let m=-60;m<=0;m+=20)frames.push({t:new Date(ref.getTime()+m*60e3),src:'dwd',m});layers=frames.map(()=>null);fi=frames.length-1}
   const now=frames[frames.length-1].t;
-  for(let m=15;m<=120;m+=15){const t=new Date(ref.getTime()+m*60e3);frames.push({t,src:'dwd',fc:true,m:Math.round((t-now)/60e3)});layers.push(null)}
-  ldT=frames.length;framesAt=Date.now();$('#rs').max=frames.length-1;
-  prog();show(fi);buildImgs(true);
+  for(let m=15;m<=120;m+=15){const t=new Date(ref.getTime()+m*60e3);frames.push({t,src:'dwd',m:Math.round((t-now)/60e3)});layers.push(null)}
+  ldT=frames.length;framesAt=Date.now();$('#rs').max=frames.length-1;prog();show(fi);
+  const B=L.latLngBounds([45.6,1.8],[56.3,18.8]),p1=L.CRS.EPSG3857.project(B.getSouthWest()),p2=L.CRS.EPSG3857.project(B.getNorthEast());
+  const W=1500,H=Math.round(W*(p2.y-p1.y)/(p2.x-p1.x));
+  const url=t=>`${WMS}?service=WMS&version=1.3.0&request=GetMap&layers=${LAYER}&styles=&format=image/png&transparent=true&crs=EPSG:3857&bbox=${p1.x},${p1.y},${p2.x},${p2.y}&width=${W}&height=${H}&time=${t.toISOString().replace('.000Z','Z')}`;
+  const order=frames.map((f,i)=>i).filter(i=>frames[i].src==='dwd').sort((x,y)=>Math.abs(x-fi)-Math.abs(y-fi));
+  let busy=0;const pump=()=>{while(busy<4&&order.length&&g===gen){const i=order.shift(),f=frames[i];busy++;
+    const o=L.imageOverlay(url(f.t),B,{opacity:i===fi?.85:0,attribution:'Vorhersage: DWD',className:'dwdimg'}).addTo(map);layers[i]=o;
+    o.once('load error',()=>{busy--;done(g,f);pump()})}};pump();
 }
-/* DWD-Bilder: je Zeitschritt EIN Bild für den sichtbaren Ausschnitt */
-let gen=0,ldT=0,ldD=0,ldHide;
-function prog(){const el=$('#rbar');clearTimeout(ldHide);
-  if(ldT&&ldD>=ldT){$('#rbi').style.width='100%';$('#rbn').textContent='fertig';ldHide=setTimeout(()=>el.hidden=true,500);return}
-  el.hidden=false;$('#rbi').style.width=(ldT?Math.max(5,ldD/ldT*100):5)+'%';$('#rbn').textContent=ldT?`${ldD} von ${ldT} Bildern`:''}
-let igen=0;
-function buildImgs(initial){
-  const nD=frames.filter(f=>f.src==='dwd').length;if(!nD)return;
-  const g=++igen;if(!initial){ldT=nD;ldD=0;prog()}frames.forEach((f,i)=>{if(f.src==='dwd'&&layers[i]){map.removeLayer(layers[i]);layers[i]=null}f.ok=f.src==='rv'});
-  const b=map.getBounds().pad(.15),sz=map.getSize(),k=Math.min(1,1400/Math.max(sz.x,sz.y));
-  const p1=L.CRS.EPSG3857.project(b.getSouthWest()),p2=L.CRS.EPSG3857.project(b.getNorthEast());
-  const w=Math.round(sz.x*1.3*k),h=Math.round(sz.y*1.3*k);
-  const url=t=>`${WMS}?service=WMS&version=1.3.0&request=GetMap&layers=${LAYER}&styles=&format=image/png&transparent=true&crs=EPSG:3857&bbox=${p1.x},${p1.y},${p2.x},${p2.y}&width=${w}&height=${h}&time=${t.toISOString().replace('.000Z','Z')}`;
-  const order=[...frames.keys()].filter(i=>frames[i].src==='dwd').sort((x,y)=>Math.abs(x-fi)-Math.abs(y-fi));
-  let busy=0;const pump=()=>{while(busy<4&&order.length&&g===igen){const i=order.shift();busy++;
-    const o=L.imageOverlay(url(frames[i].t),b,{opacity:i===fi?.85:0,attribution:'Vorhersage: DWD'}).addTo(map);layers[i]=o;
-    o.once('load error',ev=>{busy--;if(g!==igen)return;frames[i].ok=ev.type==='load';ldD++;prog();if(i===fi)show(fi);pump()})}};pump();
-}
-function show(i){fi=i;layers.forEach((l,j)=>l&&l.setOpacity(j===i?(frames[j].src==='rv'?.8:.85):0));$('#rs').value=i;const f=frames[i];if(!f)return;
+function show(i){fi=i;const f=frames[i];if(!f)return;
+  if(f.src==='rv'){const l=rvLayer(i);l.setOpacity(.8)}
+  layers.forEach((l,j)=>{if(l&&j!==i)l.setOpacity(0)});if(f.src==='dwd'&&layers[i])layers[i].setOpacity(.85);
+  $('#rs').value=i;
   const hm=f.t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-  $('#rt').innerHTML=`<b>${hm} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${f.src==='dwd'&&!f.ok?' <small>· lädt …</small>':''}`;
+  $('#rt').innerHTML=`<b>${hm} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${!f.ok?' <small>· lädt …</small>':''}`;
   const rvS=f.src==='rv';$('#lgRv').hidden=!rvS;$('#lgDwd').hidden=rvS}
 function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=true;return}
   const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.time===key);
@@ -437,8 +443,9 @@ function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=t
   el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,h.g??h.w,1.2)}</svg><span>Wind jetzt <b>${Math.round(h.w)} km/h</b> aus ${dn} · Böen <b style="color:${wcol(h.g??h.w)}">${Math.round(h.g??h.w)}</b></span>`;el.hidden=false}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶'}
 $('#rs').addEventListener('input',e=>{stop();show(+e.target.value)});
-$('#rp').onclick=()=>{if(timer){stop();return}$('#rp').textContent='❚❚';let hold=0;
-  timer=setInterval(()=>{if(fi>=frames.length-1){if(++hold<3)return;hold=0;show(0);return}show(fi+1)},600)};
+$('#rp').onclick=()=>{if(timer){stop();return}$('#rp').textContent='❚❚';
+  frames.forEach((f,j)=>{if(f.src==='rv')rvLayer(j)});let hold=0;
+  timer=setInterval(()=>{if(fi>=frames.length-1){if(++hold<3)return;hold=0;show(0);return}show(fi+1)},700)};
 
 let tmr;
 async function geocode(q){const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=de&format=json`);return(await r.json()).results||[]}
