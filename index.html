@@ -56,6 +56,7 @@ svg .v{font-size:11px;font-weight:600}
 .rl{position:absolute;right:10px;top:10px;z-index:500;background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .rl i{display:block;height:10px;width:170px;border-radius:4px;margin:4px 0;background:linear-gradient(90deg,#2ff 0%,#0a9b3c 22%,#9c0 40%,#ff0 55%,#f80 70%,#f00 82%,#c0a 92%,#60c 100%)}
 .rl span{display:flex;justify-content:space-between}
+.rw{position:absolute;left:54px;top:10px;z-index:500;background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}.rw svg{width:22px;height:22px}
 #lgRv i{background:linear-gradient(90deg,#9fe6ff 0%,#3ba3ff 25%,#0050d0 45%,#ffe000 62%,#ff6a00 78%,#e00000 90%,#b0008a 100%)}
 footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .lg{display:inline-flex;align-items:center;gap:5px}.lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
@@ -88,6 +89,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 8px;display:fl
 <div id="rad" hidden><div id="map"></div>
   <div class="rl"><div id="lgRv">Regen jetzt (RainViewer)<i></i><span><small>leicht</small><small>mittel</small><small>stark</small></span></div>
   <div id="lgDwd" hidden>Vorhersage DWD, mm/h<i></i><span><small>0,1</small><small>1</small><small>5</small><small>15</small><small>50+</small></span></div></div>
+  <div class="rw" id="rw" hidden></div>
   <div class="rc"><button id="rp" aria-label="Abspielen">▶</button><input id="rs" type="range" min="0" max="0" value="0" aria-label="Zeit"><span id="rt"></span></div>
 </div></div>
 <footer>
@@ -148,24 +150,24 @@ $('#wt').onclick=()=>{weighted=!weighted;sv('wt',weighted);chips();compute();ren
 
 const pick=(o,p)=>{const k=Object.keys(o).find(k=>k.startsWith(p));return k?o[k]:o.time.map(()=>null)};
 async function getModel(m){
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration&timezone=auto&forecast_days=16&models=${m.id}`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&timezone=auto&forecast_days=16&models=${m.id}`;
   const r=await fetch(u);const j=await r.json();if(j.error||!j.daily)throw new Error(j.reason||'keine Daten');
   const d=j.daily;
-  return{time:d.time,tmax:pick(d,'temperature_2m_max'),tmin:pick(d,'temperature_2m_min'),pr:pick(d,'precipitation_sum'),sun:pick(d,'sunshine_duration').map(v=>v==null?null:v/3600)};
+  return{time:d.time,tmax:pick(d,'temperature_2m_max'),tmin:pick(d,'temperature_2m_min'),pr:pick(d,'precipitation_sum'),sun:pick(d,'sunshine_duration').map(v=>v==null?null:v/3600),ws:pick(d,'wind_speed_10m_max'),wg:pick(d,'wind_gusts_10m_max'),wd:pick(d,'wind_direction_10m_dominant')};
 }
 async function getHourly(m){
   const base=await getH1(m.id);if(!m.hi)return base;
   let hi=null;try{hi=await getH1(m.hi)}catch(e){}
   base.wa=base.t.map((_,i)=>hi&&hi.t[i]!=null?m.wHi:m.w);
-  if(hi)for(const k of['t','p','s','c','g'])base[k]=base[k].map((v,i)=>hi.t[i]!=null&&hi[k][i]!=null?hi[k][i]:v);
+  if(hi)for(const k of['t','p','s','c','g','w','d'])base[k]=base[k].map((v,i)=>hi.t[i]!=null&&hi[k][i]!=null?hi[k][i]:v);
   return base;
 }
 async function getH1(id){
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,precipitation,sunshine_duration,cloud_cover,wind_gusts_10m&daily=sunrise,sunset&timezone=auto&forecast_days=3&models=${id}`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,precipitation,sunshine_duration,cloud_cover,wind_gusts_10m,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto&forecast_days=3&models=${id}`;
   const r=await fetch(u);const j=await r.json();if(j.error||!j.hourly)throw new Error(j.reason||'keine Daten');
   const h=j.hourly;
   return{off:j.utc_offset_seconds,time:h.time,t:pick(h,'temperature_2m'),p:pick(h,'precipitation'),s:pick(h,'sunshine_duration').map(v=>v==null?null:v/60),
-    c:pick(h,'cloud_cover'),g:pick(h,'wind_gusts_10m'),sr:j.daily?pick(j.daily,'sunrise'):[],ss:j.daily?pick(j.daily,'sunset'):[],dt:j.daily?j.daily.time:[]};
+    c:pick(h,'cloud_cover'),g:pick(h,'wind_gusts_10m'),w:pick(h,'wind_speed_10m'),d:pick(h,'wind_direction_10m'),sr:j.daily?pick(j.daily,'sunrise'):[],ss:j.daily?pick(j.daily,'sunset'):[],dt:j.daily?j.daily.time:[]};
 }
 async function loadAll(){
   $('#st').textContent='lade Wetterdaten …';raw={};hraw={};chips();
@@ -182,7 +184,8 @@ function compute(){
   const base=ok.find(m=>raw[m.id].time.length);if(!base)return;
   const act=ok.filter(m=>on.has(m.id)).map(m=>({d:raw[m.id],w:weighted?m.w:1}));
   raw[base.id].time.forEach((t,i)=>{const o={t};
-    for(const k of['tmax','tmin','pr','sun']){const r=wmean(act,k,i);o[k]=r.v;o[k+'Lo']=r.lo;o[k+'Hi']=r.hi}
+    for(const k of['tmax','tmin','pr','sun','ws','wg']){const r=wmean(act,k,i);o[k]=r.v;o[k+'Lo']=r.lo;o[k+'Hi']=r.hi}
+    o.wd=(act.find(m=>m.d.wd[i]!=null)||{d:{wd:[]}}).d.wd[i]??null;
     o.n=act.filter(m=>m.d.tmax[i]!=null).length;days.push(o)});
 }
 function computeH(){
@@ -191,7 +194,8 @@ function computeH(){
   B.dt.forEach((d,i)=>{const hf=s=>s?(+s.slice(11,13))+(+s.slice(14,16))/60:null;astro[d]={sr:hf(B.sr[i]),ss:hf(B.ss[i])}});
   const act=ok.map(m=>({d:hraw[m.id],w:m.w}));
   B.time.forEach((t,i)=>{const o={t,date:t.slice(0,10),h:+t.slice(11,13)};
-    for(const k of['t','p','s','c','g']){const r=wmean(act,k,i);o[k]=r.v;o[k+'Lo']=r.lo;o[k+'Hi']=r.hi}
+    for(const k of['t','p','s','c','g','w']){const r=wmean(act,k,i);o[k]=r.v;o[k+'Lo']=r.lo;o[k+'Hi']=r.hi}
+    o.d=(act.find(m=>m.d.d[i]!=null)||{d:{d:[]}}).d.d[i]??null;
     o.n=act.filter(m=>m.d.t[i]!=null).length;hours.push(o)});
 }
 function path(pts){const p=pts.filter(q=>q[1]!=null);if(!p.length)return'';let d=`M${p[0][0]},${p[0][1]}`;
@@ -206,8 +210,8 @@ function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
   if(view==='radar'){$('#lg').innerHTML='<span class="lg">Radar: <a href="https://www.rainviewer.com/" style="color:inherit">RainViewer</a> · 2-h-Vorhersage: <a href="https://www.dwd.de" style="color:inherit">Deutscher Wetterdienst</a> (nur Deutschland) · Karte © OpenStreetMap</span>';return}
   $('#lg').innerHTML=view==='d16'
-    ?L('var(--max)','Max °C')+L('var(--min)','Min °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm')+L('var(--sun)','Sonne h')+L('var(--mut)','≤2 Modelle','background:repeating-linear-gradient(45deg,var(--mut) 0 1px,transparent 1px 4px);opacity:.5')
-    :L('var(--max)','Temperatur °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm/h')+L('var(--sun)','Sonne min/h')+L('var(--night)','Nacht','outline:1px solid var(--grid)');
+    ?L('var(--max)','Max °C')+L('var(--min)','Min °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm')+L('var(--sun)','Sonne h')+'<span class="lg">➤ Wind max / Böen km/h</span>'+L('var(--mut)','≤2 Modelle','background:repeating-linear-gradient(45deg,var(--mut) 0 1px,transparent 1px 4px);opacity:.5')
+    :L('var(--max)','Temperatur °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm/h')+L('var(--sun)','Sonne min/h')+'<span class="lg">➤ Wind / Böen km/h</span>'+L('var(--night)','Nacht','outline:1px solid var(--grid)');
 }
 function render(){
   tabs();legend();$('#mod').style.display=view==='d16'?'contents':'none';
@@ -226,7 +230,7 @@ function draw16(){
   const N=days.length,L=34,R=60,T=6,B=34,x0=L,x1=W-R,y0=T,y1=H-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5);
   const tv=days.flatMap(d=>[d.tmaxHi,d.tminLo,d.tmax,d.tmin]).filter(v=>v!=null);
   const tLo=Math.floor(Math.min(...tv))-1,tHi=Math.ceil(Math.max(...tv))+1;
-  const tTop=y0+16,tBot=y1-ph*.14,ty=v=>v==null?null:tBot-(v-tLo)/(tHi-tLo)*(tBot-tTop);
+  const tTop=y0+46,tBot=y1-ph*.14,ty=v=>v==null?null:tBot-(v-tLo)/(tHi-tLo)*(tBot-tTop);
   const step=(tHi-tLo)<=10?1:(tHi-tLo)<=20?2:5;
   const maxP=Math.max(0,...days.map(d=>d.pr||0)),pMax=maxP<=4?4:maxP<=10?10:Math.ceil(maxP/10)*10,ph2=ph*.4,py=v=>y1-v/pMax*ph2;
   const maxS=Math.max(8,Math.ceil(Math.max(...days.map(d=>d.sun||0)))),sy=v=>y1-v/maxS*ph2;
@@ -247,6 +251,9 @@ function draw16(){
       if(lb)s+=`<text x="${x-bw/2-1}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:var(--rain)">${f1(d.pr)}</text>`}
     if(d.sun!=null&&d.sun>0.05){const y=sy(d.sun);s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)"/>`;
       if(lb)s+=`<text x="${x+bw/2+1}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:#c99700">${f1(d.sun)}</text>`}});
+  days.forEach((d,i)=>{if(d.ws==null)return;const x=cx(i);s+=warrow(x-(cw>=44?12:0),y0+12,d.wd,d.wg??d.ws,.95);
+    if(cw>=44)s+=`<text x="${x+2}" y="${y0+16}" font-size="11" font-weight="600" style="fill:${wcol(d.wg??d.ws)}">${Math.round(d.ws)}</text>`;
+    s+=`<text x="${x}" y="${y0+31}" text-anchor="middle" font-size="9.5" style="fill:${wcol(d.wg??d.ws)}">${cw>=44?'Böen ':''}${Math.round(d.wg??d.ws)}</text>`});
   s+=band(days,'tmaxLo','tmaxHi',cx,ty,'var(--max)')+band(days,'tminLo','tminHi',cx,ty,'var(--min)');
   s+=`<path d="${path(days.map((d,i)=>[cx(i),ty(d.tmax)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   s+=`<path d="${path(days.map((d,i)=>[cx(i),ty(d.tmin)]))}" fill="none" stroke="var(--min)" stroke-width="3" stroke-linecap="round"/>`;
@@ -259,6 +266,11 @@ function draw16(){
   svg.innerHTML=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="var(--mut)" stroke-width="1" opacity=".25"/></pattern></defs>`+s;
 }
 
+
+/* Wind: Pfeil zeigt, wohin der Wind weht; Farbe nach Stärke */
+const wcol=v=>v>=75?'#e4002b':v>=50?'#f26a00':v>=30?'var(--ink)':'var(--mut)';
+function warrow(x,y,dir,v,sc=1){if(dir==null)return'';const c=wcol(v);
+  return`<g transform="translate(${x},${y}) rotate(${dir+180}) scale(${sc})"><path d="M0,-7 L4.5,2 L1.3,0.8 L1.3,7 L-1.3,7 L-1.3,0.8 L-4.5,2 Z" fill="${c}"/></g>`}
 /* Wettersymbole */
 function sym(x,y,k,r){
   const sunG=(cx,cy,rr)=>{let g=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="var(--sun)"/>`;
@@ -282,13 +294,13 @@ function drawH(k){
   // Zusammenfassung
   const tv=hs.map(h=>h.t).filter(v=>v!=null),ps=hs.reduce((a,h)=>a+(h.p||0),0),ss=hs.reduce((a,h)=>a+(h.s||0),0)/60,gm=Math.max(0,...hs.map(h=>h.g||0));
   const dl=new Date(date+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-  $('#sum').innerHTML=`<b>${esc(dl)}</b><span><span class="k">Temperatur</span> <b style="color:var(--max)">${Math.round(Math.max(...tv))}°</b> / <b style="color:var(--min)">${Math.round(Math.min(...tv))}°</b></span><span><span class="k">Regen</span> <b>${f1(ps)} mm</b></span><span><span class="k">Sonne</span> <b>${f1(ss)} h</b></span><span><span class="k">Böen bis</span> <b>${Math.round(gm)} km/h</b></span>`;
+  $('#sum').innerHTML=`<b>${esc(dl)}</b><span><span class="k">Temperatur</span> <b style="color:var(--max)">${Math.round(Math.max(...tv))}°</b> / <b style="color:var(--min)">${Math.round(Math.min(...tv))}°</b></span><span><span class="k">Regen</span> <b>${f1(ps)} mm</b></span><span><span class="k">Sonne</span> <b>${f1(ss)} h</b></span><span><span class="k">Wind bis</span> <b>${Math.round(Math.max(0,...hs.map(h=>h.w||0)))} km/h</b>, <span class="k">Böen</span> <b style="color:${wcol(gm)}">${Math.round(gm)} km/h</b></span>`;
   $('#sum').hidden=false;
   const N=hs.length,L=34,R=60,T=4,B=22,x0=L,x1=W-R,y0=T,y1=H-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5);
   const a=astro[date]||{};
   const allT=hs.flatMap(h=>[h.tLo,h.tHi,h.t]).filter(v=>v!=null);
   const tLo=Math.floor(Math.min(...allT))-1,tHi=Math.ceil(Math.max(...allT))+1;
-  const tTop=y0+56,tBot=y1-ph*.36,ty=v=>v==null?null:tBot-(v-tLo)/(tHi-tLo)*(tBot-tTop);
+  const tTop=y0+90,tBot=y1-ph*.36,ty=v=>v==null?null:tBot-(v-tLo)/(tHi-tLo)*(tBot-tTop);
   const step=(tHi-tLo)<=8?1:(tHi-tLo)<=16?2:5;
   const maxP=Math.max(0,...hs.map(h=>h.p||0)),pMax=maxP<=1?1:maxP<=2?2:maxP<=5?5:Math.ceil(maxP/5)*5,ph2=ph*.3,py=v=>y1-v/pMax*ph2,sy=v=>y1-v/60*ph2;
   let s='';
@@ -310,6 +322,10 @@ function drawH(k){
     const mid=g[0].h+1.5,day=a.sr==null||(mid>a.sr&&mid<a.ss);
     const kind=pp>=0.3?(tt<=0.5?'snow':'rain'):cc<25?(day?'sun':'moon'):cc<70?(day?'part':'partn'):'cloud';
     s+=sym(x0+cw*(i+1.5),y0+24,kind,sr)}
+  const wsSt=cw>=34?1:cw>=20?2:3;
+  hs.forEach((h,i)=>{if(h.w==null||h.h%wsSt)return;const x=cx(i);s+=warrow(x,y0+50,h.d,h.g??h.w,.9);
+    s+=`<text x="${x}" y="${y0+68}" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:${wcol(h.g??h.w)}">${Math.round(h.w)}</text>`;
+    if(cw>=26)s+=`<text x="${x}" y="${y0+80}" text-anchor="middle" font-size="9" style="fill:${wcol(h.g??h.w)}">${Math.round(h.g??h.w)}</text>`});
   s+=band(hs,'tLo','tHi',cx,ty,'var(--max)');
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.t)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   const ls=cw>=44?1:cw>=26?2:3;
@@ -332,6 +348,7 @@ function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((
   const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
   const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function radar(){
+  windNow();
   try{await loadLeaflet()}catch(e){$('#rt').textContent='Karte konnte nicht laden';return}
   if(!map){map=L.map('map',{zoomControl:true}).setView([loc.lat,loc.lon],8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,className:'basemap',attribution:'© OpenStreetMap'}).addTo(map);
@@ -378,6 +395,11 @@ function show(i){fi=i;layers.forEach((l,j)=>l&&l.setOpacity(j===i?(frames[j].src
   const hm=f.t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   $('#rt').innerHTML=`<b>${hm} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${f.src==='dwd'&&!f.ok?' <small>· lädt …</small>':''}`;
   const rvS=f.src==='rv';$('#lgRv').hidden=!rvS;$('#lgDwd').hidden=rvS}
+function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=true;return}
+  const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.t===key);
+  if(!h||h.w==null){el.hidden=true;return}
+  const dn=['N','NO','O','SO','S','SW','W','NW'][Math.round(((h.d??0)%360)/45)%8];
+  el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,h.g??h.w,1.2)}</svg><span>Wind jetzt <b>${Math.round(h.w)} km/h</b> aus ${dn} · Böen <b style="color:${wcol(h.g??h.w)}">${Math.round(h.g??h.w)}</b></span>`;el.hidden=false}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶'}
 $('#rs').addEventListener('input',e=>{stop();show(+e.target.value)});
 $('#rp').onclick=()=>{if(timer){stop();return}$('#rp').textContent='❚❚';let hold=0;
