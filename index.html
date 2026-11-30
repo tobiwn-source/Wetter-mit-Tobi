@@ -87,7 +87,7 @@ svg .v{font-size:11px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.rbt i{transition:none}}
 /* Weltkugel */
 #gl{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1a3555,#050b14 78%)}#glb{position:absolute;inset:0}
-.gc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 20px));background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.45);padding:6px 10px}
+.gc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 20px));background:var(--bg);color:var(--ink);border:1px solid var(--grid);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.45);padding:6px 10px}
 .gk{display:flex;gap:6px;align-items:center;overflow-x:auto}
 .gp{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin-top:6px;min-height:30px;font-size:14px}
 .gp .k{color:var(--mut);font-size:13px}.gn{flex:1 1 140px}.gn small{color:var(--mut)}.gt{font-size:16px;white-space:nowrap}
@@ -352,7 +352,7 @@ function tabs(){
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
   if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='Radar: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> (nur Deutschland) · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';return}
-  if(view==='globe'){$('#lg').innerHTML='';$('#cr').innerHTML='Wolken (Satellit, alle 3 h) und Temperatur: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a>';return}
+  if(view==='globe'){$('#lg').innerHTML='';$('#cr').innerHTML='Wolken (Satellit, alle 3 h) und Temperatur: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · Erdbild: NASA Blue Marble · Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a>';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
   $('#lg').innerHTML=view==='d16'
     ?L('var(--max)','Max °C')+L('var(--min)','Min °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm')+L('var(--sun)','Sonne h')+'<span class="lg">➤ Wind max / Böen km/h</span>'+L('var(--mut)','≤2 Modelle','background:repeating-linear-gradient(45deg,var(--mut) 0 1px,transparent 1px 4px);opacity:.5')
@@ -660,8 +660,11 @@ async function globe(){
     const box=$('#glb'),D=Math.min(box.clientWidth,box.clientHeight-70)*.9,lat=Math.max(-55,Math.min(62,loc.lat));
     try{glb=new maplibregl.Map({container:box,attributionControl:false,center:[loc.lon,lat],zoom:Math.log2(Math.max(160,D)*Math.cos(lat*Math.PI/180)/123),minZoom:.3,maxZoom:9,dragRotate:false,pitchWithRotate:false,touchPitch:false,
       style:{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':.8},
-        sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:10}},
-        layers:[{id:'bg',type:'background',paint:{'background-color':'#a9c3d6'}},{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-contrast':-.1}}]}})}
+        sources:{bm:{type:'raster',tiles:['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],tileSize:256,maxzoom:8},
+          osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:10}},
+        // von weitem das Satellitenbild der Erde (NASA Blue Marble), beim Hineinzoomen blendet die Landkarte mit Ortsnamen ein
+        layers:[{id:'bg',type:'background',paint:{'background-color':'#0b2a4a'}},{id:'osm',type:'raster',source:'osm',minzoom:4.4,paint:{'raster-saturation':-.35}},
+          {id:'bm',type:'raster',source:'bm',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],4.5,1,6,0],'raster-fade-duration':150}}]}})}
     catch(e){glb=null;gNote('Dieses Gerät kann die Weltkugel leider nicht darstellen.');return}
     glb.touchZoomRotate.disableRotation();
     glb.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
@@ -691,10 +694,10 @@ async function gClouds(){
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);const im=cx.getImageData(0,0,cv.width,cv.height),p=im.data;
     // graues Infrarotbild -> weiße Wolken: je heller (kälter), desto deckender; eingefärbte hohe Wolken ganz deckend
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const a=p[i],b=p[i+1],d=p[i+2],mx=Math.max(a,b,d),mn=Math.min(a,b,d);
-      p[i+3]=mx-mn>40?235:Math.max(0,Math.min(1,(mx-95)/120))*225;p[i]=p[i+1]=p[i+2]=255}
+      p[i+3]=mx-mn>40?235:Math.max(0,Math.min(1,(mx-112)/108))*215;p[i]=p[i+1]=p[i+2]=255}
     cx.putImageData(im,0,0);const url=URL.createObjectURL(await new Promise(res=>cv.toBlob(res,'image/png')));
     gDrop('cl');glb.addSource('cl',{type:'image',url,coordinates:CORN});
-    glb.addLayer({id:'cl',type:'raster',source:'cl',paint:{'raster-opacity':.92,'raster-fade-duration':0},layout:{visibility:gOn.cl?'visible':'none'}},gAbove('cl'));
+    glb.addLayer({id:'cl',type:'raster',source:'cl',paint:{'raster-opacity':.88,'raster-fade-duration':0},layout:{visibility:gOn.cl?'visible':'none'}},gAbove('cl'));
     gAt.cl=Date.now();gNote('')
   }catch(e){gNote('Wolkenbild ist gerade nicht verfügbar')}
   gBusy.cl=0}
