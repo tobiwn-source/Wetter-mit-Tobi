@@ -351,7 +351,7 @@ async function loadFrames(){
   try{const t=await(await fetch(WMS.replace('/wms','/Niederschlagsradar/ows')+'?service=WMS&version=1.3.0&request=GetCapabilities')).text();
     const m=t.match(/name="REFERENCE_TIME" default="([^"]+)"/);if(m)ref=new Date(m[1])}catch(e){}
   if(!ref||isNaN(ref)){const n=Date.now()-15*60e3;ref=new Date(n-n%(5*60e3))}
-  if(past.length){past.forEach(p=>frames.push({t:new Date(p.time*1000),src:'rv',url:rv.host+p.path+'/256/{z}/{x}/{y}/2/1_1.png'}))}
+  if(past.length){past.forEach(p=>frames.push({t:new Date(p.time*1000),src:'rv',url:rv.host+p.path+'/256/{z}/{x}/{y}/2/1_0.png'}))}
   else for(let m=-60;m<=0;m+=15)frames.push({t:new Date(ref.getTime()+m*60e3),src:'dwd'});
   const now=frames[frames.length-1].t;
   for(let m=15;m<=120;m+=15)frames.push({t:new Date(ref.getTime()+m*60e3),src:'dwd',fc:true});
