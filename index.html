@@ -193,7 +193,7 @@ function computeH(){
   const base=ok[0];if(!base)return;const B=hraw[base.id];utcOff=B.off;
   B.dt.forEach((d,i)=>{const hf=s=>s?(+s.slice(11,13))+(+s.slice(14,16))/60:null;astro[d]={sr:hf(B.sr[i]),ss:hf(B.ss[i])}});
   const act=ok.map(m=>({d:hraw[m.id],w:m.w}));
-  B.time.forEach((t,i)=>{const o={t,date:t.slice(0,10),h:+t.slice(11,13)};
+  B.time.forEach((t,i)=>{const o={time:t,date:t.slice(0,10),h:+t.slice(11,13)};
     for(const k of['t','p','s','c','g','w']){const r=wmean(act,k,i);o[k]=r.v;o[k+'Lo']=r.lo;o[k+'Hi']=r.hi}
     o.d=(act.find(m=>m.d.d[i]!=null)||{d:{d:[]}}).d.d[i]??null;
     o.n=act.filter(m=>m.d.t[i]!=null).length;hours.push(o)});
@@ -396,7 +396,7 @@ function show(i){fi=i;layers.forEach((l,j)=>l&&l.setOpacity(j===i?(frames[j].src
   $('#rt').innerHTML=`<b>${hm} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${f.src==='dwd'&&!f.ok?' <small>· lädt …</small>':''}`;
   const rvS=f.src==='rv';$('#lgRv').hidden=!rvS;$('#lgDwd').hidden=rvS}
 function windNow(){const el=$('#rw');if(utcOff==null||!hours.length){el.hidden=true;return}
-  const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.t===key);
+  const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.time===key);
   if(!h||h.w==null){el.hidden=true;return}
   const dn=['N','NO','O','SO','S','SW','W','NW'][Math.round(((h.d??0)%360)/45)%8];
   el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,h.g??h.w,1.2)}</svg><span>Wind jetzt <b>${Math.round(h.w)} km/h</b> aus ${dn} · Böen <b style="color:${wcol(h.g??h.w)}">${Math.round(h.g??h.w)}</b></span>`;el.hidden=false}
