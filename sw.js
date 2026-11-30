@@ -3,7 +3,7 @@
    Bibliotheken mit fester Versionsnummer: aus dem Speicher. Wetterdaten merkt sich die App selbst. */
 const C='wmt-1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon.svg','icon-192.png','manifest.json'])).catch(()=>{}))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='wmt-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   if(u.origin===location.origin){
