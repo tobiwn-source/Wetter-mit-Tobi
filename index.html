@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
 svg text{fill:var(--mut);font-size:11px}
 svg .v{font-size:11px;font-weight:600}
-#rad{position:absolute;inset:0}#map{position:absolute;inset:0;background:var(--we)}
+#rad{position:absolute;inset:0}.basemap{filter:grayscale(1) contrast(.85) brightness(1.05)}#map{position:absolute;inset:0;background:var(--we)}
 .rc{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:8px 12px;display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 24px))}
 .rc input{flex:1;padding:0;accent-color:#2a6db5;background:none}
 .rc button{min-height:40px;min-width:44px;padding:0}
@@ -194,7 +194,7 @@ const svg=$('#svg'),fig=$('#fig');let geo=null;
 
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
-  if(view==='radar'){$('#lg').innerHTML='<span class="lg">Radar &amp; 2-h-Vorhersage: <a href="https://www.dwd.de" style="color:inherit">Deutscher Wetterdienst</a> (nur Deutschland) · Karte © OpenStreetMap/CARTO</span>';return}
+  if(view==='radar'){$('#lg').innerHTML='<span class="lg">Radar &amp; 2-h-Vorhersage: <a href="https://www.dwd.de" style="color:inherit">Deutscher Wetterdienst</a> (nur Deutschland) · Karte © OpenStreetMap</span>';return}
   $('#lg').innerHTML=view==='d16'
     ?L('var(--max)','Max °C')+L('var(--min)','Min °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm')+L('var(--sun)','Sonne h')+L('var(--mut)','≤2 Modelle','background:repeating-linear-gradient(45deg,var(--mut) 0 1px,transparent 1px 4px);opacity:.5')
     :L('var(--max)','Temperatur °C')+L('var(--max)','Streuung = Unsicherheit','opacity:.25')+L('var(--rain)','Regen mm/h')+L('var(--sun)','Sonne min/h')+L('var(--night)','Nacht','outline:1px solid var(--grid)');
@@ -324,7 +324,7 @@ function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((
 async function radar(){
   try{await loadLeaflet()}catch(e){$('#rt').textContent='Karte konnte nicht laden';return}
   if(!map){map=L.map('map',{zoomControl:true}).setView([loc.lat,loc.lon],8);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:12,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,className:'basemap',attribution:'© OpenStreetMap'}).addTo(map);
     marker=L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',weight:2,fillColor:'#e4002b',fillOpacity:1}).addTo(map);mapKey=loc.lat+','+loc.lon}
   map.invalidateSize();
   const k=loc.lat+','+loc.lon;if(k!==mapKey){map.setView([loc.lat,loc.lon],8);marker.setLatLng([loc.lat,loc.lon]);mapKey=k}
@@ -335,12 +335,18 @@ async function loadFrames(){
   try{const t=await(await fetch(WMS.replace('/wms','/Niederschlagsradar/ows')+'?service=WMS&version=1.3.0&request=GetCapabilities')).text();
     const m=t.match(/name="REFERENCE_TIME" default="([^"]+)"/);if(m)ref=new Date(m[1])}catch(e){}
   if(!ref||isNaN(ref)){const n=Date.now()-15*60e3;ref=new Date(n-n%(5*60e3))}
-  layers.forEach(l=>map.removeLayer(l));frames=[];layers=[];
-  for(let m=-60;m<=120;m+=10){const t=new Date(ref.getTime()+m*60e3);frames.push({t,m});
-    layers.push(L.tileLayer.wms(WMS,{layers:LAYER,format:'image/png',transparent:true,version:'1.3.0',time:t.toISOString().replace('.000Z','Z'),opacity:0,attribution:'Radar © DWD'}).addTo(map))}
-  framesAt=Date.now();$('#rs').max=frames.length-1;show(frames.findIndex(f=>f.m===0));
+  layers.forEach(l=>l&&map.removeLayer(l));frames=[];layers=[];
+  for(let m=-60;m<=120;m+=15){frames.push({t:new Date(ref.getTime()+m*60e3),m});layers.push(null)}
+  framesAt=Date.now();$('#rs').max=frames.length-1;
+  const start=frames.findIndex(f=>f.m===0);show(start);
+  // übrige Bilder nacheinander vorladen, damit das aktuelle zuerst kommt
+  const order=[...frames.keys()].filter(i=>i!==start).sort((a,b)=>Math.abs(a-start)-Math.abs(b-start));
+  const next=()=>{const i=order.shift();if(i==null)return;const l=ensure(i);l.isLoading()?l.once('load',next):next()};
+  ensure(start).once('load',next);
 }
-function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.85:0));$('#rs').value=i;const f=frames[i];if(!f)return;
+function ensure(i){if(!layers[i]){layers[i]=L.tileLayer.wms(WMS,{layers:LAYER,format:'image/png',transparent:true,version:'1.3.0',tileSize:512,
+  time:frames[i].t.toISOString().replace('.000Z','Z'),opacity:i===fi?.85:0,attribution:'Radar © DWD'}).addTo(map)}return layers[i]}
+function show(i){fi=i;ensure(i);layers.forEach((l,j)=>l&&l.setOpacity(j===i?.85:0));$('#rs').value=i;const f=frames[i];if(!f)return;
   const hm=f.t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   $('#rt').innerHTML=`<b>${hm} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'letzte Messung':'Vorhersage +'+f.m+' min'}`}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶'}
