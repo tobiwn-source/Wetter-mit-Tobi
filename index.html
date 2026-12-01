@@ -11,8 +11,8 @@
 <meta property="og:site_name" content="Wetter mit Tobi">
 <meta property="og:title" content="Wetter mit Tobi">
 <meta property="og:description" content="Die genauesten Wettermodelle in einer App: Live-Regenradar, 16 Tage, amtliche DWD-Warnungen, Schnee, Glätte, UV und Pollen. Kostenlos, ohne Werbung, ohne Anmeldung.">
-<meta property="og:url" content="https://tobiwn-source.github.io/Wetter-mit-Tobi/">
-<meta property="og:image" content="https://tobiwn-source.github.io/Wetter-mit-Tobi/vorschau2.jpg">
+<meta property="og:url" content="https://nebelloch.de/">
+<meta property="og:image" content="https://nebelloch.de/vorschau2.jpg">
 <meta property="og:image:alt" content="Wetter mit Tobi: Diagramm mit Schnee und Glätte, Live-Regenradar mit Gewitter über Ulm">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1739,7 +1739,7 @@ $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose()
 document.addEventListener('keydown',e=>{if(!$('#mn').hidden&&e.key==='Escape'){menu(false);$('#hb').focus();return}
   if($('#hp').hidden)return;if(e.key==='Escape')helpClose();else if(hpMode==='help'&&e.key==='ArrowRight')help(hpStep+1);else if(hpMode==='help'&&e.key==='ArrowLeft')help(hpStep-1)});
 /* ---------- Menü „Mehr“: als App ablegen · mit Freunden teilen · Kurzanleitung – darunter der Aufrufzähler ---------- */
-const APPURL=location.protocol==='https:'?location.href.split(/[?#]/)[0]:'https://tobiwn-source.github.io/Wetter-mit-Tobi/';
+const APPURL=location.protocol==='https:'?location.href.split(/[?#]/)[0]:'https://nebelloch.de/';
 const SHARE_TXT='Wetter mit Tobi – Stunde für Stunde, 16 Tage und eine Live-Karte mit Regen, Wind, Sonne und Nebel. Kostenlos, ohne Anmeldung, ohne Werbung:';
 function menu(open){const el=$('#mn'),b=$('#hb');if(open===undefined)open=el.hidden;el.hidden=$('#mnb').hidden=!open;b.setAttribute('aria-expanded',open);
   if(open){cntShow();const r=b.getBoundingClientRect();el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=(innerHeight-r.top+6)+'px';el.querySelector('button').focus()}}

@@ -1,6 +1,6 @@
 # Wetter mit Tobi
 
-Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tobi/
+Wetter-App als einzelne Webseite: https://nebelloch.de (früher https://tobiwn-source.github.io/Wetter-mit-Tobi/ – leitet automatisch weiter)
 
 - **Heute / Morgen / Übermorgen** stündlich aus den feinsten Modellen, die es am gewählten Ort gibt
   (z. B. ICON-D2, AROME, ICON-CH, DMI/KNMI Harmonie, UKV, MET Nordic, HRRR) – die App startet immer mit „Heute“
