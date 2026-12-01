@@ -15,7 +15,7 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
   mit Zugbahn der nächsten 30 Minuten, dazu die Blitzdichte
 - **16 Tage** in einem Diagramm (Temperatur, Regen, Sonne, Wind) mit Unsicherheitsband
 - **Schnee und Schneeregen** in den Diagrammen (lila Anteil der Balken, Neuschnee in cm), **Glätte-Gefahr** schraffiert
-  (Schneeglätte, überfrierende Nässe, Glatteis durch gefrierenden Regen, Reif), **Hitze** nach der gefühlten Temperatur wie beim DWD
+  (Schneeglätte, überfrierende Nässe, Glatteis durch gefrierenden Regen, Reif), Schneehöhe ab 1 cm, **Hitze** nach der gefühlten Temperatur wie beim DWD
   (ab 32 °C starke, ab 38 °C extreme Wärmebelastung), **Gewitter** als Symbol; in 16 Tagen als Zeichen unter dem Datum
 - **Gesundheit ›**: UV-Index mit Schutzzeiten, Ozon, Feinstaub, Luftqualität und Pollen (Erle, Birke, Gräser, Beifuß, Ambrosia)
   aus dem Copernicus-Atmosphärendienst CAMS, dazu Hitze und Glätte des Tages

@@ -306,7 +306,7 @@ const ALIAS={meteoswiss_icon_ch1:'meteoswiss_icon_ch2'};
 const LEADS=[1,3,5,7];
 const API='https://api.open-meteo.com/v1/forecast';
 const DV=['temperature_2m_max','temperature_2m_min','precipitation_sum','sunshine_duration','wind_speed_10m_max','wind_gusts_10m_max','wind_direction_10m_dominant','snowfall_sum','apparent_temperature_max','weather_code'],DK=['tmax','tmin','pr','sun','ws','wg','wd','sn','amax','wc'];
-const HV=['temperature_2m','precipitation','sunshine_duration','cloud_cover','wind_gusts_10m','wind_speed_10m','wind_direction_10m','apparent_temperature','snowfall','weather_code','dew_point_2m'],HK=['t','p','s','c','g','w','d','a','sn','wc','td'];
+const HV=['temperature_2m','precipitation','sunshine_duration','cloud_cover','wind_gusts_10m','wind_speed_10m','wind_direction_10m','apparent_temperature','snowfall','weather_code','dew_point_2m','snow_depth'],HK=['t','p','s','c','g','w','d','a','sn','wc','td','sd'];
 
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{const v=localStorage.getItem('w16_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
@@ -454,7 +454,7 @@ function computeH(){
     return s});
   provN=S.length;fine=P.flat().filter(c=>c.r).sort((a,b)=>a.km-b.km);
   for(let i=0;i<n;i++){const t=T[i],o={time:t,date:t.slice(0,10),h:+t.slice(11,13)},ws=S.map(s=>s.w[i]);
-    for(const k of['t','p','s','c','g','w','a','sn','td']){const[v,lo,hi]=wmean(S.map(s=>s[k][i]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
+    for(const k of['t','p','s','c','g','w','a','sn','td','sd']){const[v,lo,hi]=wmean(S.map(s=>s[k][i]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
     o.d=cmean(S.map(s=>s.d[i]),ws);o.n=ws.filter(w=>w>0).length;
     // Wettercodes: welcher Anteil der Wetterdienste (gewichtet) Gewitter bzw. gefrierenden Regen erwartet
     const share=f=>{let a=0,b=0;S.forEach((q,j)=>{const v=q.wc[i];if(v==null||!ws[j])return;b+=ws[j];if(f(v))a+=ws[j]});return b?a/b:0};
@@ -469,7 +469,7 @@ function computeH(){
       return{w:I.reduce((a,i)=>a+s.w[i],0)/I.length,tmax:Math.max(...col('t')),tmin:Math.min(...col('t')),pr:sum(col('p')),sun:sn==null?null:sn/60,ws:mx(col('w')),wg:mx(col('g')),sn:sum(col('sn')),amax:mx(col('a'))}}).filter(Boolean);
     if(!per.length)continue;
     const o={t:d,n:per.length,hr:true},ws=per.map(p=>p.w);
-    o.ice=Math.max(...I.map(i=>hours[i].ice));o.heat=Math.max(...I.map(i=>hours[i].heat));o.ts=Math.max(...I.map(i=>hours[i].ts));
+    o.ice=Math.max(...I.map(i=>hours[i].ice));o.sd=Math.max(0,...I.map(i=>hours[i].sd||0));o.heat=Math.max(...I.map(i=>hours[i].heat));o.ts=Math.max(...I.map(i=>hours[i].ts));
     for(const k of['tmax','tmin','pr','sun','ws','wg','sn','amax']){const[v,lo,hi]=wmean(per.map(p=>p[k]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
     o.wd=cmean(I.map(i=>hours[i].d),I.map(i=>(hours[i].w||0)+.1));hday[d]=o}
 }
@@ -679,6 +679,7 @@ const icoBolt=(x,y,r)=>`<path d="M${x+.15*r},${y-r} L${x-.55*r},${y+.15*r} L${x-
 const icoHeat=(x,y,r)=>`<rect x="${x-.28*r}" y="${y-r}" width="${.56*r}" height="${1.3*r}" rx="${.28*r}" fill="var(--heat)"/><circle cx="${x}" cy="${y+.5*r}" r="${.5*r}" fill="var(--heat)"/>`;
 const ICEP=`<pattern id="iceP" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="var(--ice)" opacity=".09"/><line y2="6" stroke="var(--ice)" stroke-width="1.5" opacity=".42"/></pattern>`;
 const snTxt=v=>(v<1?f1(Math.max(.1,v)):r0(v))+' cm';
+const sdKv=m=>m!=null&&m>=.01?kv('Schneehöhe',`<b style="color:var(--snowt)">${r0(m*100)} cm</b>`,'liegt'):'';   // Schneedecke (Meter), ab 1 cm
 const hzRng=(hs,f)=>{const I=hs.map((h,i)=>f(h)?i:-1).filter(i=>i>=0);return I.length?`${hs[I[0]].h}–${hs[I[I.length-1]].h+1} Uhr`:''};
 const iceTxt=h=>h.ice===3?'Glatteis (gefrierender Regen)':h.ice===2?(h.sf>=.3&&h.p>=.1?'Schneeglätte':'überfrierende Nässe'):h.ice===1?'Reif möglich':'';
 function sym(x,y,k,r){
@@ -796,7 +797,7 @@ function draw16(){
    s+=sxB();
    if(d.tmax!=null)s+=kv('Temperatur',`<b style="color:var(--max)">${r0(d.tmax)}°</b> / <b style="color:var(--min)">${r0(d.tmin)}°</b>`,'Temp.');
    if(d.pr!=null){const sn=d.sn||0,rp=Math.max(0,d.pr-sn/.7);if(sn>=.1){s+=kv('Schnee',`<b style="color:var(--snowt)">${snTxt(sn)}</b>`);if(rp>=.05)s+=kv('Regen',`<b>${f1(rp)} mm</b>`)}else s+=kv('Regen',`<b>${f1(d.pr)} mm</b>`)}
-   const F=dF(d);
+   s+=sdKv(d.sd);const F=dF(d);
    if(F.ice)s+=kv('Glätte',`<b style="color:var(--ice)">${F.ice>=3?'Glatteis':F.ice>=2?(d.hr?'Gefahr':'möglich'):'Reif möglich'}</b>`);
    if(F.ts>=.3)s+=kv('Gewitter',`<b>${F.ts>=.6?'wahrscheinlich':'möglich'}</b>`);
    if(F.heat)s+=kv('Hitze',`<b style="color:var(--heat)">gefühlt ${r0(d.amax)}°</b>`);
@@ -881,7 +882,7 @@ function drawH(k){
   const hd=i=>{if(i>=0){const h=hs[i];
       const top=`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+sxB()+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')
         +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`):'')
-        +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))
+        +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))+sdKv(h.sd)
         +(h.ice?kv('Glätte',`<b style="color:var(--ice)">${iceTxt(h)}</b>`):'')+(h.heat?kv('Hitze',`<b style="color:var(--heat)">${h.heat>1?'extreme':'starke'} Wärmebelastung</b>`):'')
         +(h.ts>=.3?kv('Gewitter',`<b>${h.ts>=.6?'wahrscheinlich':'möglich'}</b>`):'');
       if(!sumX)return top+(h.w!=null&&(h.g??h.w)>=STRONG?windTxt('Wind',h.w,h.g,h.d):'');
@@ -892,7 +893,7 @@ function drawH(k){
     return `<b>${cmp()?dS:esc(dt0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>`+sxB()
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
-      +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))
+      +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
       +(mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
       +(mh?kv('Hitze',`<b style="color:var(--heat)">${mh>1?'extrem':'stark'}</b> ${hzRng(hs,h=>h.heat>=1)}`):'')
       +(mt>=.3?kv('Gewitter',`<b>${mt>=.6?'wahrscheinlich':'möglich'}</b> ${hzRng(hs,h=>h.ts>=.3)}`):'')
