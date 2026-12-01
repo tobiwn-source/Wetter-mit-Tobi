@@ -14,6 +14,14 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
   im Live-Reiter „Warnung“ die Warnkarte der Gemeinden. Beim Regen zeigen ⚡-Symbole die Gewitterzellen des DWD
   mit Zugbahn der nächsten 30 Minuten, dazu die Blitzdichte
 - **16 Tage** in einem Diagramm (Temperatur, Regen, Sonne, Wind) mit Unsicherheitsband
+- **Schnee und Schneeregen** in den Diagrammen (lila Anteil der Balken, Neuschnee in cm), **Glätte-Gefahr** schraffiert
+  (Schneeglätte, überfrierende Nässe, Glatteis durch gefrierenden Regen, Reif), **Hitze** nach der gefühlten Temperatur wie beim DWD
+  (ab 32 °C starke, ab 38 °C extreme Wärmebelastung), **Gewitter** als Symbol; in 16 Tagen als Zeichen unter dem Datum
+- **Gesundheit ›**: UV-Index mit Schutzzeiten, Ozon, Feinstaub, Luftqualität und Pollen (Erle, Birke, Gräser, Beifuß, Ambrosia)
+  aus dem Copernicus-Atmosphärendienst CAMS, dazu Hitze und Glätte des Tages
+- Auf der Live-Karte erscheint Schnee in eigenen, hellblauen Farben
+- Aufgeräumt: über dem Diagramm nur das Wichtigste (Temperatur, Regen/Schnee, Glätte, Hitze, Gewitter, Sturm), „mehr ▾“ zeigt alle Werte;
+  die Legende zeigt eingeklappt nur Besonderes – beides merkt sich die App
 - In allen Diagrammen ein roter Schieber: ziehen oder antippen zeigt die Werte der Stunde bzw. des Tages; „jetzt“ bzw. „heute“ bleibt gestrichelt markiert
 - **Sonne**: Sonnenauf- und -untergang, Dämmerung und Jahresverlauf für jeden Tag – der Schieber im Jahresbild wählt ihn (im Browser berechnet)
 - Menü „Mehr“: als App ablegen, mit Freunden teilen, Kurzanleitung – darunter ein Aufrufzähler (App-Starts, über abacus.jasoncameron.dev)
@@ -21,5 +29,5 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
 - Gewichtung der Modelle nach gemessener Treffsicherheit an der nächsten DWD-Station (nur Deutschland)
 - startet offline mit den zuletzt geladenen Daten
 
-Daten: Open-Meteo (CC BY 4.0), Deutscher Wetterdienst, RainViewer, Bright Sky, OpenStreetMap;
+Daten: Open-Meteo (CC BY 4.0), Copernicus CAMS, Deutscher Wetterdienst, RainViewer, Bright Sky, OpenStreetMap;
 Satellitenbild: Sentinel-2 cloudless (https://s2maps.eu) von EOX IT Services GmbH, enthält veränderte Copernicus-Sentinel-Daten 2025 (CC BY-NC-SA 4.0).
