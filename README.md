@@ -10,6 +10,9 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
   weiten Umkreis um den Ort, die Stecknadel springt auf 10 km heran; die Bedienleiste lässt sich wegklappen.
   Auf der Karte stehen verteilt die Werte der gewählten Ebene (weit draußen an den Ortsschildern);
   ein Punkt antippen zeigt die Werte genau dort – beim Regen aus dem Radarbild bzw. der DWD-Vorhersage.
+- **Amtliche Warnungen des DWD** (nur Deutschland): oben als roter Hinweis, antippen zeigt alle Warnungen mit Zeitraum und Text;
+  im Live-Reiter „Warnung“ die Warnkarte der Gemeinden. Beim Regen zeigen ⚡-Symbole die Gewitterzellen des DWD
+  mit Zugbahn der nächsten 30 Minuten, dazu die Blitzdichte
 - **16 Tage** in einem Diagramm (Temperatur, Regen, Sonne, Wind) mit Unsicherheitsband
 - In allen Diagrammen ein roter Schieber: ziehen oder antippen zeigt die Werte der Stunde bzw. des Tages; „jetzt“ bzw. „heute“ bleibt gestrichelt markiert
 - **Sonne**: Sonnenauf- und -untergang, Dämmerung und Jahresverlauf für jeden Tag – der Schieber im Jahresbild wählt ihn (im Browser berechnet)
