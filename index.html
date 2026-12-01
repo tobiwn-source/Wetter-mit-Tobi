@@ -83,30 +83,40 @@ a{color:inherit}
 .fig>svg:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 svg text{fill:var(--mut);font-size:11px}
 svg .v{font-size:11px;font-weight:600}
+#svg{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.lnk.sm{position:relative;min-height:24px;padding:0 8px;font-size:12px;border-radius:12px}.lnk.sm::after{content:'';position:absolute;inset:-9px -5px}   /* klein gezeichnet, aber gut zu treffen */
 .o{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 /* Radar */
 #rad{position:absolute;inset:0}#rad.off{visibility:hidden;pointer-events:none}#map{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1a3555,#050b14 78%)}
-.rz{position:absolute;left:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:2px}
+/* Live-Karte: Die Karte bleibt frei – oben links nur kurze Meldungen, rechts die Zoom-Knöpfe, unten eine schmale Leiste, die sich einklappen lässt */
+.rz{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:2px}
 .rz button{width:38px;height:38px;min-height:0;padding:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:23px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .rz button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rz button.on{background:#2a6db5;color:#fff}.rz #zn{margin-top:6px}
-.rc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:500;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px 10px;width:min(560px,calc(100% - 20px))}
-.rr{display:flex;align-items:center;gap:10px}
-.rr input{flex:1;height:34px;margin:0;padding:0;accent-color:#2a6db5;background:none}
-.rr button{min-height:40px;min-width:44px;padding:0}
-#rt{font-size:13px;white-space:nowrap;min-width:150px;text-align:right}#rt b{font-size:15px}
-.rleg{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mut);margin-top:4px;white-space:nowrap}
-.rleg i{flex:1;height:8px;border-radius:4px}
+.rb{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.rb>*{pointer-events:auto}
+.rc{width:min(560px,100%);background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px 8px 7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-items:center;animation:rup .2s ease}
+.rx{width:36px;height:34px;min-height:0;padding:0;background:none;color:var(--mut);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.rx svg,.rmin svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.rr{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+.rr input{flex:1;min-width:40px;height:30px;margin:0;padding:0;accent-color:#2a6db5;background:none}
+.rr button{flex:none;min-height:36px;min-width:42px;padding:0}
+#rt{flex:none;font-size:13px;white-space:nowrap;min-width:152px;text-align:right}#rt b{font-size:15px}
+.rmin{display:none;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;border-radius:18px;background:var(--bg);color:var(--ink);font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:rup .2s ease}
+#rad.min .rc,#rad.min .rh{display:none}#rad.min .rmin{display:flex}
+@keyframes rup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rc,.rmin{animation:none}}
+.pd{flex:none;width:9px;height:9px;border-radius:50%;background:#e4002b;box-shadow:0 0 0 1.500px #fff}
+.rleg{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap;min-height:18px;min-width:0}
+.rleg>i{flex:1 100 30px;min-width:18px;max-width:170px;height:7px;border-radius:4px}
 .rleg i.rv{background:linear-gradient(90deg,#9fe6ff 0%,#3ba3ff 25%,#0050d0 45%,#ffe000 62%,#ff6a00 78%,#e00000 90%,#b0008a 100%)}
 .rleg i.dw{background:linear-gradient(90deg,#2ff 0%,#0a9b3c 22%,#9c0 40%,#ff0 55%,#f80 70%,#f00 82%,#c0a 92%,#60c 100%)}
-.rw{max-width:100%;min-height:38px;background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}.rw svg{flex:none;width:22px;height:22px}
-.rbar{flex:1 1 100%;max-width:420px;background:var(--bar);color:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:15px;text-align:center}
-@media (min-width:1100px){.rbar{top:10px}}
-.rbar span{opacity:.8;font-size:13px}
+.rw{margin-left:auto;flex:0 1 auto;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);min-width:0;overflow:hidden}.rw[hidden]{display:none}.rw svg{flex:none;width:16px;height:16px}.rw span{overflow:hidden;text-overflow:ellipsis}
+.rbar{max-width:100%;background:var(--bar);color:#fff;border-radius:10px;padding:5px 12px 7px;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:13px}
+.rbar span{opacity:.8;font-size:12px}
 .rbt{height:10px;border-radius:5px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}
 .rbt i{display:block;height:100%;width:5%;background:var(--sun);border-radius:5px;transition:width .3s}
 @media (prefers-reduced-motion:reduce){.rbt i{transition:none}}
 /* Karte: angetippter Ort, Ortsschilder */
-.gp{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px solid var(--grid);min-height:30px;font-size:14px}.gp[hidden]{display:none}
+.gp{width:min(560px,100%);background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px 10px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;font-size:14px}.gp[hidden]{display:none}
 .gx{min-height:30px;min-width:30px;padding:0;background:none;color:var(--mut);font-size:15px}
 .gn{flex:1 1 140px}.gn small{color:var(--mut)}.gt{font-size:16px;white-space:nowrap}
 .gp .lnk[disabled]{opacity:.5}
@@ -127,33 +137,41 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
  footer{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:2px 8px 3px;scrollbar-width:none}footer>*{flex:none}#hb{order:-1}
  .wrap{min-height:150px}.rbar{top:50px;padding:5px 12px}
  .rz button{width:32px;height:32px}.rz #zn{margin-top:3px}
- .rc{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;width:min(760px,calc(100% - 20px));padding:4px 10px}.rr{flex:1 1 300px}.rleg{flex:1 1 200px;margin-top:0}.gp{flex:1 1 100%;margin-top:2px;padding-top:4px;min-height:0}}
+ .rc{grid-template-columns:auto minmax(250px,1fr) auto;width:min(900px,100%);gap:2px 10px;padding:4px 8px}.rr{grid-column:auto}.rleg{display:none}.rx{order:4}}
+@media (max-height:500px) and (max-width:720px){.rl button{padding:0 6px;font-size:13px}}
+@media (max-height:500px) and (min-width:940px){.rc{grid-template-columns:auto minmax(250px,1.2fr) minmax(190px,1fr) auto}.rleg{display:flex;grid-column:auto}}
 
 /* Sonne: Tag und Nacht */
 #sun{position:absolute;inset:0;overflow-y:auto;padding:8px 10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 .sc{background:var(--chip);border-radius:12px;padding:10px 12px;min-width:0}
 .sc h2{font-size:15px;margin:0 0 8px;font-weight:700}
-.sv{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:4px}.sv b{font-size:18px}.sv .k,.sn2{color:var(--mut)}
-.sm{font-size:14.5px;margin:8px 0 2px;font-weight:600}
+/* Karte des gewählten Tages: jede Zeile hat ihren festen Platz, damit die Karte für jeden Tag gleich hoch ist und das Jahresbild darunter beim Ziehen des Schiebers nicht wandert */
+.sv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;margin:2px 0 4px;align-items:baseline}.sv>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.sv b{font-size:18px}.sv .k,.sn2{color:var(--mut)}.sn2{font-size:13px}
+@media (max-width:350px){.sv{font-size:13px;gap:5px 10px}.sv b{font-size:16px}.sn2{font-size:12px}}
+.sm{font-size:14.5px;line-height:1.3;min-height:2.6em;margin:6px 0 4px;font-weight:600}
 .sbar{position:relative;height:24px;border-radius:7px;margin:12px 0 22px;background:#0f1c3a;overflow:visible}
 .sbar>div{position:absolute;top:0;bottom:0}.sbar>div:first-child{border-radius:7px 0 0 7px}
 .sbar>i{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1px;background:#e4002b;border-radius:2px}
 .sbar>span{position:absolute;top:27px;font-size:11px;transform:translateX(-50%);color:var(--mut);white-space:nowrap}
 .slg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--mut);margin-top:4px}.slg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px}
-.snav{display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap}.snav h2{flex:1 1 150px;text-align:center;margin:0}.snav button{min-height:36px;min-width:40px;padding:0 12px}.sk{font-size:12.5px;color:var(--mut);margin:0;text-align:center}
+.snav{display:flex;align-items:center;gap:6px;margin-bottom:2px}.snav h2{flex:1;min-width:0;text-align:center;margin:0;line-height:1.25}.snav h2 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav h2 span:first-child{font-size:13px;font-weight:400;color:var(--mut)}.snav h2 span+span{font-size:17px}.snav button{flex:none;min-height:40px;min-width:44px;padding:0 12px}
+.syh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.syh h2{margin:0}.syh button{flex:none;min-height:30px;padding:0 12px;font-size:13px}
+@media (max-width:860px){.sy{margin-top:12px}}
 #syr{display:block;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;outline:none;-webkit-tap-highlight-color:transparent}#syr:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
 /* Karte: Ebenen-Auswahl, Hinweise */
-.rtop{position:absolute;left:58px;right:10px;top:10px;z-index:500;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}.rtop>*{pointer-events:auto}
-.rl{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.rl button{min-height:32px;padding:0 10px;font-size:13.5px;background:none;color:var(--ink);border-radius:8px}.rl button.on{background:#2a6db5;color:#fff;font-weight:600}
-.rh{flex:1 1 100%;max-width:520px;background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.rh span{flex:1 1 180px}
+.rtop{position:absolute;left:10px;right:58px;top:10px;z-index:500;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.rtop>*{pointer-events:auto}
+.rl{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}.rl::-webkit-scrollbar{display:none}
+.rl button{flex:1 0 auto;min-height:34px;padding:0 9px;font-size:13.5px;background:var(--chip);color:var(--ink);border-radius:9px}.rl button.on{background:#2a6db5;color:#fff;font-weight:600}
+.rh{max-width:100%;background:var(--bg);color:var(--ink);border-radius:10px;padding:4px 5px 4px 10px;font-size:13px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}.rh .lnk{min-height:28px;padding:0 9px}
 .wa{pointer-events:none}
 .rleg i.wd{background:linear-gradient(90deg,rgba(120,200,245,.35),#5fc8a0 22%,#ebdc50 40%,#f5a037 56%,#e6503c 74%,#be328c 88%,#7828a0)}
 .rleg i.sn{background:linear-gradient(90deg,#58627a,rgba(88,98,118,.15) 48%,rgba(255,200,40,.2) 52%,#ffc828)}
 .rleg i.fg{background:linear-gradient(90deg,rgba(150,120,215,.15),#9678d7)}
 .rleg i.tp{background:linear-gradient(90deg,#2c5fc4,#9fd0f0 18%,#f4f4e8 36%,#f3e37a 55%,#f39a3c 73%,#d83a1e 91%,#a92516)}
-@media (max-width:430px){.rl button{padding:0 7px;font-size:13px}}@media (max-width:350px){.rl button{padding:0 4px;font-size:12.5px}.rw{white-space:normal;line-height:1.25}}
-#cr details{display:inline}#cr summary{display:inline;cursor:pointer;text-decoration:underline dotted}#cr details[open] summary{font-weight:600}
+@media (max-width:430px){.rl button{padding:0 6px;font-size:13px}}@media (max-width:350px){.rl button{padding:0 3px;font-size:12.5px}#rt{min-width:136px;font-size:12px}#rt b{font-size:14px}.rleg{flex-wrap:wrap}.rw{margin-left:0;flex:1 1 100%}}
+#cr details{display:inline}#cr summary{display:inline;cursor:pointer;text-decoration:underline dotted;font-size:11px}#cr details[open] summary{font-weight:600}
 /* Kurzanleitung */
 .hp{position:fixed;inset:0;z-index:3000;background:rgba(5,12,22,.72);display:flex;align-items:center;justify-content:center;padding:10px}
 .hpb{background:var(--bg);color:var(--ink);border-radius:16px;max-width:470px;width:100%;max-height:100%;overflow:auto;padding:16px 18px 12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -164,6 +182,16 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .hpd button{min-height:0;width:22px;height:22px;padding:0;background:none;display:flex;align-items:center;justify-content:center}.hpd button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--grid)}.hpd button.on::before{background:#2a6db5}
 button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 2px;font-weight:600}
 #hb{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:15px;background:var(--chip);color:var(--ink)}
+/* Menü „Mehr“ */
+.mnb{position:fixed;inset:0;z-index:2499}.mnb[hidden]{display:none}
+.mn{position:fixed;z-index:2500;min-width:236px;max-width:calc(100vw - 16px);background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.42);padding:6px;display:flex;flex-direction:column;gap:2px;animation:rup .16s ease}.mn[hidden]{display:none}
+.mn button{display:grid;grid-template-columns:24px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:48px;padding:5px 10px;background:none;color:var(--ink);border-radius:10px;font-size:14.5px;font-weight:600;line-height:1.25}
+.mn button:hover,.mn button:focus-visible{background:var(--chip)}
+.mn button svg{grid-row:1/3;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+.mn button small{grid-column:2;font-weight:400;font-size:12px;color:var(--mut)}
+.mnc{font-size:12px;color:var(--mut);padding:7px 10px 4px;border-top:1px solid var(--grid);margin-top:2px}.mnc:empty{display:none}
+.shr{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}.shr a,.shr button{flex:1 1 120px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;background:#2a6db5;color:#fff}.shr a.wa{background:#1f9d55}
+#shu{width:100%;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--grid);background:var(--chip);color:var(--ink);font-size:14px}
 </style>
 </head>
 <body>
@@ -192,15 +220,18 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
     <button id="zn" aria-label="Nah heranzoomen" title="Nah heranzoomen"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6M10.5 7.500v6M7.500 10.500h6"/></svg></button>
     <button id="zw" aria-label="Ganze Welt zeigen" title="Ganze Welt zeigen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.700-4.200 5.700-4.200 9s1.200 6.300 4.200 9c3-2.700 4.200-5.700 4.200-9S15 5.700 12 3z"/></svg></button></div>
   <div class="rtop">
-    <div class="rl" id="rl" role="group" aria-label="Was die Karte zeigt"><button data-l="rain">Regen</button><button data-l="wind">Wind</button><button data-l="sun">Sonne</button><button data-l="fog">Nebel</button><button data-l="temp">Temp.</button></div>
-    <div class="rw" id="rw" hidden></div>
     <div class="rbar" id="rbar" hidden><div><b id="rbl">Lädt Radardaten …</b> <span id="rbn"></span></div><div class="rbt"><i id="rbi"></i></div></div>
     <div class="rh" id="rh" hidden></div>
   </div>
-  <div class="rc">
-    <div class="rr"><button id="rp" aria-label="Abspielen">▶</button><input id="rs" type="range" min="0" max="0" value="0" aria-label="Zeit"><span id="rt"></span></div>
-    <div class="rleg"><span id="rln">Regen jetzt</span><span id="rl0">leicht</span><i id="rli" class="rv"></i><span id="rl1">stark</span></div>
+  <div class="rb">
     <div class="gp" id="gp" hidden></div>
+    <div class="rc" id="rc">
+      <div class="rl" id="rl" role="group" aria-label="Was die Karte zeigt"><button data-l="rain">Regen</button><button data-l="wind">Wind</button><button data-l="sun">Sonne</button><button data-l="fog">Nebel</button><button data-l="temp">Temp.</button></div>
+      <button class="rx" id="rx" aria-label="Bedienleiste einklappen" title="Einklappen – ganze Karte zeigen"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="rr"><button id="rp" aria-label="Abspielen">▶</button><input id="rs" type="range" min="0" max="0" value="0" aria-label="Zeit"><span id="rt"></span></div>
+      <div class="rleg"><span id="rl0">leicht</span><i id="rli" class="rv"></i><span id="rl1">stark</span><span class="rw" id="rw" hidden></span></div>
+    </div>
+    <button class="rmin" id="rmin" aria-label="Bedienleiste ausklappen" title="Bedienleiste ausklappen"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span id="rmt"></span></button>
   </div>
 </div>
 <div id="sun" hidden></div>
@@ -209,10 +240,17 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
   <span id="lg" style="display:contents"></span>
   <span id="st"></span>
   <button id="mb" hidden>Modelle</button>
-  <button id="hb">Hilfe</button>
+  <button id="hb" aria-haspopup="true" aria-expanded="false" aria-controls="mn">⋯ Mehr</button>
   <span id="hint">↻ Quer gedreht wird es breiter</span>
   <span id="cr"></span>
 </footer>
+<div class="mnb" id="mnb" hidden></div>
+<div class="mn" id="mn" role="menu" aria-label="Mehr" hidden>
+  <button data-m="app" role="menuitem"><svg viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M12 7.500v7M9 11.500l3 3 3-3"/></svg>Als App ablegen<small>Startbildschirm, Desktop oder Lesezeichen</small></button>
+  <button data-m="share" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.600"/><circle cx="17.500" cy="5.500" r="2.600"/><circle cx="17.500" cy="18.500" r="2.600"/><path d="M8.300 10.700l6.900-3.900M8.300 13.300l6.900 3.900"/></svg>Mit Freunden teilen<small>WhatsApp, E-Mail oder Link kopieren</small></button>
+  <button data-m="help" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 1 1 4.200 2.400c-.900.600-1.500 1.100-1.500 2.300M12 17.300v.100"/></svg>Kurzanleitung<small>So bedienst du die App</small></button>
+  <div class="mnc" id="mnc"></div>
+</div>
 <div class="hp" id="hp" role="dialog" aria-modal="true" aria-labelledby="hpt" hidden></div>
 <script>
 {
@@ -271,7 +309,7 @@ let weighted=ld('wt',true),view='h0';   // Start immer mit „Heute“
 const lbl=()=>loc.place?loc.name+' · '+loc.place:loc.name;   // Ortsname, wie er im Suchfeld steht
 let showMods=!!ld('mods',innerWidth>=900&&innerHeight>=600),recent=ld('recent',[]);if(!Array.isArray(recent))recent=[];recent=recent.filter(okLoc);
 let raw={},H=null,days=[],hours=[],hday={},astro={},utcOff=null,loadedAt=null,skill=null,provN=0,fine=[];
-let busy=false,fail=false,failTmp=false,reqId=0,nextTry=0,backoff=0,sel16=0,selH=-1;
+let busy=false,fail=false,failTmp=false,reqId=0,nextTry=0,backoff=0,sel16=0,selH=-1,dataV=0;
 
 /* ---------- Daten holen ---------- */
 async function getJSON(url,ms=12000){
@@ -354,15 +392,13 @@ async function refresh(){
 }
 let hidAt=0,updAt=0;
 function wake(){
-  if(document.hidden){if(!hidAt)hidAt=Date.now();return}
+  if(document.hidden){if(!hidAt)hidAt=Date.now();if(timer)stop();return}
   // nach längerer Pause wie ein neuer Start: zurück zu „Heute“ – und nachsehen, ob es eine neuere Fassung der App gibt
   if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>20*60e3){if($('#hp').hidden&&view!=='h0')setView('h0');upd()}}
   if(!busy&&Date.now()>=nextTry&&(!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
   else if(view==='h0'||view==='d16'||view==='sun')draw();
-  // Regenbilder alle 5 min auffrischen, auch wenn gerade eine andere Ansicht offen ist – aber nicht, während jemand an der Karte schiebt
-  // (im Mobilfunk nur, solange die Karte zu sehen ist; sonst lädt sie beim Antippen frisch)
-  const cell=navigator.connection&&(navigator.connection.type==='cellular'||navigator.connection.saveData);
-  if(map&&mReady&&!timer&&rLay==='rain'&&frames.length&&Date.now()-framesAt>5*60e3&&Date.now()-rTouch>90e3&&(view==='radar'||!cell))radar(view!=='radar');
+  // Regenbilder alle 5 min auffrischen – nur solange die Karte zu sehen ist (spart Daten und Strom; beim Öffnen lädt sie ohnehin frisch) und nicht, während jemand an ihr schiebt
+  if(view==='radar'&&map&&mReady&&!timer&&rLay==='rain'&&frames.length&&Date.now()-framesAt>5*60e3&&Date.now()-rTouch>90e3)radar();
   if(map&&mReady&&!timer&&rLay!=='rain'&&view==='radar'&&fx&&Date.now()-fx.at>30*60e3)fxLoad();
   if(view==='radar'&&map)gCities();
 }
@@ -424,7 +460,7 @@ function computeD(){
     o.wd=cmean(act.map(m=>raw[m.id].wd[i]),ws);o.n=act.filter(m=>raw[m.id].tmax[i]!=null).length;
     if(o.n)days.push(o)});
 }
-function compute(){computeH();computeD()}
+function compute(){dataV++;computeH();computeD()}
 const today=()=>utcOff==null?null:new Date(Date.now()+utcOff*1000).toISOString().slice(0,10);
 const hDates=()=>{const t=today();return[...new Set(hours.map(h=>h.date))].filter(d=>!t||d>=t).slice(0,3)};
 
@@ -442,7 +478,7 @@ function tabs(){
 }
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
-  if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='<details><summary>Quellen: '+(rLay==='rain'?'RainViewer · DWD':'Open-Meteo')+' · EOX/Sentinel-2 · OpenStreetMap</summary> '
+  if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='<details><summary>© '+(rLay==='rain'?'RainViewer · DWD':'Open-Meteo')+' · EOX · OpenStreetMap</summary> '
     +(rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich')
     +' · Satellitenbild: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> von <a href="https://eox.at">EOX IT Services GmbH</a> (enthält veränderte Copernicus-Sentinel-Daten 2025) · Ortsnamen und Straßenkarte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, Darstellung © <a href="https://maps.eox.at">EOX</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a></details>';return}
   if(view==='sun'){$('#lg').innerHTML='';$('#cr').innerHTML='Sonnenzeiten berechnet (auf etwa eine Minute genau), Uhrzeiten in Ortszeit';return}
@@ -488,7 +524,7 @@ function band(rows,lo,hi,cx,ty,c){
   const a=rows.map((d,i)=>[cx(i),ty(d[hi])]).filter(p=>p[1]!=null),b=rows.map((d,i)=>[cx(i),ty(d[lo])]).filter(p=>p[1]!=null).reverse();
   if(!a.length)return'';return`<path d="${path(a)} L${b[0][0]},${b[0][1]} ${path(b).replace(/^M[^C]*/,'')} Z" fill="${c}" opacity=".16"/>`}
 const svg=$('#svg');let geo=null;
-function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){if(map){map.resize();pad()}return}view==='d16'?draw16():drawH(+view[1])}
+function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}view==='d16'?draw16():drawH(+view[1])}
 function blank(W,Hh){geo=null;$('#sum').hidden=true;
   const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich':'Keine Daten';
   svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`}
@@ -541,20 +577,25 @@ function drawSun(){
     else if(civ==='all')msg='Die Sonne ist untergegangen – ganz dunkel wird es heute Nacht nicht.';
     else msg='Es ist dunkel.'+(arr(tm.civ)?` Morgen wird es ab ${T(tm.civ[0])} hell`+(arr(tm.sun)?`, Sonnenaufgang ${T(tm.sun[0])}.`:'.'):'')}
   const kv2=(k,v)=>`<span><span class="k">${k}</span> <b>${v}</b></span>`;
-  const dTxt=new Date(Date.UTC(sy,sm,sdd,12)).toLocaleDateString('de-DE',Object.assign({weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'}));
-  let h=`<div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2>${isT?'Heute · ':''}${esc(dTxt)}</h2><button data-d="1" aria-label="Einen Tag weiter">›</button>${isT?'':'<button class="sec" data-d="0">Heute</button>'}</div><p class="sk">${esc(lbl())}</p><p class="sm" aria-live="polite">${msg}</p>`;
-  h+='<div class="sv">'+(arr(sun)?kv2('Sonnenaufgang',T(sun[0]))+kv2('Sonnenuntergang',T(sun[1])):'')+kv2('Tageslänge',dur(len(t)))+`<span class="sn2">${dif(len(t)-len(yd))} min ${isT?'zu gestern':'zum Vortag'}</span></div>`;
-  h+='<div class="sv">'+(arr(civ)?kv2('Hell ab',T(civ[0]))+kv2('Dunkel ab',T(civ[1])):civ==='all'&&arr(sun)?'<span class="k">Es wird nicht ganz dunkel</span>':'')+kv2('Höchststand',T(t.noon))+`<span class="sn2">${r0(Math.max(t.alt,-90))}° über dem Horizont</span></div>`;
+  const dU=new Date(Date.UTC(sy,sm,sdd,12)),wd=dU.toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'}),dm=dU.toLocaleDateString('de-DE',Object.assign({day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'})),dTxt=wd+', '+dm;
+  // „jetzt“ in der Legende behält seinen Platz auch dann, wenn es nicht zu sehen ist – sonst spränge die Höhe
+  let h=`<div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
+    +`<p class="sm" aria-live="polite">${msg}</p>`;
+  const wide=el.clientWidth>=470;
+  h+='<div class="sv">'+kv2(wide?'Sonnenaufgang':'Aufgang',arr(sun)?T(sun[0]):'–')+kv2(wide?'Sonnenuntergang':'Untergang',arr(sun)?T(sun[1]):'–')
+    +kv2('Tageslänge',dur(len(t)))+`<span class="sn2">${dif(len(t)-len(yd))} min ${isT?'zu gestern':'zum Vortag'}</span>`
+    +kv2('Hell ab',arr(civ)?T(civ[0]):'–')+kv2('Dunkel ab',arr(civ)?T(civ[1]):'–')
+    +kv2('Höchststand',T(t.noon))+kv2('Sonnenhöhe',r0(Math.max(t.alt,-90))+'°')+'</div>';
   // Tagesbalken: Nacht – Dämmerung – Tag, heute mit „jetzt“
   const bar=(p,c)=>{const sp=span(p);return sp?`<div style="left:${sp[0]/24*100}%;width:${(sp[1]-sp[0])/24*100}%;background:${c}"></div>`:''};
   h+='<div class="sbar" role="img" aria-label="Tagesverlauf: Nacht, Dämmerung, Tag">'+bar(t.nau,'#2b4a86')+bar(civ,'#6d93cf')+bar(sun,'#ffd24a')+(isT?`<i style="left:${fr(now)/24*100}%"></i>`:'')
     +(arr(sun)?`<span style="left:${Math.max(6,fr(sun[0])/24*100)}%">↑ ${T(sun[0])}</span><span style="left:${Math.min(94,fr(sun[1])/24*100)}%">↓ ${T(sun[1])}</span>`:'')+'</div>';
-  h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung (hell genug für draußen)</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+(isT?'<span><i style="background:#e4002b;width:3px"></i>jetzt</span>':'')+'</div>';
+  h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung (hell genug für draußen)</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+`<span${isT?'':' style="visibility:hidden"'}><i style="background:#e4002b;width:3px"></i>jetzt</span></div>`;
   // --- Jahresbild mit Schieber: der rote Schieber wählt den Tag ---
   const W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=200,x0=26,x1=W-6,y0=14,y1=Hh-18,N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
   const si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
   // nur der Tag hat gewechselt: Karte des Tages neu füllen und den Schieber versetzen (das Jahresbild bleibt stehen – so lässt sich der Schieber flüssig ziehen)
-  if(sunG&&sunG.key===key&&sl&&$('#sday')){$('#sday').innerHTML=h;sl.setAttribute('transform',`translate(${xx(si).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
+  if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${xx(si).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
   const rows=[];for(let i=0;i<N;i++){const s=sd(sy,0,1+i),n=fr(s.noon);rows.push([s.nau,s.civ,s.sun].map(p=>span(p)||[n,n]))}
   const poly=(k,c)=>`<path d="M${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][0]).toFixed(1)).join(' L')} L${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][1]).toFixed(1)).reverse().join(' L')} Z" fill="${c}"/>`;
   let g=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="#0f1c3a"/>`+poly(0,'#2b4a86')+poly(1,'#6d93cf')+poly(2,'#ffd24a');
@@ -563,9 +604,9 @@ function drawSun(){
     g+=`<text x="${x+(x1-x0)/24}" y="${y1+13}" text-anchor="middle">${W<420?MON[m][0]:MON[m].slice(0,3)}</text>`}
   if(sy===Y){const tx=xx((Date.UTC(Y,M,D)-Date.UTC(Y,0,1))/864e5);g+=`<line x1="${tx}" x2="${tx}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-6}" y2="${y1}" stroke="#e4002b" stroke-width="3" stroke-linecap="round"/><circle cy="${y0-5}" r="7.5" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
-  el.innerHTML=`<section class="sc" id="sday">${h}</section><section class="sc"><h2>Tageslicht im Jahr ${sy}</h2><svg id="syr" viewBox="0 0 ${W} ${Hh}" width="100%" tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
+  el.innerHTML=`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" viewBox="0 0 ${W} ${Hh}" width="100%" tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
     +'<div class="slg"><span>senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute</span></div></section>';
-  sunG={key,W,x0,x1,N,sy};
+  sunG={key,W,x0,x1,N,sy,h:$('#sday').getBoundingClientRect().height};
 }
 /* Tag wählen: Schieber im Jahresbild ziehen oder antippen, Knöpfe ‹ › für einzelne Tage, „Heute“ springt zurück */
 const sunSet=(y,m,d)=>{const x=new Date(Date.UTC(y,m,d));sunSel=[x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate()];drawSun()};
@@ -576,6 +617,7 @@ $('#sun').addEventListener('pointerdown',e=>{const sv_=e.target.closest('#syr');
 $('#sun').addEventListener('pointermove',e=>{if(!sunDn)return;if(!sunDn.go&&Math.abs(e.clientX-sunDn.x)>4)sunDn.go=true;if(sunDn.go)sunAt(e)});
 $('#sun').addEventListener('pointerup',e=>{if(sunDn&&Math.abs(e.clientX-sunDn.x)<=4&&Math.abs(e.clientY-sunDn.y)<=8&&e.target.closest('#syr'))sunAt(e);sunDn=null});
 $('#sun').addEventListener('pointercancel',()=>{sunDn=null});
+$('#sun').addEventListener('touchmove',e=>{if(sunDn&&sunDn.go&&e.cancelable)e.preventDefault()},{passive:false});   // während des Ziehens rollt die Seite nicht mit
 $('#sun').addEventListener('keydown',e=>{if(!e.target.closest('#syr'))return;const n={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-30,PageUp:30}[e.key];
   if(n){e.preventDefault();sunStep(n)}else if(e.key==='Home'){e.preventDefault();sunSel=null;drawSun()}});
 /* Wind: Pfeil zeigt, wohin der Wind weht; Farbe nach Stärke */
@@ -602,29 +644,37 @@ const kv=(k,v,ks)=>`<span><span class="k">${cmp()&&ks!=null?ks:k}</span> ${v}</s
 const windTxt=(lab,ws,wg,dir,ks)=>cmp()
   ?kv(ks||lab,wg!=null?`<b>${r0(ws)}</b>${dir!=null?' '+dirN(dir):''}, <span class="k">Böen</span> <b style="color:${wcol(wg)}">${r0(wg)} km/h</b>`:`<b>${r0(ws)} km/h</b>${dir!=null?' '+dirN(dir):''}`)
   :kv(lab,`<b>${r0(ws)} km/h</b>${dir!=null?' aus '+dirN(dir):''}${wg!=null?`, <span class="k">Böen</span> <b style="color:${wcol(wg)}">${r0(wg)} km/h</b>`:''}`);
-/* Kopfzeile setzen; passt sie nicht in die Zeile (Querformat), blendet der rechte Rand aus – dann lässt sie sich schieben */
-const sumSet=h=>{const e=$('#sum');e.innerHTML=h;e.hidden=false;e.scrollLeft=0;e.classList.toggle('more',e.scrollWidth>e.clientWidth+2)};
+/* Kopfzeile setzen. all() liefert die Kopfzeilen aller Spalten: einmal je Ansicht wird die höchste gemessen und als Mindesthöhe festgehalten –
+   so bleibt das Diagramm beim Ziehen des roten Schiebers ruhig. Passt die Zeile nicht (Querformat), blendet der rechte Rand aus – dann lässt sie sich schieben */
+let sumK='';
+const sumSet=(h,key,all)=>{const e=$('#sum');e.hidden=false;
+  if(key&&key!==sumK){sumK=key;e.style.minHeight='';let m=0;for(const c of all()){e.innerHTML=c;m=Math.max(m,e.getBoundingClientRect().height)}e.style.minHeight=m+'px'}
+  e.innerHTML=h;e.scrollLeft=0;e.classList.toggle('more',e.scrollWidth>e.clientWidth+2)};
+$('#sum').addEventListener('scroll',e=>{const s=e.currentTarget;s.classList.toggle('more',s.scrollLeft+s.clientWidth<s.scrollWidth-2)},{passive:true});
 /* Beschriftungen: geschätzte Textbreite, belegte Flächen (damit sich Zahlen nicht überdecken), Achsenschritt nach Platz */
 const tw=(t,fs)=>String(t).length*fs*.62+3;
 const boxes=()=>{const B=[];return{add(x,y,w,h){B.push([x-w/2,y-h,x+w/2,y+1])},hit(x,y,w,h){return B.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-h<b[3]&&y+1>b[1])}}};
 const stepFor=(range,px)=>[1,2,5,10,20,50].find(s=>s/range*px>=13)||50;
 
 function draw16(){
-  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  let W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
   const t0=today(),D=days.filter(d=>!t0||d.t>=t0);
   if(!D.length){blank(W,Hh);return}
   if(sel16>=D.length)sel16=0;
-  // Kopfzeile: Werte des gewählten Tages
-  {const d=D[sel16],dt=new Date(d.t+'T12:00'),rel=D[0].t===t0?['Heute','Morgen','Übermorgen'][sel16]:null;
+  // Kopfzeile: Werte des gewählten Tages – der rote Schieber wählt ihn, „↩ Heute“ setzt ihn zurück
+  const hd=i=>{const d=D[i],dt=new Date(d.t+'T12:00'),rel=D[0].t===t0?['Heute','Morgen','Übermorgen'][i]:null;
    let s=`<b>${cmp()?(rel||esc(dt.toLocaleDateString('de-DE',{weekday:'short'})))+', '+dt.getDate()+'.'+(dt.getMonth()+1)+'.':(rel?rel+' · ':'')+esc(dt.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'numeric'}))}</b>`;
    const hk=hDates().indexOf(d.t);if(hk>=0)s+=`<button class="lnk" data-go="h${hk}">Stunden ›</button>`;
+   if(i>0)s+=`<button class="lnk sm" data-r aria-label="Schieber zurück auf heute">↩ Heute</button>`;
    if(d.tmax!=null)s+=kv('Temperatur',`<b style="color:var(--max)">${r0(d.tmax)}°</b> / <b style="color:var(--min)">${r0(d.tmin)}°</b>`,'Temp.');
    if(d.pr!=null)s+=kv('Regen',`<b>${f1(d.pr)} mm</b>`);
    if(d.sun!=null)s+=kv('Sonne',`<b>${f1(d.sun)} h</b>`);
    if(d.ws!=null)s+=windTxt('Wind bis',d.ws,d.wg,d.wd,'Wind');
    if(d.n<=2)s+=`<span class="k">nur ${d.n} Modell${d.n===1?'':'e'}</span>`;
    else if(d.tmaxHi-d.tmaxLo>=4)s+=`<span class="k">Modelle uneinig: Max ${r0(d.tmaxLo)}° bis ${r0(d.tmaxHi)}°</span>`;
-   sumSet(s)}
+   return s};
+  sumSet(hd(sel16),['d16',innerWidth,innerHeight,dataV,lkey(loc),t0].join(),()=>D.map((_,i)=>hd(i)));
+  W=svg.clientWidth;Hh=svg.clientHeight;if(!W||!Hh)return;   // die Kopfzeile kann die Höhe des Diagramms verändert haben
   const nar=W<560,N=D.length,L=nar?28:34,R=nar?46:60,T=6,B=34,x0=L,x1=W-R,y0=T,y1=Hh-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5),ax2=x1+(nar?25:32);
   const tv=D.flatMap(d=>[d.tmaxHi,d.tminLo,d.tmax,d.tmin]).filter(v=>v!=null);
   const tLo=Math.floor(Math.min(...tv))-1,tTop=y0+46,tBot=y1-ph*.14,mxT=Math.max(...D.map(d=>d.tmax??-99));
@@ -647,6 +697,8 @@ function draw16(){
   // Temperaturzahlen haben Vorrang; ihre Flächen vormerken, damit die Balkenzahlen ausweichen
   const LB=boxes(),lab=D.map(()=>false),putT=i=>{const d=D[i];if(d.tmax==null)return;const x=cx(i),a=[x,ty(d.tmax)-7,tw(r0(d.tmax)+'°',11.5),12],b=[x,ty(d.tmin)+15,tw(r0(d.tmin)+'°',11.5),12];
     if(LB.hit(...a)||LB.hit(...b))return;LB.add(...a);LB.add(...b);lab[i]=true};
+  // Roter Schieber auf dem gewählten Tag (zu Beginn heute): beginnt unter der Windzeile, sein Knopf hält die Zahlen auf Abstand
+  const yKn=y0+41,sx=cx(sel16);LB.add(sx,yKn+9,17,18);
   putT(sel16);D.forEach((d,i)=>{if(i!==sel16&&i%every===0)putT(i)});   // der gewählte Tag zuerst, die übrigen nur, wo Platz ist
   const bw=Math.min(cw*.36,18),lb=cw>=40&&Hh>=300;
   // Zahl über dem Balken; steht dort schon etwas, in den Balken; passt auch das nicht, entfällt sie (Antippen zeigt den Wert)
@@ -665,6 +717,7 @@ function draw16(){
   D.forEach((d,i)=>{if(d.ws==null)return;const x=cx(i),g=d.wg??d.ws;s+=warrow(x-(cw>=44?12:0),y0+12,d.wd,g,nar?.8:.95);
     if(cw>=44)s+=`<text x="${x+2}" y="${y0+16}" font-size="11" font-weight="600" style="fill:${wcol(g)}">${r0(d.ws)}</text>`;
     if(wTxt[i])s+=`<text x="${x}" y="${y0+31}" text-anchor="middle" font-size="9.5" style="fill:${wcol(g)}">${wTxt[i]}</text>`});
+  s+=`<line x1="${sx}" x2="${sx}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="2.5" stroke-linecap="round"/>`;
   s+=band(D,'tmaxLo','tmaxHi',cx,ty,'var(--max)')+band(D,'tminLo','tminHi',cx,ty,'var(--min)');
   s+=`<path d="${path(D.map((d,i)=>[cx(i),ty(d.tmax)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   s+=`<path d="${path(D.map((d,i)=>[cx(i),ty(d.tmin)]))}" fill="none" stroke="var(--min)" stroke-width="3" stroke-linecap="round"/>`;
@@ -672,26 +725,29 @@ function draw16(){
     if(d.tmax!=null){s+=`<circle cx="${x}" cy="${ty(d.tmax)}" r="3" fill="var(--max)"/><circle cx="${x}" cy="${ty(d.tmin)}" r="3" fill="var(--min)"/>`;
       if(lab[i])s+=`<text class="v" x="${x}" y="${ty(d.tmax)-7}" text-anchor="middle" style="fill:var(--max)">${r0(d.tmax)}°</text><text class="v" x="${x}" y="${ty(d.tmin)+15}" text-anchor="middle" style="fill:var(--min)">${r0(d.tmin)}°</text>`}
     s+=`<text x="${x}" y="${y1+14}" text-anchor="middle" style="fill:${sl?'#fff':'var(--ink)'}" font-weight="600" font-size="${nar?10.5:11}">${wd}</text><text x="${x}" y="${y1+27}" text-anchor="middle" font-size="${nar?9.5:11}" ${sl?'style="fill:#fff"':''}>${dt.getDate()}.${cw>=30?(dt.getMonth()+1)+'.':''}</text>`});
+  s+=`<circle cx="${sx}" cy="${yKn}" r="6.5" fill="#e4002b" stroke="#fff" stroke-width="2"/>`;
   geo={x0,cw,n:N};
   svg.innerHTML=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="var(--mut)" stroke-width="1" opacity=".25"/></pattern></defs>`+s;
 }
 
 function drawH(k){
-  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  let W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
   const date=hDates()[k],hs=date?hours.filter(h=>h.date===date):[];
   if(!hs.length){blank(W,Hh);return}
   if(selH>=hs.length)selH=-1;
   const dt0=new Date(date+'T12:00'),dS=esc(dt0.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}));
-  // Kopfzeile: gewählte Stunde oder ganzer Tag
-  if(selH>=0){const h=hs[selH];
-    sumSet(`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk" data-x>${cmp()?'Tag':'ganzer Tag'}</button>`+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')+kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`)
-      +kv('Regen',`<b>${f1(h.p)} mm</b>`)+kv('Sonne',`<b>${r0(h.s)} min</b>`)+(h.w!=null?windTxt('Wind',h.w,h.g,h.d):''))}
-  else{const d=hday[date],tv=hs.map(h=>h.t).filter(v=>v!=null),fa=hs.map(h=>h.a).filter(v=>v!=null),gm=Math.max(0,...hs.map(h=>h.g||0));
-    sumSet(`<b>${cmp()?dS:esc(dt0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>`
+  // Kopfzeile: gewählte Stunde (roter Schieber) oder ganzer Tag; „↩ Tag“ setzt den Schieber zurück
+  const hd=i=>{if(i>=0){const h=hs[i];
+      return `<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')+kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`)
+        +kv('Regen',`<b>${f1(h.p)} mm</b>`)+kv('Sonne',`<b>${r0(h.s)} min</b>`)+(h.w!=null?windTxt('Wind',h.w,h.g,h.d):'')}
+    const d=hday[date],tv=hs.map(h=>h.t).filter(v=>v!=null),fa=hs.map(h=>h.a).filter(v=>v!=null),gm=Math.max(0,...hs.map(h=>h.g||0));
+    return `<b>${cmp()?dS:esc(dt0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>`
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
       +kv('Regen',`<b>${f1(d?d.pr:hs.reduce((a,h)=>a+(h.p||0),0))} mm</b>`)+kv('Sonne',`<b>${f1(d?d.sun:hs.reduce((a,h)=>a+(h.s||0),0)/60)} h</b>`)
-      +windTxt('Wind bis',d?d.ws:Math.max(0,...hs.map(h=>h.w||0)),d?d.wg:gm,null,'Wind'))}
+      +windTxt('Wind bis',d?d.ws:Math.max(0,...hs.map(h=>h.w||0)),d?d.wg:gm,null,'Wind')};
+  sumSet(hd(selH),[view,innerWidth,innerHeight,dataV,lkey(loc),date].join(),()=>hs.map((_,i)=>hd(i)).concat(hd(-1)));
+  W=svg.clientWidth;Hh=svg.clientHeight;if(!W||!Hh)return;
   const nar=W<560,low=Hh<300,N=hs.length,L=nar?28:34,R=nar?46:60,T=4,B=22,x0=L,x1=W-R,y0=T,y1=Hh-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5),ax2=x1+(nar?25:32);
   const ySym=y0+(low?15:24),yArr=y0+(low?36:50),yWs=y0+(low?52:68),yWg=y0+(low?62:80),tTop=y0+(low?72:90);
   const a=astro[date]||{};
@@ -712,13 +768,17 @@ function drawH(k){
   s+=`<text x="${x1+3}" y="${py(pMax)-10}" font-size="10" style="fill:var(--raint)">mm</text><text x="${ax2}" y="${py(pMax)-10}" font-size="10" style="fill:var(--sunt)">min</text>`;
   // Vorrang der Beschriftungen: Temperatur, dann „jetzt“, dann gefühlt, dann Regenmengen – wer später kommt, weicht aus oder entfällt
   const ls=cw>=44?1:cw>=26?2:3,hl=cw>=30?1:3,fs=cw>=44?2:cw>=26?4:6,LB=boxes(),tl=hs.map(()=>false),putT=i=>{const h=hs[i];if(h.t==null)return;const a=[cx(i),ty(h.t)-8,tw(r0(h.t)+'°',11.5),12];if(LB.hit(...a))return;LB.add(...a);tl[i]=true};
+  // Roter Schieber: ohne Auswahl steht er heute bei „jetzt“, an anderen Tagen am Tagesanfang; ziehen oder antippen wählt die Stunde.
+  // Er beginnt erst unter den Windwerten und liegt hinter Kurve und Zahlen, damit er nichts verdeckt; sein Knopf hält die Zahlen auf Abstand.
+  const yKn=yWg+11,nowX=date===today()&&utcOff!=null?(()=>{const n=new Date(Date.now()+utcOff*1000),i0=hs.findIndex(h=>h.h===n.getUTCHours());return i0<0?null:Math.min(x1,cx(i0+n.getUTCMinutes()/60))})():null,sx=selH>=0?cx(selH):nowX??cx(0);
+  LB.add(sx,yKn+9,17,18);
   if(selH>=0)putT(selH);hs.forEach((h,i)=>{if(i!==selH&&h.h%ls===0)putT(i)});   // die gewählte Stunde zuerst, die übrigen nur, wo Platz ist
   let now='';
-  // Jetzt-Linie: beginnt erst unter den Windwerten und liegt hinter Kurve und Zahlen, damit sie nichts verdeckt.
-  // Die Werte einer Stunde stehen in der Spaltenmitte – um 15:00 liegt die Linie also genau auf der „15“.
-  if(date===today()){const n=new Date(Date.now()+utcOff*1000),i0=hs.findIndex(h=>h.h===n.getUTCHours());
-    if(i0>=0){const x=Math.min(x1,cx(i0+n.getUTCMinutes()/60)),yN=yWg+5,lf=x>x1-34;LB.add(x+(lf?-18:18),tBot+14,32,10);
-      now=`<path d="M${x-4.5},${yN} L${x+4.5},${yN} L${x},${yN+7} Z" fill="#e4002b"/><line x1="${x}" x2="${x}" y1="${yN+4}" y2="${y1}" stroke="#e4002b" stroke-width="2"/><text class="o" x="${x+(lf?-4:4)}" y="${tBot+14}" ${lf?'text-anchor="end"':''} font-size="10" style="fill:#e4002b" font-weight="700">jetzt</text>`}}
+  // „jetzt“: die Werte einer Stunde stehen in der Spaltenmitte – um 15:00 liegt die Marke also genau auf der „15“. Steht der Schieber woanders, bleibt „jetzt“ als dünne Linie.
+  if(nowX!=null){const lf=nowX>x1-34;LB.add(nowX+(lf?-18:18),tBot+14,32,10);
+    now=`<text class="o" x="${nowX+(lf?-4:4)}" y="${tBot+14}" ${lf?'text-anchor="end"':''} font-size="10" style="fill:#e4002b" font-weight="700">jetzt</text>`;
+    if(selH>=0)now+=`<line x1="${nowX}" x2="${nowX}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="1.300" stroke-dasharray="3 3"/>`}
+  now+=`<line x1="${sx}" x2="${sx}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="2.500" stroke-linecap="round"/>`;
   const fl=[];hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;const y=ty(h.a)+(h.a<=h.t?14:-6),w=tw(r0(h.a)+'°',10);if(LB.hit(cx(i),y,w,10))return;LB.add(cx(i),y,w,10);fl.push([i,y])});
   const bw=Math.min(cw*.38,14);
   hs.forEach((h,i)=>{const x=cx(i);
@@ -743,16 +803,26 @@ function drawH(k){
   hs.forEach((h,i)=>{if(h.t==null)return;const x=cx(i);
     if(tl[i])s+=`<circle cx="${x}" cy="${ty(h.t)}" r="2.5" fill="var(--max)"/><text class="v o" x="${x}" y="${ty(h.t)-8}" text-anchor="middle" style="fill:var(--max)">${r0(h.t)}°</text>`;
     if(h.h%hl===0)s+=`<text x="${x}" y="${y1+15}" text-anchor="middle" style="fill:var(--ink)">${h.h}${h.h===0&&cw*hl>=40?' Uhr':''}</text>`});
+  s+=`<circle cx="${sx}" cy="${yKn}" r="6.5" fill="#e4002b" stroke="#fff" stroke-width="2"/>`;
   geo={x0,cw,n:N};
   svg.innerHTML=s;
 }
-svg.addEventListener('click',e=>{if(!geo)return;const i=Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw);if(i<0||i>=geo.n)return;
+/* Roter Schieber: im Diagramm waagrecht ziehen wählt fortlaufend Tag bzw. Stunde; antippen ebenso (dieselbe Stunde noch einmal: zurück zum ganzen Tag) */
+let cDn=null;
+svg.addEventListener('pointerdown',e=>{if(!geo||(e.pointerType==='mouse'&&e.button))return;cDn={x:e.clientX,y:e.clientY,go:false};try{svg.setPointerCapture(e.pointerId)}catch(er){}});
+svg.addEventListener('pointermove',e=>{if(!cDn||!geo)return;if(!cDn.go&&Math.abs(e.clientX-cDn.x)>5)cDn.go=true;if(!cDn.go)return;
+  const i=Math.max(0,Math.min(geo.n-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw)));
+  if(view==='d16'){if(i!==sel16){sel16=i;draw()}}else if(i!==selH){selH=i;draw()}});
+svg.addEventListener('pointerup',e=>{const d=cDn;cDn=null;if(!d||!geo||d.go||Math.abs(e.clientY-d.y)>10)return;
+  const i=Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw);if(i<0||i>=geo.n)return;
   if(view==='d16')sel16=i;else selH=selH===i?-1:i;draw()});
+svg.addEventListener('pointercancel',()=>{cDn=null});
+svg.addEventListener('touchmove',e=>{if(cDn&&cDn.go&&e.cancelable)e.preventDefault()},{passive:false});   // während des Ziehens rollt nichts mit
 svg.addEventListener('keydown',e=>{if(!geo)return;const k=e.key,d=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,cl=i=>Math.max(0,Math.min(geo.n-1,i));
   if(view==='d16'){if(d)sel16=cl(sel16+d);else if(k==='Home')sel16=0;else if(k==='End')sel16=geo.n-1;else if(k==='Enter'){const b=$('#sum [data-go]');if(b)setView(b.dataset.go);return}else return}
   else{if(d)selH=selH<0?(d>0?0:geo.n-1):cl(selH+d);else if(k==='Home')selH=0;else if(k==='End')selH=geo.n-1;else if(k==='Escape'&&selH>=0)selH=-1;else return}
   e.preventDefault();draw()});
-$('#sum').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)setView(g.dataset.go);else if(e.target.closest('[data-x]')){selH=-1;draw()}});
+$('#sum').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)setView(g.dataset.go);else if(e.target.closest('[data-x]')){selH=-1;draw()}else if(e.target.closest('[data-r]')){sel16=0;draw()}});
 const ro=new ResizeObserver(()=>{status();draw()});ro.observe($('.wrap'));
 
 /* ---------- Live-Karte: eine Karte von der Weltkugel bis zum Ort (MapLibre) ----------
@@ -762,13 +832,14 @@ const ro=new ResizeObserver(()=>{status();draw()});ro.observe($('.wrap'));
    Wolken: Satelliten-Weltbild des DWD (3 km, alle 3 h), in weiße Wolken umgerechnet – nur so weit hinein, wie es scharf bleibt.
    Wind, Sonne, Nebel, Temperatur: siehe unten. Antippen wählt einen beliebigen Ort; die Vorhersage nimmt dann die feinsten Modelle, die es dort gibt. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',GLU='https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl',EOX='https://tiles.maps.eox.at/wmts/1.0.0/';
-const Z_HOME=7,Z_NEAR=12,Z_FAR=5.2;   // Zoomstufen: Umgebung des Ortes · „nah heran“ · darunter gilt die Karte als weit herausgezoomt
+const R_WIDE=1500,R_NEAR=10,Z_FAR=5.2;   // km: der weite Umkreis um den Ort, mit dem die Karte öffnet (etwa so groß wie Europa) · „nah heran“ · Zoomstufe, unter der die Karte als weit herausgezoomt gilt
 let map=null,mReady=false,marker=null,frames=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide,rTouch=0,rOpen=0,pendRv=null,mapErr='',glP=null,protoOn=false;
 let rLay=ld('rl','rain');if(!['rain','wind','sun','fog','temp'].includes(rLay))rLay='rain';   // was die Karte zeigt
 /* Karte schon beim Öffnen der App vorbereiten, damit der Reiter ohne Wartezeit da ist – im Mobilfunk nur das Kartenprogramm, im Datensparmodus nichts */
 const preLater=ms=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(preRadar,{timeout:3000}):preRadar(),ms);   // erst wenn der Start erledigt ist und gerade nichts zu tun ist
-function preRadar(){const cn=navigator.connection;if(view==='radar'||document.hidden||(cn&&cn.saveData))return;
-  if(cn&&cn.type==='cellular'){loadGL().catch(()=>{});return}
+const lite=()=>{const cn=navigator.connection;return!!(cn&&(cn.saveData||cn.type==='cellular'))};   // Mobilfunk oder Datensparmodus: nichts auf Vorrat laden
+function preRadar(){if(view==='radar'||document.hidden||lite())return;
+  if(Date.now()-ld('lv',0)>3*864e5)return;   // nur wer die Karte in den letzten Tagen benutzt hat, bekommt sie schon vorbereitet – alle anderen kostet sie weder Daten noch Strom
   radar(true)}
 function loadGL(){if(window.maplibregl)return Promise.resolve();return glP||(glP=new Promise((res,rej)=>{
   const c=document.createElement('link');c.rel='stylesheet';c.href=GLU+'.css';document.head.appendChild(c);
@@ -781,14 +852,20 @@ function mb(pad=0){let s=-84,n=84,w=-180,e=180;
     if([S,N,W,E].every(isFinite)&&N>S&&E>W&&E-W<360){const dy=(N-S)*pad,dx=(E-W)*pad;s=Math.max(-84,S-dy);n=Math.min(84,N+dy);w=W-dx;e=E+dx;if(e-w>=360){w=-180;e=180}}}catch(er){}
   return{s,n,w,e}}
 const inB=(b,c)=>c.lat>=b.s&&c.lat<=b.n&&c.lng>=b.w&&c.lng<=b.e;
-const here=()=>loc.place||(loc.gps?'deinem Standort':loc.name);
-/* Platz für die Bedienleiste unten freihalten, damit der Ort in der Mitte des freien Teils liegt */
-let padH=-1;
-function pad(){if(!map)return;const h=$('.rc').offsetHeight+12;if(h===padH)return;padH=h;try{map.setPadding({bottom:h})}catch(e){}}
+const here=()=>loc.place||(loc.gps?'dir':loc.name);
+/* Ausschnitt setzen: Kreis mit diesem Halbmesser (km) um den Ort – er liegt im freien Teil der Karte über der Bedienleiste */
+function around(km,ms){if(!map)return;const dy=km/111.32,dx=Math.min(170,km/(111.32*Math.max(.15,Math.cos(loc.lat*Math.PI/180))));stop();
+  map.fitBounds([[loc.lon-dx,Math.max(-80,loc.lat-dy)],[loc.lon+dx,Math.min(80,loc.lat+dy)]],{padding:{top:14,left:14,right:14,bottom:$('.rb').offsetHeight+18},maxZoom:13,duration:ms||0})}
+const goHome=ms=>around(R_WIDE,ms),goNear=ms=>around(R_NEAR,ms);
+let nearNext=false;   // der nächste Ortswechsel zoomt gleich nah heran (Standort-Knopf)
+/* Zeichenfläche nur neu anlegen, wenn sich die Größe wirklich geändert hat (das Neuanlegen kostet Zeit und Strom) */
+let mapWH='';
+function mapSize(){if(!map)return;const el=map.getContainer(),k=el.clientWidth+'x'+el.clientHeight;if(k!==mapWH){mapWH=k;map.resize()}}
 const cvUp=id=>{const s=map&&map.getSource(id);if(s&&s.play){s.play();s.pause()}if(map)map.triggerRepaint()};   // geändertes Bild einer Zeichenfläche an die Karte geben
 function mapInit(){
   if(!protoOn){maplibregl.addProtocol('wcl',cloudTile);protoOn=true}
-  try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[loc.lon,loc.lat],zoom:Z_HOME,minZoom:.3,maxZoom:14,dragRotate:false,pitchWithRotate:false,touchPitch:false,
+  try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[loc.lon,loc.lat],zoom:3,minZoom:.3,maxZoom:14,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0,pixelRatio:Math.min(window.devicePixelRatio||1,2),   // mehr als 2 Bildpunkte je Punkt bringt bei Kachelbildern nichts, kostet aber Rechenzeit und Strom
+    
     style:{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.8,5,.8,7,0]},
       sources:{sat:{type:'raster',tiles:[EOX+'s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:navigator.connection&&navigator.connection.saveData?512:256,maxzoom:14},
         osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:17},
@@ -803,8 +880,9 @@ function mapInit(){
         {id:'cl',type:'raster',source:'cl',maxzoom:6.6,layout:{visibility:rLay==='rain'?'visible':'none'},paint:{'raster-opacity':['interpolate',['linear'],['zoom'],5.4,.9,6.6,0],'raster-fade-duration':0}},
         {id:'lab',type:'raster',source:'lab',minzoom:1.5,maxzoom:13,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12.4,1,13,0],'raster-fade-duration':0}}]}})}
   catch(e){map=null;mapErr='Dieses Gerät kann die Karte leider nicht darstellen.';return false}
+  {const el=map.getContainer();mapWH=el.clientWidth+'x'+el.clientHeight}
   map.touchZoomRotate.disableRotation();if(map.keyboard&&map.keyboard.disableRotation)map.keyboard.disableRotation();
-  const dot=document.createElement('div');dot.className='gme';marker=new maplibregl.Marker({element:dot,opacityWhenCovered:'0'}).setLngLat([loc.lon,loc.lat]).addTo(map);marker.getElement().style.zIndex=3;mapKey=lkey(loc);
+  const dot=document.createElement('div');dot.className='gme';marker=new maplibregl.Marker({element:dot,opacityWhenCovered:'0'}).setLngLat([loc.lon,loc.lat]).addTo(map);marker.getElement().style.zIndex=3;
   map.on('style.load',()=>{mReady=true;arrInit();radar(view!=='radar')});
   map.on('click',e=>{if(view==='radar')gPickAt(e.lngLat.lat,e.lngLat.lng)});
   map.on('move',gCityLater);
@@ -812,32 +890,34 @@ function mapInit(){
   map.on('movestart',e=>{if(view==='radar'&&e&&e.originalEvent)rTouch=Date.now();if(!timer)rvOnly()});
   map.on('moveend',()=>{const z=map.getZoom(),c=map.getCenter();clearTimeout(bsTm);
     // Vorhersage-Ausschnitt nachholen, wenn die Karte weit verschoben oder weit herausgezoomt wurde
-    if(rLay==='rain'&&bs&&!timer&&frames.some(f=>f.src==='bs')&&(!inB(bs.inner,c)||rvDist()>bs.dist*1.35))bsTm=setTimeout(bsMove,600);
+    if(rLay==='rain'&&!timer&&z>=Z_FAR&&frames.some(f=>f.src==='rv')&&(!bs||!frames.some(f=>f.src==='bs')||!inB(bs.inner,c)||rvDist()>bs.dist*1.35)&&!(Date.now()-bsNo.t<5*60e3&&gkm(c.lat,c.lng,bsNo.lat,bsNo.lon)<300))bsTm=setTimeout(bsMove,600);
     clearTimeout(fxTm);if(rLay!=='rain')fxTm=setTimeout(()=>{if(!fxCovers())fxLoad()},700);
     if(rLay==='rain'&&bs)cvUp('bs');else if(fx)cvUp('fx');
-    if(z>=Z_FAR)euOn=false;clearTimeout(dryTm);dryTm=setTimeout(dryHint,450);zBtns()});
+    clearTimeout(dryTm);dryTm=setTimeout(dryHint,450);zBtns()});
   map.on('sourcedata',rvCheck);map.on('error',e=>{if(e&&/^rv/.test(e.sourceId||'')&&e.error&&e.error.status===429&&Date.now()-rvLim>60e3){rvLim=Date.now();dryHint()}rvCheck()});
   return true}
 /* bg = im Hintergrund vorbereiten: Karte, Livebild und Vorhersage laden, während eine andere Ansicht zu sehen ist */
 async function radar(bg){
-  if(!bg)windNow();
+  if(!bg){windNow();sv('lv',Date.now())}
   try{await loadGL()}catch(e){if(!bg)$('#rt').textContent='Die Karte konnte nicht geladen werden – besteht eine Internetverbindung?';return}
   if(!bg&&view!=='radar')return;
   if(!map&&!mapInit()){if(!bg)$('#rt').textContent=mapErr;return}
-  map.resize();pad();
-  if(lkey(loc)!==mapKey){marker.setLngLat([loc.lon,loc.lat]);map.jumpTo({center:[loc.lon,loc.lat],zoom:Z_HOME});mapKey=lkey(loc);euOn=false;unpick()}
-  if(!bg)rOpen=Date.now();
+  mapSize();
+  // neuer Ort (oder erstes Öffnen): die Karte zeigt einen weiten Umkreis um den Ort; nach dem Standort-Knopf geht es gleich nah heran
+  if(lkey(loc)!==mapKey){const first=!mapKey;marker.setLngLat([loc.lon,loc.lat]);mapKey=lkey(loc);unpick();(nearNext?goNear:goHome)(!first&&!bg&&mReady?1200:0)}
+  else if(nearNext)goNear(1200);
+  nearNext=false;
   layTabs();zBtns();if(!bg)gCities();
   if(!mReady)return;   // geht weiter, sobald die Karte bereit ist (siehe mapInit)
   if(rLay!=='rain'){fxEnsure();return}
   if(!frames.length||Date.now()-framesAt>5*60e3)await loadFrames();
-  if(!bg&&view==='radar'&&pendRv)pendRv();
-  if(!bg)dryHint(true);
+  if(!bg&&view==='radar'&&pendRv&&!lite())pendRv();
+  if(!bg)dryHint();
 }
 function prog(){if(rLay!=='rain')return;const el=$('#rbar');clearTimeout(ldHide);$('#rbl').textContent='Lädt Radardaten …';
   if(ldT&&ldD>=ldT){$('#rbi').style.width='100%';$('#rbn').textContent='fertig';ldHide=setTimeout(()=>el.hidden=true,600);return}
   el.hidden=false;$('#rbi').style.width=(ldT?Math.max(5,ldD/ldT*100):5)+'%';$('#rbn').textContent=ldT?`${ldD} von ${ldT} Bildern`:''}
-const done=(g,f)=>{if(g!==gen||f.ok)return;f.ok=true;ldD++;prog();if(frames[fi]===f){showRain(fi);if(f.m===0)dryHint(true)}const t=f.then;f.then=null;if(t)t()};
+const done=(g,f)=>{if(g!==gen||f.ok)return;f.ok=true;ldD++;prog();if(frames[fi]===f){showRain(fi);if(f.m===0)dryHint()}const t=f.then;f.then=null;if(t)t()};
 /* RainViewer-Zeitschritt als Kachelebene: anlegen bzw. wieder einschalten (unsichtbar eingeschaltet = lädt vor) */
 const rvId=f=>'rv'+f.k;
 function rvLayer(i){const f=frames[i],id=rvId(f);
@@ -894,15 +974,17 @@ function addFc(r,g){
 }
 /* halbe Kantenlänge des Vorhersage-Ausschnitts: 1,6-fache halbe Bilddiagonale, 200…450 km */
 const rvDist=()=>{const c=map.getCenter(),b=mb();return Math.max(200,Math.min(450,Math.ceil(gkm(c.lat,c.lng,b.n,b.e)*1.6/50)*50))*1000};
+let bsNo={t:0,lat:0,lon:0};   // hier gab es zuletzt keine Vorhersage (außerhalb des DWD-Gebiets) – nicht bei jeder Bewegung neu fragen
 async function bsMove(){
-  const g=gen,c=map.getCenter();let r;try{r=await rvFetch(c.lat,c.lng,rvDist())}catch(e){return}
+  const g=gen,c=map.getCenter();let r;try{r=await rvFetch(c.lat,c.lng,rvDist())}catch(e){bsNo={t:Date.now(),lat:c.lat,lon:c.lng};return}
   if(g===gen&&!timer)addFc(r,g)}
 let loadingP=null;
 function loadFrames(){if(!loadingP)loadingP=_loadFrames().finally(()=>loadingP=null);return loadingP}
 async function _loadFrames(){
   const g=++gen;ldT=0;ldD=0;prog();stop();preI=-1;
   frames.forEach(rvDrop);frames=[];
-  const c=map.getCenter(),fcP=rvFetch(c.lat,c.lng,rvDist()).then(r=>({r}),e=>({e}));
+  // Die 2-Stunden-Vorhersage (DWD) nur, wenn hineingezoomt ist: weit draußen wäre sie ein kleines Kästchen und kostete nur Daten – sie kommt nach, sobald man hineinzoomt
+  const c=map.getCenter(),fcP=map.getZoom()>=Z_FAR?rvFetch(c.lat,c.lng,rvDist()).then(r=>({r}),e=>{bsNo={t:Date.now(),lat:c.lat,lon:c.lng};return{e}}):Promise.resolve({e:1});
   let rv=null;try{rv=await getJSON('https://api.rainviewer.com/public/weather-maps.json',10000)}catch(e){}
   if(g!==gen)return;
   // 1) Livebild sofort: letzte Stunde in 20-min-Schritten (RainViewer)
@@ -915,7 +997,7 @@ async function _loadFrames(){
     const nextRv=()=>{preI=-1;if(g!==gen)return;const i=rest.shift();if(i==null)return;const f=frames[i];if(!f||f.src!=='rv')return nextRv();rvLayer(i);if(f.ok)return nextRv();preI=i;f.then=()=>setTimeout(nextRv,150)};
     // beim Vorladen im Hintergrund nur das aktuelle Bild; die älteren erst, wenn die Karte zu sehen ist (spart Daten)
     pendRv=()=>{pendRv=null;if(g===gen)nextRv()};
-    frames[fi].then=()=>{if(view==='radar'&&pendRv)pendRv()};
+    frames[fi].then=()=>{if(view==='radar'&&pendRv&&!lite())pendRv()};   // im Mobilfunk erst, wenn abgespielt oder der Regler bewegt wird
     showRain(fi)}
   // 2) Vorhersage: DWD-Rohdaten; außerhalb des DWD-Gebiets gibt es keine
   const fc=await fcP;if(g!==gen)return;
@@ -928,8 +1010,8 @@ function showRain(i){fi=i;const f=frames[i];if(!f||rLay!=='rain'||!map)return;
   frames.forEach((x,j)=>{if(x.src!=='rv')return;if(j===i)rvLayer(j);const id=rvId(x);if(map.getLayer(id))map.setPaintProperty(id,'raster-opacity',j===i?.85:0)});
   if(map.getLayer('bs')){const on=f.src==='bs'&&f.d;if(on)bsDraw(f.d);map.setPaintProperty('bs','raster-opacity',on?.85:0)}
   $('#rs').max=frames.length-1;$('#rs').value=i;
-  $('#rt').innerHTML=`<b>${hm(f.t)} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'Vorhersage +'+f.m+' min'}${!f.ok?' <small>· lädt …</small>':''}`;
-  $('#rli').className='rv';$('#rln').textContent=f.m>0?'Vorhersage':'Regen jetzt';$('#rl0').textContent='leicht';$('#rl1').textContent='stark'}
+  $('#rt').innerHTML=`<b>${hm(f.t)} Uhr</b> · ${f.m<0?'vor '+(-f.m)+' min':f.m===0?'jetzt':'in '+f.m+' min'}${!f.ok?' <small>…</small>':''}`;
+  $('#rli').className='rv';$('#rl0').textContent='leicht';$('#rl1').textContent='stark';mini()}
 
 /* ---------- Karte: Wind, Sonne, Nebel, Temperatur ----------
    Ein Gitter von Punkten über dem Kartenausschnitt (eine Abfrage, 13 Stunden ab jetzt); je Punkt rechnet das beste Modell für den Ort.
@@ -938,7 +1020,7 @@ let fx=null,fk=0,fxGen=0,fxTm,fxBusy=false,fxErr='',fxLast=0;
 const WST=[[0,150,200,255,0],[6,120,200,245,75],[15,95,200,160,130],[28,235,220,80,155],[42,245,160,55,172],[60,230,80,60,186],[80,190,50,140,196],[110,120,40,160,206]];   // km/h -> Farbe
 const TST=[[-30,122,31,162],[-20,44,95,196],[-10,159,208,240],[0,244,244,232],[10,243,227,122],[20,243,154,60],[30,216,58,30],[40,122,15,15]];   // °C -> Farbe
 const LNM={wind:'Wind',sun:'Sonne und Wolken',fog:'Nebel',temp:'Temperatur'};
-const fxCovers=()=>{if(!fx||!map)return false;const b=mb();return b.s>=fx.s-.01&&b.n<=fx.n+.01&&b.w>=fx.w-.01&&b.e<=fx.e+.01&&(fx.e-fx.w)<=(b.e-b.w)*3.4};
+const fxCovers=()=>{if(!fx||!map||fx.meKey!==lkey(loc))return false;const b=mb();return b.s>=fx.s-.01&&b.n<=fx.n+.01&&b.w>=fx.w-.01&&b.e<=fx.e+.01&&(fx.e-fx.w)<=(b.e-b.w)*3.4};
 function fxBar(){if(rLay==='rain')return;const el=$('#rbar');clearTimeout(ldHide);el.hidden=!fxBusy;if(fxBusy){$('#rbl').textContent=`Lädt ${LNM[rLay]} …`;$('#rbn').textContent='';$('#rbi').style.width='60%'}}
 function fxEnsure(){if(!map||!mReady||fxBusy)return;if(!fx||Date.now()-fx.at>30*60e3||!fxCovers())fxLoad();else showFx(fk)}
 /* Windpfeile: Bildchen einmal anlegen, die Pfeile selbst zeichnet die Karte (dreht und skaliert sie je Punkt) */
@@ -958,14 +1040,15 @@ async function fxLoad(){
   // Zeilen gleichmäßig in der Kartenhöhe (Mercator), Spalten gleichmäßig in der Länge – so liegt das Bild genau auf der Karte
   const iy=y=>(2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI,yN=merc(N),yS=merc(S),la=[],lo=[];
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){la.push(+iy(yN-(yN-yS)*j/(ny-1)).toFixed(3));lo.push(+(w+(e-w)*i/(nx-1)).toFixed(3))}
+  const n=nx*ny,meKey=lkey(loc);la.push(+loc.lat.toFixed(3));lo.push(+loc.lon.toFixed(3));   // dazu der gewählte Ort selbst – für die Werte in der Leiste
   try{const J=await retry(()=>getJSON(`${API}?latitude=${la.join(',')}&longitude=${lo.map(x=>+(((x+540)%360+360)%360-180).toFixed(3)).join(',')}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,sunshine_duration,is_day,visibility,weather_code,temperature_2m&forecast_hours=13&timezone=GMT`,15000));
-    if(g!==fxGen)return;const A=Array.isArray(J)?J:[J];if(A.length!==nx*ny||!A[0].hourly)throw new Error('Gitter');
+    if(g!==fxGen)return;const A=Array.isArray(J)?J:[J];if(A.length!==n+1||!A[0].hourly)throw new Error('Gitter');
     const t=A[0].hourly.time.map(x=>new Date(x+':00Z')),cw=180,ch=Math.max(40,Math.min(420,Math.round(cw*(yN-yS)/((e-w)*Math.PI/180))));
     const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const cx=cv.getContext('2d'),im=cx.createImageData(cw,ch);
     if(map.getLayer('fx'))map.removeLayer('fx');if(map.getSource('fx'))map.removeSource('fx');
     map.addSource('fx',{type:'canvas',canvas:cv,coordinates:[[w,N],[e,N],[e,S],[w,S]],animate:false});
     map.addLayer({id:'fx',type:'raster',source:'fx',paint:{'raster-opacity':0,'raster-fade-duration':0}},'cl');
-    fx={nx,ny,s:S,n:N,w,e,t,P:A.map(o=>o.hourly),at:Date.now(),cw,ch,cx,im,o:im.data,la,lo,k0:Math.max(0,Math.min(t.length-1,Math.round((Date.now()-t[0])/3600e3)))};fk=fx.k0;
+    fx={nx,ny,s:S,n:N,w,e,t,P:A.slice(0,n).map(o=>o.hourly),me:A[n].hourly,meKey,at:Date.now(),cw,ch,cx,im,o:im.data,la:la.slice(0,n),lo:lo.slice(0,n),k0:Math.max(0,Math.min(t.length-1,Math.round((Date.now()-t[0])/3600e3)))};fk=fx.k0;
   }catch(er){if(g!==fxGen)return;fxErr=er&&er.tmp?'Der Wetterdienst ist gerade überlastet – bitte gleich noch einmal versuchen':'Die Daten konnten nicht geladen werden'}
   fxBusy=false;fxBar();if(rLay!=='rain')showFx(fk)}
 function fxDraw(k){
@@ -991,9 +1074,10 @@ function showFx(k){
   fk=k=Math.max(0,Math.min(fx.t.length-1,k));fxDraw(k);cvUp('fx');if(map.getLayer('fx'))map.setPaintProperty('fx','raster-opacity',1);arrSet(k);
   $('#rs').max=fx.t.length-1;$('#rs').value=k;const dh=k-fx.k0,night=rLay==='sun'&&!fx.P[(fx.P.length/2)|0].is_day[k];
   $('#rt').innerHTML=`<b>${hm(fx.t[k])} Uhr</b> · ${dh===0?'jetzt':dh<0?'vor '+(-dh)+' h':'in '+dh+' h'}`;
-  $('#rli').className={wind:'wd',sun:'sn',fog:'fg',temp:'tp'}[rLay];$('#rln').textContent={wind:'Wind',sun:night?'Himmel':'Sonne',fog:'Nebel',temp:'Temperatur'}[rLay];
-  $('#rl0').textContent={wind:'0',sun:'bewölkt',fog:'Dunst',temp:'−20'}[rLay];$('#rl1').textContent={wind:'80+ km/h',sun:night?'klar':'sonnig',fog:'dicht',temp:'+35 °C'}[rLay];windNow()}
-function layTabs(){document.querySelectorAll('#rl button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+  $('#rli').className={wind:'wd',sun:'sn',fog:'fg',temp:'tp'}[rLay];
+  $('#rl0').textContent={wind:'0',sun:'bewölkt',fog:'Dunst',temp:'−20'}[rLay];$('#rl1').textContent={wind:'80+ km/h',sun:night?'klar':'sonnig',fog:'dicht',temp:'+35 °C'}[rLay];windNow();mini()}
+function layTabs(){const l=$('#rl');l.querySelectorAll('button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(on&&l.scrollWidth>l.clientWidth+1){const a=b.offsetLeft-l.offsetLeft,z=a+b.offsetWidth;if(a<l.scrollLeft)l.scrollLeft=a-4;else if(z>l.scrollLeft+l.clientWidth)l.scrollLeft=z-l.clientWidth+4}})}
 function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date.now();layTabs();legend();const rn=l==='rain';
   if(mReady){if(map.getLayer('cl'))map.setLayoutProperty('cl','visibility',rn?'visible':'none');
     frames.forEach(f=>{const id=rvId(f);if(f.src==='rv'&&map.getLayer(id)){map.setPaintProperty(id,'raster-opacity',0);if(!rn)map.setLayoutProperty(id,'visibility','none')}});
@@ -1002,11 +1086,11 @@ function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date
   $('#rbar').hidden=true;
   if(rn){if(mReady){if(!frames.length||Date.now()-framesAt>5*60e3)loadFrames().then(()=>{if(view==='radar'&&pendRv)pendRv()});else{prog();showRain(fi)}}}
   else{$('#rt').textContent='';fxEnsure();if(fx&&!fxBusy)showFx(fk)}
-  dryHint();windNow()}
+  dryHint();windNow();mini()}
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLay(b.dataset.l)});
 
 /* ---------- Regenkarte leer? Dann regnet es dort gerade nicht – Hinweis und Blick auf die weite Umgebung ---------- */
-let dryTm,euOn=false,euDone='',dryLoc=false,shareC={k:'',v:null},rvLim=0;
+let dryTm,shareC={k:'',v:null},rvLim=0;
 /* Anteil des sichtbaren Ausschnitts mit Regenecho im Bild „jetzt“ (0…1); null = lässt sich nicht bestimmen.
    Gezählt wird in den Kacheln, die die Karte ohnehin geladen hat (kommen aus dem Zwischenspeicher des Browsers). */
 async function rainShare(){
@@ -1028,55 +1112,50 @@ async function rainShare(){
     else if(f.src==='bs'&&f.d&&bs)count(bs.cv,bs.b,bs.cv.width,bs.cv.height);
     else return null}catch(e){return null}
   const v=tot>(E-W)*(merc(b.n)-merc(b.s))*.5?wet/tot:null;shareC={k:key,v};return v}
-async function dryHint(auto){const el=$('#rh');if(view!=='radar'||rLay!=='rain'||!map||!frames.length){el.hidden=true;return}
-  if(Date.now()-rvLim<60e3){el.innerHTML='<span>⚠ Das Regenradar ist gerade überlastet – bitte in einer Minute noch einmal schauen.</span>';el.hidden=false;return}
+async function dryHint(){const el=$('#rh');if(view!=='radar'||rLay!=='rain'||!map||!frames.length){el.hidden=true;return}
+  if(Date.now()-rvLim<60e3){el.innerHTML='<span>⚠ Regenradar überlastet – bitte in einer Minute noch einmal schauen.</span>';el.hidden=false;return}
+  if(map.getZoom()<Z_FAR){el.hidden=true;return}   // weit draußen ist ohnehin zu sehen, wo es regnet
   const f=frames[fi],g=gen,sh=f&&f.m===0?await rainShare():null;
   if(g!==gen||view!=='radar'||rLay!=='rain'||frames[fi]!==f){if(view!=='radar'||rLay!=='rain')el.hidden=true;return}
-  const far=map.getZoom()<Z_FAR,nm=esc(here()),eu=zone(loc)==='eu';
-  if(!far&&sh!=null)dryLoc=sh<.004;
-  if(far){if(!euOn){el.hidden=true;return}
-    el.innerHTML=`<span>${dryLoc?`Bei ${nm} regnet es gerade nicht. `:''}${sh!=null&&sh<.004?'Auch im weiten Umkreis ist es gerade trocken.':`So sieht es in ${eu?'Europa':'der weiten Umgebung'} aus.`}</span><button class="lnk" data-eu="0">↩ Zurück zu ${esc(loc.place||loc.name)}</button>`;el.hidden=false;return}
-  if(sh==null||!dryLoc){el.hidden=true;return}
-  el.innerHTML=`<span>☂ Bei ${nm} regnet es gerade nicht – deshalb ist die Karte leer.</span><button class="lnk" data-eu="1">${eu?'Europa zeigen':'Herauszoomen'}</button>`;el.hidden=false;
-  // beim ersten Öffnen von selbst herauszoomen, damit zu sehen ist, wo es regnet (einmal je Ort; nicht, wenn schon an der Karte geschoben wurde)
-  if(auto&&euDone!==lkey(loc)&&rTouch<rOpen&&!timer){euDone=lkey(loc);const g2=gen;setTimeout(()=>{if(g2===gen&&view==='radar'&&rLay==='rain'&&rTouch<rOpen&&!timer)euGo(true)},1100)}}
-function euGo(out){euOn=out;stop();
-  if(out)map.flyTo({center:zone(loc)==='eu'?[(loc.lon+9)/2,(loc.lat+51)/2]:[loc.lon,loc.lat],zoom:map.getContainer().clientWidth<600?3:3.7,duration:1300});
-  else{euDone=lkey(loc);map.flyTo({center:[loc.lon,loc.lat],zoom:Z_HOME,duration:1300})}}
-$('#rh').addEventListener('click',e=>{const b=e.target.closest('[data-eu]');if(b){rTouch=Date.now();euGo(b.dataset.eu==='1')}});
-/* Zoom-Knöpfe: + / − sowie zwei Sprünge – „nah heran“ (bis in den Ort) und „Welt“ (ganze Erdkugel); ein zweiter Druck führt zurück zur Umgebung */
-function zBtns(){if(!map)return;const z=map.getZoom(),near=z>=Z_NEAR-1.5,world=z<2.2,zn=$('#zn'),zw=$('#zw');
-  zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?'Zurück zur Umgebung':'Nah heranzoomen';zn.setAttribute('aria-label',zn.title);
-  zw.classList.toggle('on',world);zw.setAttribute('aria-pressed',world);zw.title=world?'Zurück zu meinem Ort':'Ganze Welt zeigen';zw.setAttribute('aria-label',zw.title)}
-const fly=(lat,z,ms)=>{rTouch=Date.now();euOn=false;stop();map.flyTo({center:[loc.lon,lat],zoom:z,duration:ms})};
+  if(sh==null||sh>=.004||map.getZoom()<Z_FAR){el.hidden=true;return}
+  el.innerHTML=`<span>☂ Bei ${esc(here())} gerade kein Regen</span><button class="lnk" data-eu>Weiter Umkreis</button>`;el.hidden=false}
+$('#rh').addEventListener('click',e=>{if(e.target.closest('[data-eu]')){rTouch=Date.now();goHome(1300)}});
+/* Zoom-Knöpfe: + / − sowie zwei Sprünge – die Lupe zoomt auf den Ort (10 km Umkreis), die Kugel zeigt die ganze Erde; ein zweiter Druck führt zurück zum weiten Umkreis */
+const isNear=()=>map.getZoom()>=8.3,isWorld=()=>map.getZoom()<1.9;
+function zBtns(){if(!map)return;const near=isNear(),world=isWorld(),zn=$('#zn'),zw=$('#zw');
+  zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?'Zurück zum weiten Umkreis':'Auf meinen Ort zoomen (10 km Umkreis)';zn.setAttribute('aria-label',zn.title);
+  zw.classList.toggle('on',world);zw.setAttribute('aria-pressed',world);zw.title=world?'Zurück zum weiten Umkreis':'Ganze Welt zeigen';zw.setAttribute('aria-label',zw.title)}
 $('#zi').onclick=()=>{if(map){rTouch=Date.now();map.easeTo({zoom:map.getZoom()+1,duration:250})}};
 $('#zo').onclick=()=>{if(map){rTouch=Date.now();map.easeTo({zoom:map.getZoom()-1,duration:250})}};
-$('#zn').onclick=()=>{if(map)fly(loc.lat,map.getZoom()>=Z_NEAR-1.5?Z_HOME:Z_NEAR,1500)};
-$('#zw').onclick=()=>{if(!map)return;if(map.getZoom()<2.2){fly(loc.lat,Z_HOME,1700);return}
-  const el=map.getContainer(),D=Math.min(el.clientWidth,el.clientHeight-110)*.9,lat=Math.max(-55,Math.min(62,loc.lat));fly(lat,Math.log2(Math.max(160,D)*Math.cos(lat*Math.PI/180)/123),1700)};
-/* Karte auf den Ort zurückholen (Standort-Knopf): Mitte auf den Ort, von weit draußen auch wieder hinein */
-function liveHome(){if(!map||view!=='radar')return;const z=map.getZoom();rTouch=Date.now();euOn=false;map.flyTo({center:[loc.lon,loc.lat],zoom:z<Z_HOME-.5?Z_HOME:z,duration:900})}
-/* Werte der Kartenebene am gewählten Ort (zwischen den Gitterpunkten gemittelt; Sicht und Richtung vom nächsten Punkt) */
-function fxAt(k){if(!fx||!loc)return null;const yN=merc(fx.n),yS=merc(fx.s);let lo=loc.lon;if(lo<fx.w)lo+=360;else if(lo>fx.e)lo-=360;
-  if(lo<fx.w||lo>fx.e||loc.lat>fx.n||loc.lat<fx.s)return null;
-  const fy=(yN-merc(loc.lat))/(yN-yS)*(fx.ny-1),fX=(lo-fx.w)/(fx.e-fx.w)*(fx.nx-1),j=Math.min(fx.ny-2,fy|0),i=Math.min(fx.nx-2,fX|0),ty=fy-j,tx=fX-i,a=j*fx.nx+i,
-    q=[fx.P[a],fx.P[a+1],fx.P[a+fx.nx],fx.P[a+fx.nx+1]],wt=[(1-tx)*(1-ty),tx*(1-ty),(1-tx)*ty,tx*ty],nr=q[wt.indexOf(Math.max(...wt))],
-    bl=f=>{let v=0,W=0;q.forEach((h,n)=>{const x=h[f][k];if(x!=null){v+=x*wt[n];W+=wt[n]}});return W?v/W:null};
-  return{w:bl('wind_speed_10m'),g:bl('wind_gusts_10m'),d:nr.wind_direction_10m[k],cc:bl('cloud_cover'),sun:bl('sunshine_duration'),day:nr.is_day[k],vis:nr.visibility[k],code:nr.weather_code[k],t:bl('temperature_2m')}}
-function windNow(){const el=$('#rw');
-  if(rLay!=='rain'){const a=fx&&!fxBusy?fxAt(fk):null,T=a&&(fk===fx.k0?'jetzt':'um '+hm(fx.t[fk])+' Uhr');let s='';
-    if(a&&rLay==='wind'&&a.w!=null&&a.d!=null){const g=a.g??a.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,a.d,g,1.2)}</svg><span>Wind ${T} <b>${r0(a.w)} km/h</b> aus ${dirN(a.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}
+$('#zn').onclick=()=>{if(!map)return;rTouch=Date.now();isNear()?goHome(1500):goNear(1500)};
+$('#zw').onclick=()=>{if(!map)return;rTouch=Date.now();if(isWorld()){goHome(1700);return}
+  const el=map.getContainer(),hb=$('.rb').offsetHeight,D=Math.min(el.clientWidth,el.clientHeight-hb-20)*.9,lat=Math.max(-55,Math.min(62,loc.lat));stop();
+  map.flyTo({center:[loc.lon,lat],zoom:Math.log2(Math.max(160,D)*Math.cos(lat*Math.PI/180)/123),duration:1700,offset:[0,-hb/2]})};
+/* Bedienleiste ein- und ausklappen (gemerkt); eingeklappt bleibt nur ein kleines Schild mit Ebene und Uhrzeit */
+const LAY={rain:'Regen',wind:'Wind',sun:'Sonne',fog:'Nebel',temp:'Temperatur'};
+let uiMin=ld('ui',0)===1;
+function mini(){const t=$('#rt').textContent.replace(/\s*…$/,'');$('#rmt').textContent=LAY[rLay]+(t?' · '+t:'')}
+function uiSet(m){uiMin=!!m;sv('ui',uiMin?1:0);$('#rad').classList.toggle('min',uiMin);const rc=$('#rc');if(uiMin)rc.setAttribute('inert','');else rc.removeAttribute('inert');mini()}
+$('#rx').onclick=()=>uiSet(true);$('#rmin').onclick=()=>uiSet(false);uiSet(uiMin);
+// Wischen: die Leiste nach unten weg, das Schild nach oben wieder auf
+{let y0=null,x0=0;const dn=e=>{const t=e.touches[0];y0=e.target.closest('input')?null:t.clientY;x0=t.clientX},
+   up=dir=>e=>{if(y0==null)return;const t=e.changedTouches[0],dy=t.clientY-y0,dx=t.clientX-x0;y0=null;if(dy*dir>26&&Math.abs(dy)>Math.abs(dx)*1.5)uiSet(dir>0)};
+ $('#rc').addEventListener('touchstart',dn,{passive:true});$('#rc').addEventListener('touchend',up(1),{passive:true});
+ $('#rmin').addEventListener('touchstart',dn,{passive:true});$('#rmin').addEventListener('touchend',up(-1),{passive:true})}
+/* Werte der Kartenebene am gewählten Ort: Wind und Temperatur aus der eigenen Vorhersage (wie in den anderen Reitern), der Rest vom Gitterpunkt des Ortes */
+const hAt=ms=>{if(utcOff==null)return null;const key=new Date(ms+utcOff*1000).toISOString().slice(0,13)+':00';return hours.find(x=>x.time===key)||null};
+function fxAt(k){if(!fx||fx.meKey!==lkey(loc))return null;const m=fx.me,h=hAt(+fx.t[k]),hw=h&&h.w!=null;
+  return{w:hw?h.w:m.wind_speed_10m[k],g:hw?(h.g??h.w):m.wind_gusts_10m[k],d:hw?h.d:m.wind_direction_10m[k],t:h&&h.t!=null?h.t:m.temperature_2m[k],cc:m.cloud_cover[k],sun:m.sunshine_duration[k],day:m.is_day[k],vis:m.visibility[k],code:m.weather_code[k]}}
+function windNow(){const el=$('#rw'),dot='<i class="pd"></i>';let s='';
+  if(rLay==='rain'){const h=hAt(Date.now());if(h&&h.w!=null){const g=h.g??h.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}}
+  else{const a=fx&&!fxBusy?fxAt(fk):null;
+    if(a&&rLay==='wind'&&a.w!=null&&a.d!=null){const g=a.g??a.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,a.d,g,1.2)}</svg><span><b>${r0(a.w)} km/h</b> aus ${dirN(a.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}
     else if(a&&rLay==='sun'&&a.cc!=null){const v=a.day?Math.max((a.sun??0)/3600,1-a.cc/100):1-a.cc/100;
-      s=`<span>Himmel ${T}: <b>${a.day?(v>=.75?'sonnig':v>=.4?'teils sonnig':'bewölkt'):(v>=.75?'klar':v>=.4?'teils bewölkt':'bewölkt')}</b> · ${r0(a.cc)} % Wolken</span>`}
+      s=`${dot}<span><b>${a.day?(v>=.75?'sonnig':v>=.4?'teils sonnig':'bewölkt'):(v>=.75?'klar':v>=.4?'teils bewölkt':'bewölkt')}</b> · ${r0(a.cc)} % Wolken</span>`}
     else if(a&&rLay==='fog'&&a.vis!=null){const v=a.vis;
-      s=`<span>Sicht ${T}: <b>${v<1000?Math.max(50,Math.round(v/50)*50)+' m':v<10000?(v/1000).toFixed(v<3000?1:0).replace('.',',')+' km':'über 10 km'}</b> · ${v<1000?'Nebel':a.code===45||a.code===48?'Nebelfelder':v<5000?'Dunst':'freie Sicht'}</span>`}
-    else if(a&&rLay==='temp'&&a.t!=null)s=`<span>Temperatur ${T}: <b style="color:${tcol(a.t)}">${r0(a.t)} °C</b></span>`;
-    if(s){el.innerHTML=s;el.hidden=false;return}
-    if(rLay!=='wind'){el.hidden=true;return}}
-  if(utcOff==null||!hours.length){el.hidden=true;return}
-  const n=new Date(Date.now()+utcOff*1000),key=n.toISOString().slice(0,13)+':00',h=hours.find(x=>x.time===key);
-  if(!h||h.w==null){el.hidden=true;return}const g=h.g??h.w;
-  el.innerHTML=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind jetzt <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`;el.hidden=false}
+      s=`${dot}<span>Sicht <b>${v<1000?Math.max(50,Math.round(v/50)*50)+' m':v<10000?(v/1000).toFixed(v<3000?1:0).replace('.',',')+' km':'über 10 km'}</b> · ${v<1000?'Nebel':a.code===45||a.code===48?'Nebelfelder':v<5000?'Dunst':'freie Sicht'}</span>`}
+    else if(a&&rLay==='temp'&&a.t!=null)s=`${dot}<span><b>${r0(a.t)} °C</b></span>`}
+  el.innerHTML=s;el.hidden=!s}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶';$('#rp').setAttribute('aria-label','Abspielen')}
 $('#rs').addEventListener('input',e=>{rTouch=Date.now();stop();show(+e.target.value)});
 $('#rp').onclick=()=>{rTouch=Date.now();if(timer){stop();return}if(!map||!mReady)return;const rn=rLay==='rain',N=()=>rn?frames.length:fx?fx.t.length:0;if(!N())return;$('#rp').textContent='❚❚';$('#rp').setAttribute('aria-label','Anhalten');
@@ -1122,8 +1201,10 @@ async function gCities(){
   cityEls.forEach(m=>{const e=m.getElement();e._w=e.offsetWidth});gCityVis()}
 /* Ortsschilder mit Temperatur: nur weit herausgezoomt, nur auf der sichtbaren Halbkugel und nur, wo sie sich nicht überdecken (Reihenfolge der Liste = Vorrang) */
 let gRaf=0;
+let cityOn=true;
 function gCityVis(){
-  if(!map||!cityEls.length)return;const z=map.getZoom(),c=map.getCenter(),rad=Math.PI/180,sc=Math.sin(c.lat*rad),cc=Math.cos(c.lat*rad),me=map.project([loc.lon,loc.lat]),placed=[{x:me.x,y:me.y,w:12}];   // der eigene Ort bleibt frei
+  if(!map||!cityEls.length)return;if(map.getZoom()>=Z_FAR){if(cityOn){cityEls.forEach(m=>m.getElement().style.display='none');cityOn=false}return}cityOn=true;
+  const z=map.getZoom(),c=map.getCenter(),rad=Math.PI/180,sc=Math.sin(c.lat*rad),cc=Math.cos(c.lat*rad),me=map.project([loc.lon,loc.lat]),placed=[{x:me.x,y:me.y,w:12}];   // der eigene Ort bleibt frei
   cityEls.forEach((m,i)=>{const e=m.getElement(),ct=CITY[i];let ok=z<Z_FAR&&(ct[3]===1||(ct[3]===2&&z>=1.6)||(ct[3]===3&&z>=3));
     if(ok)ok=sc*Math.sin(ct[1]*rad)+cc*Math.cos(ct[1]*rad)*Math.cos((ct[2]-c.lng)*rad)>.2;
     if(ok){const p=map.project([ct[2],ct[1]]),w=(e._w||70)/2+4;ok=!placed.some(q=>Math.abs(q.x-p.x)<q.w+w&&Math.abs(q.y-p.y)<24);if(ok)placed.push({x:p.x,y:p.y,w})}
@@ -1131,8 +1212,7 @@ function gCityVis(){
 const gCityLater=()=>{if(!gRaf)gRaf=requestAnimationFrame(()=>{gRaf=0;gCityVis()})};
 /* Angetippter Ort: Nadel auf der Karte, Name und Temperatur in der Leiste, von dort zur Vorhersage */
 function pickCard(){const p=gPick,el=$('#gp');el.hidden=!p;
-  if(p)el.innerHTML=`<span class="gn"><b>${esc(p.name||'Ort wird gesucht …')}</b>${p.sub?` <small>${esc(p.sub)}</small>`:''}</span>${p.t!=null?`<b class="gt" style="color:${tcol(p.t)}">${r0(p.t)} °C</b>`:''}<button class="lnk" data-fc${p.done?'':' disabled'}>Vorhersage ›</button><button class="gx" data-x aria-label="Auswahl aufheben">✕</button>`;
-  pad()}
+  if(p)el.innerHTML=`<span class="gn"><b>${esc(p.name||'Ort wird gesucht …')}</b>${p.sub?` <small>${esc(p.sub)}</small>`:''}</span>${p.t!=null?`<b class="gt" style="color:${tcol(p.t)}">${r0(p.t)} °C</b>`:''}<button class="lnk" data-fc${p.done?'':' disabled'}>Vorhersage ›</button><button class="gx" data-x aria-label="Auswahl aufheben">✕</button>`}
 function unpick(){pickId++;gPick=null;if(gPin)gPin.remove();pickCard()}
 async function gPickAt(lat,lon,name,temp){
   lon=((lon+540)%360)-180;const id=++pickId,p=gPick={lat:+lat.toFixed(4),lon:+lon.toFixed(4),name:name||null,sub:'',t:temp??null,done:false};
@@ -1179,11 +1259,11 @@ q.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==q){q.v
 $('#f').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tmr);const v=q.value.trim();if(v.length>=2&&v!==lbl())suggest(v,true);else q.focus()});
 $('#sug').addEventListener('pointerdown',e=>e.preventDefault());
 $('#sug').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)choose(sugRes[+b.dataset.i])});
-/* Standort-Knopf: die aktuelle Position wird „Mein Standort“, und die Karte rückt ihn in die Mitte */
+/* Standort-Knopf: die aktuelle Position wird „Mein Standort“, und die Karte zoomt auf ihn (10 km Umkreis) */
 $('#gps').onclick=()=>{const b=$('#gps');if(!navigator.geolocation){$('#st').textContent='Standort nicht verfügbar';return}
   b.style.opacity='.55';
   navigator.geolocation.getCurrentPosition(p=>{b.style.opacity='';const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);
-    unpick();choose({name:'Mein Standort',lat,lon,gps:1});liveHome();
+    nearNext=view==='radar';unpick();choose({name:'Mein Standort',lat,lon,gps:1});
     // den Namen des Ortes nachtragen, sobald er bekannt ist
     getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12&accept-language=de`,8000).then(j=>{const a=j.address||{},n=a.city||a.town||a.village||a.municipality||j.name;
       if(!n||!loc.gps||loc.lat!==lat||loc.lon!==lon)return;loc.place=n;sv('loc',loc);document.title=lbl()+' – Wetter mit Tobi';if(document.activeElement!==q)q.value=lbl();if(view==='sun')drawSun()},()=>{})},
@@ -1226,23 +1306,48 @@ const HP=[
   <p><b>Tippe auf einen Tag oder eine Stunde</b> – dann stehen die genauen Werte darüber.</p>
   <p>${IC.rot} <b>Tipp: Handy quer drehen.</b> Dann wird das Diagramm breiter und viel besser lesbar.</p>`,
  ()=>`<h2 id="hpt">Die Live-Karte</h2>
-  <p>Im Reiter <b>Live</b> wählst du oben <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>. Mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
-  <p><b>Zoomen</b> mit zwei Fingern: ganz hinaus bis zur <b>Weltkugel</b>, ganz hinein bis in deinen Ort. Die Knöpfe links springen direkt – die Lupe <b>nah heran</b>, die Kugel zur <b>ganzen Welt</b>.</p>
-  <p><b>Die Regenkarte ist leer?</b> Dann regnet es dort gerade nicht. Die Karte zoomt dann von selbst heraus und zeigt, wo in Europa es regnet – mit „Zurück“ bist du wieder bei dir.</p>
+  <p>Der Reiter <b>Live</b> zeigt zuerst einen weiten Umkreis um deinen Ort. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
+  <p><b>Mehr Karte:</b> Der Pfeil <b>⌄</b> klappt die Leiste weg, ein Tipp auf das kleine Schild holt sie zurück.</p>
+  <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Rechts springt die <b>Lupe</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
   <p>Der rote Punkt ist dein Ort. <b>Tippst du woanders hin</b>, bekommst du die Vorhersage für genau dort.</p>`,
  ()=>`<h2 id="hpt">Sonne: Tag und Nacht</h2>
   <p>Sonnenauf- und -untergang, ab wann es hell und ab wann es dunkel ist.</p>
   <p>Im <b>Jahresbild</b> den <b>roten Schieber</b> ziehen (oder antippen) – dann gelten alle Zeiten für diesen Tag. Mit <b>‹ ›</b> geht es tageweise, <b>„Heute“</b> springt zurück.</p>`,
  instHTML];
-function help(i){const el=$('#hp'),n=HP.length;if(el.hidden)hpBack=document.activeElement;hpStep=i=Math.max(0,Math.min(n-1,i));
+let hpMode='help';
+function help(i){const el=$('#hp'),n=HP.length;if(el.hidden)hpBack=document.activeElement;hpMode='help';hpStep=i=Math.max(0,Math.min(n-1,i));
   el.innerHTML=`<div class="hpb">${HP[i]()}<div class="hpn"><button class="sec" data-h="x">${i<n-1?'Überspringen':'Schließen'}</button><div class="hpd">${HP.map((_,j)=>`<button data-h="${j}" class="${j===i?'on':''}" aria-label="Schritt ${j+1} von ${n}"></button>`).join('')}</div><button data-h="${i<n-1?i+1:'x'}" id="hpn">${i<n-1?'Weiter':'Los geht’s'}</button></div></div>`;
   el.hidden=false;$('#hpn').focus()}
 function helpClose(){$('#hp').hidden=true;sv('tut',1);if(hpBack&&hpBack.focus)hpBack.focus()}
 $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose();return}
+  if(e.target.closest('#shc')){const b=$('#shc'),done=()=>{b.textContent='Kopiert ✓'};(navigator.clipboard?navigator.clipboard.writeText(APPURL):Promise.reject()).then(done,()=>{const u=$('#shu');u.select();try{document.execCommand('copy');done()}catch(er){}});return}
   if(e.target.closest('#hpi')){if(instEv){const ev=instEv;instEv=null;ev.prompt();(ev.userChoice||Promise.resolve()).then(()=>{if(!$('#hp').hidden)help(hpStep)},()=>{})}return}
   const b=e.target.closest('[data-h]');if(b)b.dataset.h==='x'?helpClose():help(+b.dataset.h)});
-document.addEventListener('keydown',e=>{if($('#hp').hidden)return;if(e.key==='Escape')helpClose();else if(e.key==='ArrowRight')help(hpStep+1);else if(e.key==='ArrowLeft')help(hpStep-1)});
-$('#hb').onclick=()=>help(0);
+document.addEventListener('keydown',e=>{if(!$('#mn').hidden&&e.key==='Escape'){menu(false);$('#hb').focus();return}
+  if($('#hp').hidden)return;if(e.key==='Escape')helpClose();else if(hpMode==='help'&&e.key==='ArrowRight')help(hpStep+1);else if(hpMode==='help'&&e.key==='ArrowLeft')help(hpStep-1)});
+/* ---------- Menü „Mehr“: als App ablegen · mit Freunden teilen · Kurzanleitung – darunter der Aufrufzähler ---------- */
+const APPURL=location.protocol==='https:'?location.href.split(/[?#]/)[0]:'https://tobiwn-source.github.io/Wetter-mit-Tobi/';
+const SHARE_TXT='Wetter mit Tobi – Stunde für Stunde, 16 Tage und eine Live-Karte mit Regen, Wind, Sonne und Nebel. Kostenlos, ohne Anmeldung, ohne Werbung:';
+function menu(open){const el=$('#mn'),b=$('#hb');if(open===undefined)open=el.hidden;el.hidden=$('#mnb').hidden=!open;b.setAttribute('aria-expanded',open);
+  if(open){cntShow();const r=b.getBoundingClientRect();el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=(innerHeight-r.top+6)+'px';el.querySelector('button').focus()}}
+$('#hb').onclick=e=>{e.stopPropagation();menu()};
+$('#mnb').onclick=()=>menu(false);
+$('#mn').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;menu(false);const m=b.dataset.m;if(m==='app')help(HP.length-1);else if(m==='help')help(0);else share()});
+/* Teilen: am Handy das Teilen-Menü des Geräts (WhatsApp, Nachrichten …), sonst ein kleines Fenster mit WhatsApp, E-Mail und „Link kopieren“ */
+async function share(){
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Wetter mit Tobi',text:SHARE_TXT,url:APPURL});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const el=$('#hp'),t=encodeURIComponent(SHARE_TXT+' '+APPURL);if(el.hidden)hpBack=document.activeElement;hpMode='share';
+  el.innerHTML=`<div class="hpb"><h2 id="hpt">Mit Freunden teilen</h2><p>Schick einfach den Link weiter – die App läuft bei jedem sofort im Browser, ohne Anmeldung.</p>
+    <div class="shr"><a class="wa" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent('Wetter mit Tobi')}&body=${t}">E-Mail</a><button id="shc">Link kopieren</button></div>
+    <input id="shu" readonly value="${esc(APPURL)}" aria-label="Link zur App" onfocus="this.select()">
+    <div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
+  el.hidden=false;$('#hpn').focus()}
+/* Aufrufzähler (für alle sichtbar, im Menü): zählt App-Starts – einmal je Sitzung –, keine Personen. Fällt der Zähldienst aus, fehlt nur die Zahl. */
+const CNT='https://abacus.jasoncameron.dev/',CKEY='wetter-mit-tobi/starts';
+let hits=ld('hits',null);
+function cntShow(){$('#mnc').textContent=typeof hits==='number'?`${hits.toLocaleString('de-DE')} Aufrufe seit Dezember 2026`:''}
+async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return;let seen=false;try{seen=!!sessionStorage.getItem('w16_hit')}catch(e){}
+  try{const j=await getJSON(CNT+(seen?'get/':'hit/')+CKEY,7000);if(typeof j.value!=='number')return;hits=j.value;sv('hits',hits);try{sessionStorage.setItem('w16_hit','1')}catch(e){}cntShow()}catch(e){}}
 
 /* ---------- Start: letzte Daten sofort zeigen, dann im Hintergrund auffrischen ---------- */
 {const c=ld('data',null),k=lkey(loc);
@@ -1253,8 +1358,8 @@ $('#hb').onclick=()=>help(0);
  preLater(2500);
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
 try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
-setTimeout(upd,5000);
-if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.length,src:frames.map(f=>f.src+(f.ok?'+':'-')).join(' '),fx:fx?fx.nx+'x'+fx.ny:null,fk,euOn,dryLoc,pick:gPick,loc,sunSel})};   // nur für automatische Tests
+setTimeout(upd,5000);setTimeout(cnt,3500);
+if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.length,src:frames.map(f=>f.src+(f.ok?'+':'-')).join(' '),fx:fx?fx.nx+'x'+fx.ny:null,fk,uiMin,pick:gPick,loc,sunSel,sel16,selH})};   // nur für automatische Tests
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);

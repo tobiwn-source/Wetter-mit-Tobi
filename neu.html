@@ -138,6 +138,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
  .wrap{min-height:150px}.rbar{top:50px;padding:5px 12px}
  .rz button{width:32px;height:32px}.rz #zn{margin-top:3px}
  .rc{grid-template-columns:auto minmax(250px,1fr) auto;width:min(900px,100%);gap:2px 10px;padding:4px 8px}.rr{grid-column:auto}.rleg{display:none}.rx{order:4}}
+@media (max-height:500px) and (max-width:720px){.rl button{padding:0 6px;font-size:13px}}
 @media (max-height:500px) and (min-width:940px){.rc{grid-template-columns:auto minmax(250px,1.2fr) minmax(190px,1fr) auto}.rleg{display:flex;grid-column:auto}}
 
 /* Sonne: Tag und Nacht */
@@ -649,13 +650,14 @@ let sumK='';
 const sumSet=(h,key,all)=>{const e=$('#sum');e.hidden=false;
   if(key&&key!==sumK){sumK=key;e.style.minHeight='';let m=0;for(const c of all()){e.innerHTML=c;m=Math.max(m,e.getBoundingClientRect().height)}e.style.minHeight=m+'px'}
   e.innerHTML=h;e.scrollLeft=0;e.classList.toggle('more',e.scrollWidth>e.clientWidth+2)};
+$('#sum').addEventListener('scroll',e=>{const s=e.currentTarget;s.classList.toggle('more',s.scrollLeft+s.clientWidth<s.scrollWidth-2)},{passive:true});
 /* Beschriftungen: geschätzte Textbreite, belegte Flächen (damit sich Zahlen nicht überdecken), Achsenschritt nach Platz */
 const tw=(t,fs)=>String(t).length*fs*.62+3;
 const boxes=()=>{const B=[];return{add(x,y,w,h){B.push([x-w/2,y-h,x+w/2,y+1])},hit(x,y,w,h){return B.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-h<b[3]&&y+1>b[1])}}};
 const stepFor=(range,px)=>[1,2,5,10,20,50].find(s=>s/range*px>=13)||50;
 
 function draw16(){
-  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  let W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
   const t0=today(),D=days.filter(d=>!t0||d.t>=t0);
   if(!D.length){blank(W,Hh);return}
   if(sel16>=D.length)sel16=0;
@@ -672,6 +674,7 @@ function draw16(){
    else if(d.tmaxHi-d.tmaxLo>=4)s+=`<span class="k">Modelle uneinig: Max ${r0(d.tmaxLo)}° bis ${r0(d.tmaxHi)}°</span>`;
    return s};
   sumSet(hd(sel16),['d16',innerWidth,innerHeight,dataV,lkey(loc),t0].join(),()=>D.map((_,i)=>hd(i)));
+  W=svg.clientWidth;Hh=svg.clientHeight;if(!W||!Hh)return;   // die Kopfzeile kann die Höhe des Diagramms verändert haben
   const nar=W<560,N=D.length,L=nar?28:34,R=nar?46:60,T=6,B=34,x0=L,x1=W-R,y0=T,y1=Hh-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5),ax2=x1+(nar?25:32);
   const tv=D.flatMap(d=>[d.tmaxHi,d.tminLo,d.tmax,d.tmin]).filter(v=>v!=null);
   const tLo=Math.floor(Math.min(...tv))-1,tTop=y0+46,tBot=y1-ph*.14,mxT=Math.max(...D.map(d=>d.tmax??-99));
@@ -728,7 +731,7 @@ function draw16(){
 }
 
 function drawH(k){
-  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  let W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
   const date=hDates()[k],hs=date?hours.filter(h=>h.date===date):[];
   if(!hs.length){blank(W,Hh);return}
   if(selH>=hs.length)selH=-1;
@@ -744,6 +747,7 @@ function drawH(k){
       +kv('Regen',`<b>${f1(d?d.pr:hs.reduce((a,h)=>a+(h.p||0),0))} mm</b>`)+kv('Sonne',`<b>${f1(d?d.sun:hs.reduce((a,h)=>a+(h.s||0),0)/60)} h</b>`)
       +windTxt('Wind bis',d?d.ws:Math.max(0,...hs.map(h=>h.w||0)),d?d.wg:gm,null,'Wind')};
   sumSet(hd(selH),[view,innerWidth,innerHeight,dataV,lkey(loc),date].join(),()=>hs.map((_,i)=>hd(i)).concat(hd(-1)));
+  W=svg.clientWidth;Hh=svg.clientHeight;if(!W||!Hh)return;
   const nar=W<560,low=Hh<300,N=hs.length,L=nar?28:34,R=nar?46:60,T=4,B=22,x0=L,x1=W-R,y0=T,y1=Hh-B,ph=y1-y0,cw=(x1-x0)/N,cx=i=>x0+cw*(i+.5),ax2=x1+(nar?25:32);
   const ySym=y0+(low?15:24),yArr=y0+(low?36:50),yWs=y0+(low?52:68),yWg=y0+(low?62:80),tTop=y0+(low?72:90);
   const a=astro[date]||{};
@@ -1072,7 +1076,8 @@ function showFx(k){
   $('#rt').innerHTML=`<b>${hm(fx.t[k])} Uhr</b> · ${dh===0?'jetzt':dh<0?'vor '+(-dh)+' h':'in '+dh+' h'}`;
   $('#rli').className={wind:'wd',sun:'sn',fog:'fg',temp:'tp'}[rLay];
   $('#rl0').textContent={wind:'0',sun:'bewölkt',fog:'Dunst',temp:'−20'}[rLay];$('#rl1').textContent={wind:'80+ km/h',sun:night?'klar':'sonnig',fog:'dicht',temp:'+35 °C'}[rLay];windNow();mini()}
-function layTabs(){document.querySelectorAll('#rl button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function layTabs(){const l=$('#rl');l.querySelectorAll('button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(on&&l.scrollWidth>l.clientWidth+1){const a=b.offsetLeft-l.offsetLeft,z=a+b.offsetWidth;if(a<l.scrollLeft)l.scrollLeft=a-4;else if(z>l.scrollLeft+l.clientWidth)l.scrollLeft=z-l.clientWidth+4}})}
 function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date.now();layTabs();legend();const rn=l==='rain';
   if(mReady){if(map.getLayer('cl'))map.setLayoutProperty('cl','visibility',rn?'visible':'none');
     frames.forEach(f=>{const id=rvId(f);if(f.src==='rv'&&map.getLayer(id)){map.setPaintProperty(id,'raster-opacity',0);if(!rn)map.setLayoutProperty(id,'visibility','none')}});
