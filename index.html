@@ -1345,7 +1345,7 @@ async function share(){
 /* Aufrufzähler (für alle sichtbar, im Menü): zählt App-Starts – einmal je Sitzung –, keine Personen. Fällt der Zähldienst aus, fehlt nur die Zahl. */
 const CNT='https://abacus.jasoncameron.dev/',CKEY='wetter-mit-tobi/starts';
 let hits=ld('hits',null);
-function cntShow(){$('#mnc').textContent=typeof hits==='number'?`${hits.toLocaleString('de-DE')} Aufrufe seit Dezember 2026`:''}
+function cntShow(){$('#mnc').textContent=typeof hits==='number'?`${hits.toLocaleString('de-DE')} ${hits===1?'Aufruf':'Aufrufe'} seit Dezember 2026`:''}
 async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return;let seen=false;try{seen=!!sessionStorage.getItem('w16_hit')}catch(e){}
   try{const j=await getJSON(CNT+(seen?'get/':'hit/')+CKEY,7000);if(typeof j.value!=='number')return;hits=j.value;sv('hits',hits);try{sessionStorage.setItem('w16_hit','1')}catch(e){}cntShow()}catch(e){}}
 
