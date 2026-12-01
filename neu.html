@@ -804,7 +804,7 @@ function mapInit(){
         {id:'lab',type:'raster',source:'lab',minzoom:1.5,maxzoom:13,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12.4,1,13,0],'raster-fade-duration':0}}]}})}
   catch(e){map=null;mapErr='Dieses Gerät kann die Karte leider nicht darstellen.';return false}
   map.touchZoomRotate.disableRotation();if(map.keyboard&&map.keyboard.disableRotation)map.keyboard.disableRotation();
-  const dot=document.createElement('div');dot.className='gme';marker=new maplibregl.Marker({element:dot,opacityWhenCovered:'0'}).setLngLat([loc.lon,loc.lat]).addTo(map);mapKey=lkey(loc);
+  const dot=document.createElement('div');dot.className='gme';marker=new maplibregl.Marker({element:dot,opacityWhenCovered:'0'}).setLngLat([loc.lon,loc.lat]).addTo(map);marker.getElement().style.zIndex=3;mapKey=lkey(loc);
   map.on('style.load',()=>{mReady=true;arrInit();radar(view!=='radar')});
   map.on('click',e=>{if(view==='radar')gPickAt(e.lngLat.lat,e.lngLat.lng)});
   map.on('move',gCityLater);
@@ -944,12 +944,12 @@ function fxEnsure(){if(!map||!mReady||fxBusy)return;if(!fx||Date.now()-fx.at>30*
 /* Windpfeile: Bildchen einmal anlegen, die Pfeile selbst zeichnet die Karte (dreht und skaliert sie je Punkt) */
 function arrInit(){
   const mk=draw=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);x.scale(2.6,2.6);draw(x);return x.getImageData(0,0,64,64)};
-  map.addImage('wa',mk(x=>{x.beginPath();[[0,-7],[4.5,2],[1.3,.8],[1.3,7],[-1.3,7],[-1.3,.8],[-4.5,2]].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.lineJoin='round';x.lineWidth=1.7;x.strokeStyle='#fff';x.stroke();x.fillStyle='#14202e';x.fill()}),{pixelRatio:2});
-  map.addImage('wc',mk(x=>{x.beginPath();x.arc(0,0,1.9,0,7);x.fillStyle='#14202e';x.fill();x.lineWidth=.9;x.strokeStyle='#fff';x.stroke()}),{pixelRatio:2});
+  map.addImage('wa',mk(x=>{x.beginPath();[[0,-7],[4.5,2],[1.3,.8],[1.3,7],[-1.3,7],[-1.3,.8],[-4.5,2]].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.lineJoin='round';x.lineWidth=2.2;x.strokeStyle='#0b1420';x.stroke();x.fillStyle='#fff';x.fill()}),{pixelRatio:2});
+  map.addImage('wc',mk(x=>{x.beginPath();x.arc(0,0,2,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=1.1;x.strokeStyle='#0b1420';x.stroke()}),{pixelRatio:2});
   map.addLayer({id:'arr',type:'symbol',source:'arr',layout:{'icon-image':['case',['<',['get','v'],3],'wc','wa'],'icon-rotate':['get','r'],'icon-size':['get','s'],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}})}
 function arrSet(k){const s=map&&map.getSource('arr');if(!s)return;
   s.setData({type:'FeatureCollection',features:rLay==='wind'&&fx?fx.la.map((y,p)=>{const h=fx.P[p],v=h.wind_speed_10m[k],d=h.wind_direction_10m[k];
-    return v==null||d==null?null:{type:'Feature',geometry:{type:'Point',coordinates:[fx.lo[p],y]},properties:{v,r:(d+180)%360,s:v<3?1:+(.6+Math.min(1,v/60)*.65).toFixed(2)}}}).filter(Boolean):[]})}
+    return v==null||d==null?null:{type:'Feature',geometry:{type:'Point',coordinates:[fx.lo[p],y]},properties:{v,r:(d+180)%360,s:v<3?1:+(.75+Math.min(1,v/60)*.65).toFixed(2)}}}).filter(Boolean):[]})}
 async function fxLoad(){
   if(!map||!mReady)return;const wait=5000-(Date.now()-fxLast);if(wait>0){clearTimeout(fxTm);fxTm=setTimeout(fxLoad,wait);return}
   const g=++fxGen;fxLast=Date.now();fxBusy=true;fxErr='';fxBar();
@@ -1122,7 +1122,7 @@ async function gCities(){
 /* Ortsschilder mit Temperatur: nur weit herausgezoomt, nur auf der sichtbaren Halbkugel und nur, wo sie sich nicht überdecken (Reihenfolge der Liste = Vorrang) */
 let gRaf=0;
 function gCityVis(){
-  if(!map||!cityEls.length)return;const z=map.getZoom(),c=map.getCenter(),rad=Math.PI/180,sc=Math.sin(c.lat*rad),cc=Math.cos(c.lat*rad),placed=[];
+  if(!map||!cityEls.length)return;const z=map.getZoom(),c=map.getCenter(),rad=Math.PI/180,sc=Math.sin(c.lat*rad),cc=Math.cos(c.lat*rad),me=map.project([loc.lon,loc.lat]),placed=[{x:me.x,y:me.y,w:12}];   // der eigene Ort bleibt frei
   cityEls.forEach((m,i)=>{const e=m.getElement(),ct=CITY[i];let ok=z<Z_FAR&&(ct[3]===1||(ct[3]===2&&z>=1.6)||(ct[3]===3&&z>=3));
     if(ok)ok=sc*Math.sin(ct[1]*rad)+cc*Math.cos(ct[1]*rad)*Math.cos((ct[2]-c.lng)*rad)>.2;
     if(ok){const p=map.project([ct[2],ct[1]]),w=(e._w||70)/2+4;ok=!placed.some(q=>Math.abs(q.x-p.x)<q.w+w&&Math.abs(q.y-p.y)<24);if(ok)placed.push({x:p.x,y:p.y,w})}
@@ -1135,7 +1135,7 @@ function pickCard(){const p=gPick,el=$('#gp');el.hidden=!p;
 function unpick(){pickId++;gPick=null;if(gPin)gPin.remove();pickCard()}
 async function gPickAt(lat,lon,name,temp){
   lon=((lon+540)%360)-180;const id=++pickId,p=gPick={lat:+lat.toFixed(4),lon:+lon.toFixed(4),name:name||null,sub:'',t:temp??null,done:false};
-  if(!gPin){const e=document.createElement('div');e.className='gpin';e.innerHTML='<i></i>';gPin=new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4],opacityWhenCovered:'0'})}
+  if(!gPin){const e=document.createElement('div');e.className='gpin';e.innerHTML='<i></i>';gPin=new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4],opacityWhenCovered:'0'});e.style.zIndex=4}
   gPin.setLngLat([lon,lat]).addTo(map);pickCard();
   const jobs=[];
   if(!name)jobs.push(getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lon}&zoom=10&accept-language=de`,8000).then(j=>{const a=j.address||{};
@@ -1253,7 +1253,7 @@ $('#hb').onclick=()=>help(0);
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
 try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
 setTimeout(upd,5000);
-if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.length,src:frames.map(f=>f.src+(f.ok?'+':'-')).join(' '),fx:fx?fx.nx+'x'+fx.ny:null,fk,euOn,dryLoc,pick:gPick,loc,sunSel})};   // nur für automatische Tests
+window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.length,src:frames.map(f=>f.src+(f.ok?'+':'-')).join(' '),fx:fx?fx.nx+'x'+fx.ny:null,fk,euOn,dryLoc,pick:gPick,loc,sunSel})};   // nur für automatische Tests
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
