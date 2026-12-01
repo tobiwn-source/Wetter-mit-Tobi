@@ -123,6 +123,8 @@ svg .v{font-size:11px;font-weight:600}
 .gp .lnk[disabled]{opacity:.5}
 .cty{font:11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:0;padding:2px 7px;border-radius:10px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45);white-space:nowrap}
 .gme{width:14px;height:14px;border-radius:50%;background:#e4002b;border:2px solid #fff;box-shadow:0 0 0 3px rgba(228,0,43,.35)}
+.gpin{position:relative}.gpin .pv{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);background:#fff;color:#0d1622;font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:4px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none}
+.gpin .pv::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}.gpin .pv:empty{display:none}
 .gpin i{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--sun);border:2px solid #14202e;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center}
 .lg{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
@@ -1297,12 +1299,22 @@ function pickVal(){const p=gPick,L=rLay;
     return(p.rv<.05?'<b>kein Regen</b>':`Regen <b>${rainCls(p.rv)}</b> · ${mmTxt(p.rv)} mm/h`)+` <small>${src}</small>`}
   if(!p.H)return p.err?'keine Daten':'…';
   return fxTxt(L,vAt(p.H,hK(p.H,selT())),0)||'–'}
+/* kurzer Wert direkt an der Stecknadel – Ebene und Zeit wie unten eingestellt */
+function pinTxt(){const p=gPick,L=rLay;if(!p)return'';
+  if(L==='rain'){if(p.rv===undefined)return'…';if(p.rv==null)return'–';return p.rv<.05?'trocken':mmTxt(p.rv)+' mm/h'}
+  if(!p.H)return p.err?'–':'…';const a=vAt(p.H,hK(p.H,selT()));if(!a)return'–';
+  if(L==='wind')return a.w==null?'–':`${r0(a.w)} km/h · Böen ${r0(a.g??a.w)}`;
+  if(L==='temp')return a.t==null?'–':`${r0(a.t)} °C`;
+  if(L==='sun'){if(a.cc==null)return'–';const v=sunV(a);return a.day?(v>=.75?'☀ sonnig':v>=.4?'⛅ teils sonnig':'☁ bewölkt'):(v>=.75?'☾ klar':'☁ bewölkt')}
+  if(L==='fog')return a.vis==null?'–':a.vis>=10000?'Sicht über 10 km':'Sicht '+visTxt(a.vis);
+  return''}
 function pickCard(){const p=gPick,el=$('#gp');el.hidden=!p;
-  if(p)el.innerHTML=`<span class="gn"><b>${esc(p.name||'Ort wird gesucht …')}</b>${p.sub?` <small>${esc(p.sub)}</small>`:''}</span><button class="gx" data-x aria-label="Auswahl aufheben">✕</button><span class="gv">${pickVal()}</span><button class="lnk" data-fc${p.done?'':' disabled'}>Vorhersage ›</button>`}
+  if(p)el.innerHTML=`<span class="gn"><b>${esc(p.name||'Ort wird gesucht …')}</b>${p.sub?` <small>${esc(p.sub)}</small>`:''}</span><button class="gx" data-x aria-label="Auswahl aufheben">✕</button><span class="gv">${pickVal()}</span><button class="lnk" data-fc${p.done?'':' disabled'}>Vorhersage ›</button>`;
+  if(p&&gPin){const b=gPin.getElement().querySelector('.pv');if(b)b.textContent=pinTxt()}}
 function unpick(){pickId++;gPick=null;if(gPin)gPin.remove();pickCard()}
 async function gPickAt(lat,lon,name,temp){
   lon=((lon+540)%360)-180;const id=++pickId,p=gPick={lat:+lat.toFixed(4),lon:+lon.toFixed(4),name:name||null,sub:'',t:temp??null,done:false};
-  if(!gPin){const e=document.createElement('div');e.className='gpin';e.innerHTML='<i></i>';gPin=new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4],opacityWhenCovered:'0'});e.style.zIndex=4}
+  if(!gPin){const e=document.createElement('div');e.className='gpin';e.innerHTML='<b class="pv"></b><i></i>';gPin=new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4],opacityWhenCovered:'0'});e.style.zIndex=4}
   gPin.setLngLat([lon,lat]).addTo(map);pickCard();
   const jobs=[];
   if(!name)jobs.push(getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lon}&zoom=10&accept-language=de`,8000).then(j=>{const a=j.address||{};
