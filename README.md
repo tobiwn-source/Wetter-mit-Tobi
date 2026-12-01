@@ -8,9 +8,10 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
   Ebenen: Regen (RainViewer, dazu 2-Stunden-Vorhersage des DWD, darüber die Satelliten-Wolken des DWD),
   Wind, Sonne/Wolken, Nebel und Temperatur (Open-Meteo, 12 Stunden voraus). Die Karte öffnet mit einem
   weiten Umkreis um den Ort, die Stecknadel springt auf 10 km heran; die Bedienleiste lässt sich wegklappen.
-  Ort antippen wählt ihn aus.
+  Auf der Karte stehen verteilt die Werte der gewählten Ebene (weit draußen an den Ortsschildern);
+  ein Punkt antippen zeigt die Werte genau dort – beim Regen aus dem Radarbild bzw. der DWD-Vorhersage.
 - **16 Tage** in einem Diagramm (Temperatur, Regen, Sonne, Wind) mit Unsicherheitsband
-- In allen Diagrammen ein roter Schieber: ziehen oder antippen zeigt die Werte der Stunde bzw. des Tages
+- In allen Diagrammen ein roter Schieber: ziehen oder antippen zeigt die Werte der Stunde bzw. des Tages; „jetzt“ bzw. „heute“ bleibt gestrichelt markiert
 - **Sonne**: Sonnenauf- und -untergang, Dämmerung und Jahresverlauf für jeden Tag – der Schieber im Jahresbild wählt ihn (im Browser berechnet)
 - Menü „Mehr“: als App ablegen, mit Freunden teilen, Kurzanleitung – darunter ein Aufrufzähler (App-Starts, über abacus.jasoncameron.dev)
 - sparsam: die Karte wird nur für die vorbereitet, die sie nutzen; im Hintergrund lädt und rechnet nichts
