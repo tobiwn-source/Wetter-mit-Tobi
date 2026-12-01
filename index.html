@@ -217,7 +217,7 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
 <main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="Wetterdiagramm – mit den Pfeiltasten einen Tag oder eine Stunde wählen"></svg></div>
 <div id="rad" class="off"><div id="map"></div>
   <div class="rz" role="group" aria-label="Zoom"><button id="zi" aria-label="Hineinzoomen" title="Hineinzoomen">+</button><button id="zo" aria-label="Herauszoomen" title="Herauszoomen">−</button>
-    <button id="zn" aria-label="Nah heranzoomen" title="Nah heranzoomen"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6M10.5 7.500v6M7.500 10.500h6"/></svg></button>
+    <button id="zn" aria-label="Auf den Ort zoomen (10 km)" title="Auf den Ort zoomen (10 km)"><svg viewBox="0 0 24 24"><path d="M12 21.500s-6.800-6.300-6.800-11.300a6.800 6.800 0 0 1 13.600 0c0 5-6.800 11.300-6.800 11.300z"/><circle cx="12" cy="10.200" r="2.500"/></svg></button>
     <button id="zw" aria-label="Ganze Welt zeigen" title="Ganze Welt zeigen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.700-4.200 5.700-4.200 9s1.200 6.300 4.200 9c3-2.700 4.200-5.700 4.200-9S15 5.700 12 3z"/></svg></button></div>
   <div class="rtop">
     <div class="rbar" id="rbar" hidden><div><b id="rbl">Lädt Radardaten …</b> <span id="rbn"></span></div><div class="rbt"><i id="rbi"></i></div></div>
@@ -1120,7 +1120,7 @@ async function dryHint(){const el=$('#rh');if(view!=='radar'||rLay!=='rain'||!ma
   if(sh==null||sh>=.004||map.getZoom()<Z_FAR){el.hidden=true;return}
   el.innerHTML=`<span>☂ Bei ${esc(here())} gerade kein Regen</span><button class="lnk" data-eu>Weiter Umkreis</button>`;el.hidden=false}
 $('#rh').addEventListener('click',e=>{if(e.target.closest('[data-eu]')){rTouch=Date.now();goHome(1300)}});
-/* Zoom-Knöpfe: + / − sowie zwei Sprünge – die Lupe zoomt auf den Ort (10 km Umkreis), die Kugel zeigt die ganze Erde; ein zweiter Druck führt zurück zum weiten Umkreis */
+/* Zoom-Knöpfe: + / − sowie zwei Sprünge – die Stecknadel zoomt auf den Ort (10 km Umkreis), die Kugel zeigt die ganze Erde; ein zweiter Druck führt zurück zum weiten Umkreis */
 const isNear=()=>map.getZoom()>=8.3,isWorld=()=>map.getZoom()<1.9;
 function zBtns(){if(!map)return;const near=isNear(),world=isWorld(),zn=$('#zn'),zw=$('#zw');
   zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?'Zurück zum weiten Umkreis':'Auf meinen Ort zoomen (10 km Umkreis)';zn.setAttribute('aria-label',zn.title);
@@ -1308,7 +1308,7 @@ const HP=[
  ()=>`<h2 id="hpt">Die Live-Karte</h2>
   <p>Der Reiter <b>Live</b> zeigt zuerst einen weiten Umkreis um deinen Ort. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
   <p><b>Mehr Karte:</b> Der Pfeil <b>⌄</b> klappt die Leiste weg, ein Tipp auf das kleine Schild holt sie zurück.</p>
-  <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Rechts springt die <b>Lupe</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
+  <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Rechts springt die <b>Stecknadel</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
   <p>Der rote Punkt ist dein Ort. <b>Tippst du woanders hin</b>, bekommst du die Vorhersage für genau dort.</p>`,
  ()=>`<h2 id="hpt">Sonne: Tag und Nacht</h2>
   <p>Sonnenauf- und -untergang, ab wann es hell und ab wann es dunkel ist.</p>

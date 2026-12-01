@@ -7,7 +7,7 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
 - **Live**: eine Karte von der Weltkugel bis in den Ort, mit Satellitenbild (Sentinel-2 cloudless), solange es scharf ist.
   Ebenen: Regen (RainViewer, dazu 2-Stunden-Vorhersage des DWD, darüber die Satelliten-Wolken des DWD),
   Wind, Sonne/Wolken, Nebel und Temperatur (Open-Meteo, 12 Stunden voraus). Die Karte öffnet mit einem
-  weiten Umkreis um den Ort, die Lupe springt auf 10 km heran; die Bedienleiste lässt sich wegklappen.
+  weiten Umkreis um den Ort, die Stecknadel springt auf 10 km heran; die Bedienleiste lässt sich wegklappen.
   Ort antippen wählt ihn aus.
 - **16 Tage** in einem Diagramm (Temperatur, Regen, Sonne, Wind) mit Unsicherheitsband
 - In allen Diagrammen ein roter Schieber: ziehen oder antippen zeigt die Werte der Stunde bzw. des Tages
