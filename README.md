@@ -29,5 +29,8 @@ Wetter-App als einzelne Webseite: https://tobiwn-source.github.io/Wetter-mit-Tob
 - Gewichtung der Modelle nach gemessener Treffsicherheit an der nächsten DWD-Station (nur Deutschland)
 - startet offline mit den zuletzt geladenen Daten
 
+Datenschutz: keine Cookies, kein Tracking; alles Nötige steht in der App unter „⋯ Mehr → Datenschutz & Kontakt“.
+Die Kartensoftware MapLibre GL (BSD-3-Lizenz, siehe `lib/`) liegt im Projekt selbst und wird nicht von fremden Servern geladen.
+
 Daten: Open-Meteo (CC BY 4.0), Copernicus CAMS, Deutscher Wetterdienst, RainViewer, Bright Sky, OpenStreetMap;
 Satellitenbild: Sentinel-2 cloudless (https://s2maps.eu) von EOX IT Services GmbH, enthält veränderte Copernicus-Sentinel-Daten 2025 (CC BY-NC-SA 4.0).
