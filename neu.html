@@ -790,7 +790,7 @@ function mapInit(){
   if(!protoOn){maplibregl.addProtocol('wcl',cloudTile);protoOn=true}
   try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[loc.lon,loc.lat],zoom:Z_HOME,minZoom:.3,maxZoom:14,dragRotate:false,pitchWithRotate:false,touchPitch:false,
     style:{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.8,5,.8,7,0]},
-      sources:{sat:{type:'raster',tiles:[EOX+'s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14},
+      sources:{sat:{type:'raster',tiles:[EOX+'s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:navigator.connection&&navigator.connection.saveData?512:256,maxzoom:14},
         osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:17},
         lab:{type:'raster',tiles:[EOX+'overlay_bright_3857/default/g/{z}/{y}/{x}.png'],tileSize:256,maxzoom:14},
         cl:{type:'raster',tiles:['wcl://{z}/{x}/{y}'],tileSize:512,maxzoom:4},
@@ -799,7 +799,7 @@ function mapInit(){
       // Reihenfolge von unten: Karte/Satellit · Farbfläche (fx) · Wolken · Regen (rv…, bs) · Ortsnamen und Grenzen · Windpfeile
       layers:[{id:'bg',type:'background',paint:{'background-color':'#0b1a2e'}},
         {id:'osm',type:'raster',source:'osm',minzoom:12.3,paint:{'raster-saturation':-.3}},
-        {id:'sat',type:'raster',source:'sat',maxzoom:13,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12.4,1,13,0],'raster-fade-duration':100}},
+        {id:'sat',type:'raster',source:'sat',maxzoom:13,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12.4,1,13,0],'raster-fade-duration':100,'raster-brightness-min':.2,'raster-contrast':.28,'raster-saturation':.3}},   // das Bild ist recht dunkel – etwas aufhellen
         {id:'cl',type:'raster',source:'cl',maxzoom:6.6,layout:{visibility:rLay==='rain'?'visible':'none'},paint:{'raster-opacity':['interpolate',['linear'],['zoom'],5.4,.9,6.6,0],'raster-fade-duration':0}},
         {id:'lab',type:'raster',source:'lab',minzoom:1.5,maxzoom:13,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12.4,1,13,0],'raster-fade-duration':0}}]}})}
   catch(e){map=null;mapErr='Dieses Gerät kann die Karte leider nicht darstellen.';return false}
@@ -816,7 +816,7 @@ function mapInit(){
     clearTimeout(fxTm);if(rLay!=='rain')fxTm=setTimeout(()=>{if(!fxCovers())fxLoad()},700);
     if(rLay==='rain'&&bs)cvUp('bs');else if(fx)cvUp('fx');
     if(z>=Z_FAR)euOn=false;clearTimeout(dryTm);dryTm=setTimeout(dryHint,450);zBtns()});
-  map.on('sourcedata',rvCheck);map.on('error',rvCheck);
+  map.on('sourcedata',rvCheck);map.on('error',e=>{if(e&&/^rv/.test(e.sourceId||'')&&e.error&&e.error.status===429&&Date.now()-rvLim>60e3){rvLim=Date.now();dryHint()}rvCheck()});
   return true}
 /* bg = im Hintergrund vorbereiten: Karte, Livebild und Vorhersage laden, während eine andere Ansicht zu sehen ist */
 async function radar(bg){
@@ -841,7 +841,7 @@ const done=(g,f)=>{if(g!==gen||f.ok)return;f.ok=true;ldD++;prog();if(frames[fi]=
 /* RainViewer-Zeitschritt als Kachelebene: anlegen bzw. wieder einschalten (unsichtbar eingeschaltet = lädt vor) */
 const rvId=f=>'rv'+f.k;
 function rvLayer(i){const f=frames[i],id=rvId(f);
-  if(!map.getSource(id)){map.addSource(id,{type:'raster',tiles:[f.url],tileSize:512,maxzoom:7});
+  if(!map.getSource(id)){map.addSource(id,{type:'raster',tiles:[f.url],tileSize:1024,maxzoom:7});
     map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-fade-duration':0}},map.getLayer('bs')?'bs':'lab');
     const g=gen;setTimeout(()=>done(g,f),9000)}   // meldet sich die Ebene nicht (z. B. alle Kacheln gescheitert), trotzdem weitermachen
   else if(map.getLayoutProperty(id,'visibility')==='none')map.setLayoutProperty(id,'visibility','visible');
@@ -1006,18 +1006,18 @@ function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLay(b.dataset.l)});
 
 /* ---------- Regenkarte leer? Dann regnet es dort gerade nicht – Hinweis und Blick auf die weite Umgebung ---------- */
-let dryTm,euOn=false,euDone='',dryLoc=false,shareC={k:'',v:null};
+let dryTm,euOn=false,euDone='',dryLoc=false,shareC={k:'',v:null},rvLim=0;
 /* Anteil des sichtbaren Ausschnitts mit Regenecho im Bild „jetzt“ (0…1); null = lässt sich nicht bestimmen.
    Gezählt wird in den Kacheln, die die Karte ohnehin geladen hat (kommen aus dem Zwischenspeicher des Browsers). */
 async function rainShare(){
   const f=frames[fi];if(!f||!f.ok||f.m!==0)return null;
-  const b=mb(),z=Math.max(0,Math.min(7,Math.round(map.getZoom()))),key=[f.src,+f.t,z,b.s.toFixed(1),b.n.toFixed(1),b.w.toFixed(1),b.e.toFixed(1)].join();
+  const b=mb(),z=Math.max(0,Math.min(7,Math.floor(map.getZoom()-1))),key=[f.src,+f.t,z,b.s.toFixed(1),b.n.toFixed(1),b.w.toFixed(1),b.e.toFixed(1)].join();
   if(shareC.k===key)return shareC.v;
   const W=Math.max(-180,b.w),E=Math.min(180,b.e),cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d',{willReadFrequently:true});let tot=0,wet=0;
   // img deckt den Bereich B ab (gleichmäßig in Länge und Mercator-Höhe); gezählt wird der Teil im sichtbaren Ausschnitt
   const count=(img,B,nw,nh)=>{const hB=merc(B.n)-merc(B.s),x0=Math.max(0,(W-B.w)/(B.e-B.w)),x1=Math.min(1,(E-B.w)/(B.e-B.w)),y0=Math.max(0,(merc(B.n)-merc(b.n))/hB),y1=Math.min(1,(merc(B.n)-merc(b.s))/hB);
     if(x1-x0<=0||y1-y0<=0)return;cx.clearRect(0,0,64,64);cx.drawImage(img,x0*nw,y0*nh,(x1-x0)*nw,(y1-y0)*nh,0,0,64,64);
-    const d=cx.getImageData(0,0,64,64).data,ar=(x1-x0)*(B.e-B.w)*(y1-y0)*hB;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>14)n++;tot+=ar;wet+=ar*n/4096};
+    const d=cx.getImageData(0,0,64,64).data,ar=(x1-x0)*(B.e-B.w)*(y1-y0)*hB;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>70)n++;tot+=ar;wet+=ar*n/4096};   // kaum sichtbare Hauch-Echos zählen nicht
   try{
     if(f.src==='rv'){const n=2**z,tx=l=>Math.max(0,Math.min(n-1,Math.floor((l+180)/360*n))),ty=l=>Math.max(0,Math.min(n-1,Math.floor((1-merc(l)/Math.PI)/2*n))),xa=tx(W),xb=tx(E-1e-6),ya=ty(b.n),yb=ty(b.s),jobs=[];
       if((xb-xa+1)*(yb-ya+1)>12)return null;
@@ -1029,6 +1029,7 @@ async function rainShare(){
     else return null}catch(e){return null}
   const v=tot>(E-W)*(merc(b.n)-merc(b.s))*.5?wet/tot:null;shareC={k:key,v};return v}
 async function dryHint(auto){const el=$('#rh');if(view!=='radar'||rLay!=='rain'||!map||!frames.length){el.hidden=true;return}
+  if(Date.now()-rvLim<60e3){el.innerHTML='<span>⚠ Das Regenradar ist gerade überlastet – bitte in einer Minute noch einmal schauen.</span>';el.hidden=false;return}
   const f=frames[fi],g=gen,sh=f&&f.m===0?await rainShare():null;
   if(g!==gen||view!=='radar'||rLay!=='rain'||frames[fi]!==f){if(view!=='radar'||rLay!=='rain')el.hidden=true;return}
   const far=map.getZoom()<Z_FAR,nm=esc(here()),eu=zone(loc)==='eu';
