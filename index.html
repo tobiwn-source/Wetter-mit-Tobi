@@ -62,6 +62,7 @@ a{color:inherit}
 .tab.on{background:#fff;color:#0f3d6e}
 .tab .s,.tab .s2{display:none}
 @media (max-width:1200px){.tab .l{display:none}.tab .s{display:inline}}
+@media (max-width:820px){.tab{flex:1 1 auto}}   /* Breite nach Inhalt, damit „Tag/Nacht“ nicht abgeschnitten wird */
 @media (max-width:480px){.tab{flex:1 1 auto;font-size:13px;padding:0 2px}.tab small{font-size:9.5px}}
 @media (max-width:345px){.tab{font-size:12px;padding:0 1px}.tab small{font-size:8.5px}.tab .l2{display:none}.tabs{gap:0}}
 .mods{flex:none;display:flex;gap:6px;align-items:center;padding:5px 10px;overflow-x:auto;border-bottom:1px solid var(--grid);font-size:12px;color:var(--mut);white-space:nowrap}.mods>*{flex:none}
@@ -171,6 +172,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .sbar>div{position:absolute;top:0;bottom:0}.sbar>div:first-child{border-radius:7px 0 0 7px}
 .sbar>i{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1px;background:#e4002b;border-radius:2px}
 .sbar>span{position:absolute;top:27px;font-size:11px;transform:translateX(-50%);color:var(--mut);white-space:nowrap}
+.sea{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--mut);margin:-2px 0 6px;line-height:1.3}.sea i{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(-1px)}.sea .nw{white-space:nowrap}@media (max-width:430px){.sea{min-height:2.6em}}
 .slg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--mut);margin-top:4px}.slg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px}
 .snav{display:flex;align-items:center;gap:6px;margin-bottom:2px}.snav h2{flex:1;min-width:0;text-align:center;margin:0;line-height:1.25}.snav h2 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snav h2 span:first-child{font-size:13px;font-weight:400;color:var(--mut)}.snav h2 span+span{font-size:17px}.snav button{flex:none;min-height:40px;min-width:44px;padding:0 12px}
@@ -518,7 +520,7 @@ function chips(){
 function tabs(){
   const ds=hDates(),sub=i=>{if(!ds[i])return'–';const d=new Date(ds[i]+'T12:00');return`<span class="l2">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}, </span>${d.getDate()}.${d.getMonth()+1}.`};
   const tb=(v,l,s,sm)=>`<button class="tab${view===v?' on':''}" data-v="${v}"${view===v?' aria-current="page"':''}>${s?`<span class="l">${l}</span><span class="s">${s}</span>`:l}<small>${sm}</small></button>`;
-  $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Sonne','','Tag/Nacht');
+  $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Tag/Nacht','','Sonne · Jahr');
 }
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
@@ -598,6 +600,13 @@ function sunDay(y,m,d,lat,lon){
   const ev=z=>{const h=ha(z,p0.dec);if(h===0)return null;if(h===180)return'all';
     return[-1,1].map(s=>{const p=pos(p0.noon+s*h*240e3),h2=ha(z,p.dec);return p.noon+s*(h2===0||h2===180?h:h2)*240e3})};
   return{noon:p0.noon,alt:90-Math.abs(lat-p0.dec),sun:ev(90.833),civ:ev(96),nau:ev(102),ast:ev(108)}}
+/* Sonnenwenden und Tagundnachtgleichen eines Jahres (Meeus, Kap. 27; auf etwa eine Minute genau) als ms seit 1970: [März, Juni, September, Dezember] */
+const SEQ=(()=>{const R=Math.PI/180,mem={},C=[[2451623.80984,365242.37404,.05169,-.00411,-.00057],[2451716.56767,365241.62603,.00325,.00888,-.0003],[2451810.21715,365242.01767,-.11575,.00337,.00078],[2451900.05952,365242.74049,-.06223,-.00823,.00032]],
+  P=[[485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],[156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],[70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],
+    [45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
+  return y=>mem[y]||(mem[y]=C.map(c=>{const Y=(y-2000)/1000,J=c[0]+Y*(c[1]+Y*(c[2]+Y*(c[3]+Y*c[4]))),T=(J-2451545)/36525,W=(35999.373*T-2.47)*R,dl=1+.0334*Math.cos(W)+.0007*Math.cos(2*W),S=P.reduce((a,p)=>a+p[0]*Math.cos((p[1]+p[2]*T)*R),0);
+    return(J+.00001*S/dl-2440587.5)*864e5-69e3}))})();   // −69 s: Erdzeit → Weltzeit
+const SEAS=['Frühling','Sommer','Herbst','Winter'],SCOL=['#86dc8f','#ffa64d','#e0905a','#93c8ff'];
 let sunSel=null,sunG=null,sunDn=null;   // gewählter Tag [Jahr, Monat, Tag] (null = heute) · Maße des Jahresbilds · laufender Zug am Schieber
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const sunOff=()=>utcOff!=null?utcOff*1000:-new Date().getTimezoneOffset()*60e3;
@@ -630,10 +639,18 @@ function drawSun(){
     else if(civ==='all')msg='Die Sonne ist untergegangen – ganz dunkel wird es heute Nacht nicht.';
     else msg='Es ist dunkel.'+(arr(tm.civ)?` Morgen wird es ab ${T(tm.civ[0])} hell`+(arr(tm.sun)?`, Sonnenaufgang ${T(tm.sun[0])}.`:'.'):'')}
   const kv2=(k,v)=>`<span><span class="k">${k}</span> <b>${v}</b></span>`;
+  // Jahreszeiten: beginnen mit den Sonnenwenden und Tagundnachtgleichen (Südhalbkugel umgekehrt), Tag in Ortszeit
+  let dfm=null;try{if(H&&H.tz)dfm=new Intl.DateTimeFormat('en-CA',{timeZone:H.tz,year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){}
+  const ymd=ms=>{if(dfm){const p=dfm.formatToParts(ms),g=k=>+p.find(x=>x.type===k).value;return[g('year'),g('month')-1,g('day')]}const d=new Date(ms+off);return[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
+  const south=loc.lat<0,evs=[];[sy-1,sy,sy+1].forEach(y=>SEQ(y).forEach((ms,k)=>{const[a,b,c]=ymd(ms);evs.push({ms,k,s:(k+(south?2:0))%4,i:Math.round((Date.UTC(a,b,c)-Date.UTC(sy,0,1))/864e5)})}));
+  const evN=e=>e.k%2?(e.s===1?'Sommersonnenwende':'Wintersonnenwende'):'Tagundnachtgleiche';
+  const siD=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,evC=evs.filter(e=>e.i<=siD).pop(),evX=evs.find(e=>e.i>siD);
+  let sea;if(evC.i===siD)sea=`${SEAS[evC.s]}anfang · `+(evC.k%2?`Sonnenwende um ${T(evC.ms)} · ${evC.s===1?'längster':'kürzester'} Tag`:`Tagundnachtgleiche um ${T(evC.ms)}`);
+  else{const n=evX.i-siD,dx=new Date(Date.UTC(sy,0,1+evX.i,12));sea=`${SEAS[evC.s]} · ${evN(evX)} ${n===1?'morgen':'in '+n+' Tagen'} <span class="nw">(${dx.getUTCDate()}.${dx.getUTCMonth()+1}.)</span>`}
   const dU=new Date(Date.UTC(sy,sm,sdd,12)),wd=dU.toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'}),dm=dU.toLocaleDateString('de-DE',Object.assign({day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'})),dTxt=wd+', '+dm;
   // „jetzt“ in der Legende behält seinen Platz auch dann, wenn es nicht zu sehen ist – sonst spränge die Höhe
   let h=`<div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
-    +`<p class="sm" aria-live="polite">${msg}</p>`;
+    +`<p class="sm" aria-live="polite">${msg}</p><p class="sea"><i style="background:${SCOL[evC.s]}"></i><span>${sea}</span></p>`;
   const wide=el.clientWidth>=470;
   h+='<div class="sv">'+kv2(wide?'Sonnenaufgang':'Aufgang',arr(sun)?T(sun[0]):'–')+kv2(wide?'Sonnenuntergang':'Untergang',arr(sun)?T(sun[1]):'–')
     +kv2('Tageslänge',dur(len(t)))+`<span class="sn2">${dif(len(t)-len(yd))} min ${isT?'zu gestern':'zum Vortag'}</span>`
@@ -645,7 +662,7 @@ function drawSun(){
     +(arr(sun)?`<span style="left:${Math.max(6,fr(sun[0])/24*100)}%">↑ ${T(sun[0])}</span><span style="left:${Math.min(94,fr(sun[1])/24*100)}%">↓ ${T(sun[1])}</span>`:'')+'</div>';
   h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung (hell genug für draußen)</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+`<span${isT?'':' style="visibility:hidden"'}><i style="background:#e4002b;width:3px"></i>jetzt</span></div>`;
   // --- Jahresbild mit Schieber: der rote Schieber wählt den Tag ---
-  const W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=200,x0=26,x1=W-6,y0=14,y1=Hh-18,N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
+  const W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=218,x0=26,x1=W-6,y0=14,y1=182,N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
   const si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
   // nur der Tag hat gewechselt: Karte des Tages neu füllen und den Schieber versetzen (das Jahresbild bleibt stehen – so lässt sich der Schieber flüssig ziehen)
   if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${xx(si).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
@@ -655,10 +672,16 @@ function drawSun(){
   [0,6,12,18,24].forEach(v=>{g+=`<line x1="${x0}" x2="${x1}" y1="${yy(v)}" y2="${yy(v)}" stroke="#fff" stroke-opacity=".22"/><text x="${x0-4}" y="${yy(v)+4}" text-anchor="end">${v}</text>`});
   for(let m=0;m<12;m++){const i=(Date.UTC(sy,m,1)-Date.UTC(sy,0,1))/864e5,x=x0+i/N*(x1-x0);if(m)g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-opacity=".18"/>`;
     g+=`<text x="${x+(x1-x0)/24}" y="${y1+13}" text-anchor="middle">${W<420?MON[m][0]:MON[m].slice(0,3)}</text>`}
+  // Jahreszeiten als Band unter den Monaten, Sonnenwenden und Tagundnachtgleichen als Linien
+  const bx=i=>x0+Math.max(0,Math.min(N,i))/N*(x1-x0),b0=y1+18,b1=y1+32;
+  evs.forEach((e,j)=>{const n=evs[j+1],xa=bx(e.i),xb=n?bx(n.i):x1;if(xb-xa<.5)return;
+    g+=`<rect x="${xa.toFixed(1)}" y="${b0}" width="${(xb-xa).toFixed(1)}" height="${b1-b0}" fill="${SCOL[e.s]}"/>`;
+    if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+10.5}" text-anchor="middle" style="fill:#0f1c3a;font-size:10px;font-weight:700">${SEAS[e.s]}</text>`});
+  evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${b1}" stroke="${SCOL[e.s]}" stroke-width="2"/>`}});
   if(sy===Y){const tx=xx((Date.UTC(Y,M,D)-Date.UTC(Y,0,1))/864e5);g+=`<line x1="${tx}" x2="${tx}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-6}" y2="${y1}" stroke="#e4002b" stroke-width="3" stroke-linecap="round"/><circle cy="${y0-5}" r="7.5" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
   el.innerHTML=`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" viewBox="0 0 ${W} ${Hh}" width="100%" tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
-    +'<div class="slg"><span>senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute</span></div></section>';
+    +'<div class="slg"><span>senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten</span></div></section>';
   sunG={key,W,x0,x1,N,sy,h:$('#sday').getBoundingClientRect().height};
 }
 /* Tag wählen: Schieber im Jahresbild ziehen oder antippen, Knöpfe ‹ › für einzelne Tage, „Heute“ springt zurück */
@@ -1659,7 +1682,7 @@ const HP=[
  ()=>`<h2 id="hpt">Willkommen bei Wetter mit Tobi <img src="icon.svg" alt="" width="24" height="24" style="vertical-align:-4px"></h2>
   <p>Oben den <b>Ort</b> eintippen – oder mit ${IC.gps} deinen Standort nehmen.</p>
   <p>Darunter wählst du, was du sehen willst:</p>
-  <ul><li><b>Heute · Morgen · Übermorgen</b> – Stunde für Stunde</li><li><b>Live</b> – Karte mit Regen, Wind, Sonne, Nebel: von der Weltkugel bis in deinen Ort</li><li><b>16 Tage</b> – der Überblick</li><li><b>Sonne</b> – wann es hell und dunkel wird</li></ul>
+  <ul><li><b>Heute · Morgen · Übermorgen</b> – Stunde für Stunde</li><li><b>Live</b> – Karte mit Regen, Wind, Sonne, Nebel: von der Weltkugel bis in deinen Ort</li><li><b>16 Tage</b> – der Überblick</li><li><b>Tag/Nacht</b> – wann es hell und dunkel wird, Sonnenwenden und Jahreszeiten</li></ul>
   <p>Ein Tipp auf die Sonne oben links führt immer zurück zu „Heute“.</p>`,
  ()=>`<h2 id="hpt">So liest du das Diagramm</h2>
   <div class="lgd"><i style="background:var(--max)"></i><span>Temperatur (bei 16 Tagen: Höchstwert)</span><i style="background:var(--min)"></i><span>Tiefstwert</span><i style="background:var(--max);opacity:.3;height:14px"></i><span>Schatten: so sicher ist die Vorhersage – je breiter, desto unsicherer</span>
