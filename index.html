@@ -1714,10 +1714,10 @@ const DS=[
  ['EOX','Satellitenbild und Ortsnamen auf der Live-Karte (EOX IT Services, Österreich).','https://eox.at/'],
  ['OpenStreetMap','Straßenkarte beim Hineinzoomen und Ortsname zu einem Kartenpunkt (OpenStreetMap Foundation, Großbritannien).','https://osmfoundation.org/wiki/Privacy_Policy'],
  ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']];
-function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';
+function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';const ml=['tobi','nebelloch.de'].join('@');   // Adresse erst beim Öffnen zusammengesetzt – weniger Spam
   el.innerHTML=`<div class="hpb ds"><h2 id="hpt">Datenschutz &amp; Kontakt</h2>
 <p><b>Wetter mit Tobi</b> ist ein privates, nicht-kommerzielles Hobbyprojekt von Tobi – ohne Werbung, ohne Einnahmen, ohne Anmeldung.
-Kontakt: über <a href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+Kontakt: <a href="mailto:${ml}">${ml}</a> oder über <a href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues" target="_blank" rel="noopener">GitHub</a>.</p>
 <h3>Kurz gesagt</h3>
 <p>Keine Cookies, kein Tracking, keine Werbung, kein Konto. Ich selbst bekomme keine Daten von dir zu sehen. Dein Ort und deine Einstellungen bleiben auf deinem Gerät.</p>
 <h3>Auf deinem Gerät</h3>
@@ -1728,6 +1728,8 @@ Kontakt: über <a href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues"
 <p>Damit Wetter, Radar und Karten angezeigt werden können, lädt dein Gerät sie direkt bei diesen Diensten. Dabei sehen sie zwangsläufig deine IP-Adresse; die Koordinaten des Ortes gehen nur an die Wetterdienste. Grundlage ist das berechtigte Interesse, dir die gewünschten Wetterdaten anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO).</p>
 <ul class="dsl">${DS.map(([n,t,u])=>`<li><b>${n}</b> – ${t} <a href="${u}" target="_blank" rel="noopener">Datenschutz</a></li>`).join('')}</ul>
 <p>Die Kartensoftware (MapLibre) und alle Teile der App kommen von dieser Seite selbst, nicht von fremden Servern. Beim Teilen über WhatsApp oder E-Mail gelten deren Bedingungen.</p>
+<h3>E-Mail</h3>
+<p>Wenn du mir schreibst, liegt deine Nachricht bei meinen E-Mail-Anbietern (STRATO, GMX). Ich nutze sie nur, um dir zu antworten, und lösche sie, wenn sie erledigt ist.</p>
 <h3>Deine Rechte</h3>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch (Art. 15–21 DSGVO) sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde, zum Beispiel beim <a href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noopener">Landesbeauftragten für den Datenschutz Baden-Württemberg</a>.</p>
 <p class="dsf">Stand: Dezember 2026</p>
