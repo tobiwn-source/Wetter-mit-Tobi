@@ -276,6 +276,8 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
 </div>
 <div class="hp" id="hp" role="dialog" aria-modal="true" aria-labelledby="hpt" hidden></div>
 <script>
+// eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
+if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
 {
 /* ---------- Modelle ----------
    16-Tage-Ansicht ab Tag 4: globale Modelle (Grundgewicht w nach allgemeiner Güte). */
