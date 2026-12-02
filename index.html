@@ -1714,10 +1714,10 @@ const DS=[
  ['EOX','Satellitenbild und Ortsnamen auf der Live-Karte (EOX IT Services, Österreich).','https://eox.at/'],
  ['OpenStreetMap','Straßenkarte beim Hineinzoomen und Ortsname zu einem Kartenpunkt (OpenStreetMap Foundation, Großbritannien).','https://osmfoundation.org/wiki/Privacy_Policy'],
  ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']];
-function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';const ml=['tobi','nebelloch.de'].join('@');   // Adresse erst beim Öffnen zusammengesetzt – weniger Spam
+function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';
   el.innerHTML=`<div class="hpb ds"><h2 id="hpt">Datenschutz &amp; Kontakt</h2>
 <p><b>Wetter mit Tobi</b> ist ein privates, nicht-kommerzielles Hobbyprojekt von Tobi – ohne Werbung, ohne Einnahmen, ohne Anmeldung.
-Kontakt: <a href="mailto:${ml}">${ml}</a> oder über <a href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+Kontakt: <button class="lnk" id="dsm" type="button">E-Mail-Adresse zeigen</button> oder über <a href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues" target="_blank" rel="noopener">GitHub</a>.</p>
 <h3>Kurz gesagt</h3>
 <p>Keine Cookies, kein Tracking, keine Werbung, kein Konto. Ich selbst bekomme keine Daten von dir zu sehen. Dein Ort und deine Einstellungen bleiben auf deinem Gerät.</p>
 <h3>Auf deinem Gerät</h3>
@@ -1738,6 +1738,8 @@ Kontakt: <a href="mailto:${ml}">${ml}</a> oder über <a href="https://github.com
 function helpClose(){$('#hp').hidden=true;sv('tut',1);if(hpBack&&hpBack.focus)hpBack.focus()}
 $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose();return}
   if(e.target.closest('#shc')){const b=$('#shc'),done=()=>{b.textContent='Kopiert ✓'};(navigator.clipboard?navigator.clipboard.writeText(APPURL):Promise.reject()).then(done,()=>{const u=$('#shu');u.select();try{document.execCommand('copy');done()}catch(er){}});return}
+  // Kontaktadresse steht nirgends als Text in der Seite – erst ein Tipp setzt sie zusammen (gegen Adressensammler)
+  if(e.target.closest('#dsm')){const m=[120,102,117,117,102,115,65,111,102,99,102,109,109,112,100,105,47,101,102].map(c=>String.fromCharCode(c-1)).join(''),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('#dsm').replaceWith(a);a.focus();return}
   if(e.target.closest('#hpi')){if(instEv){const ev=instEv;instEv=null;ev.prompt();(ev.userChoice||Promise.resolve()).then(()=>{if(!$('#hp').hidden)help(hpStep)},()=>{})}return}
   const b=e.target.closest('[data-h]');if(b)b.dataset.h==='x'?helpClose():help(+b.dataset.h)});
 document.addEventListener('keydown',e=>{if(!$('#mn').hidden&&e.key==='Escape'){menu(false);$('#hb').focus();return}
