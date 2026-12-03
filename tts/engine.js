@@ -32,6 +32,7 @@ const KURZ = [['km/h', 'Kilometer pro Stunde'], ['z. B.', 'zum Beispiel'], ['z.B
 export function sprechbar(t) {
   t = t.normalize('NFKC');
   for (const [a, b] of KURZ) t = t.split(a).join(b);
+  t = t.replace(/\s+/g, ' ');
   t = t.replace(/[‘’‚‛`´]/g, "'").replace(/[“”„‟«»]/g, '"').replace(/[–―]|\s-\s|-{2,}/g, ' — ').replace(/\.{3,}/g, '…');
   t = t.replace(/\b(\d{1,2}) Uhr(?: (\d{1,2}))?\b/g, (_, h, m) => (+h === 1 ? 'ein' : zahl(+h)) + ' Uhr' + (m && +m ? ' ' + zahl(+m) : ''));
   t = t.replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => (+h === 1 ? 'ein' : zahl(+h)) + ' Uhr' + (+m ? ' ' + zahl(+m) : ''));
@@ -40,6 +41,9 @@ export function sprechbar(t) {
   t = t.replace(new RegExp(`\\b(\\d{1,2})\\. (${MON})\\b`, 'g'), (_, d, m) => `${ordnung(+d)} ${m}`);
   t = t.replace(/(^|[^\p{L}\p{N}])-(\d)/gu, '$1minus $2');
   t = t.replace(/(\d+),(\d+)/g, (_, a, b) => zahl(+a) + ' Komma ' + [...b].map(c => zahl(+c)).join(' '));
+  // „1 Grad“ heißt „ein Grad“, „1 Stunde“ „eine Stunde“
+  t = t.replace(/(^|[^\d])1 (Grad|Liter|Millimeter|Zentimeter|Meter|Kilometer|Prozent|Tag|Monat)\b/g, '$1ein $2');
+  t = t.replace(/(^|[^\d])1 (Stunde|Woche|Minute|Sekunde|Sonnenstunde)\b/g, '$1eine $2');
   t = t.replace(/\d+/g, d => zahl(+d));
   return t.replace(/\s+/g, ' ').replace(/ ([,.!?;:])/g, '$1').trim();
 }

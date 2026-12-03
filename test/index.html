@@ -1898,9 +1898,12 @@ function report(){const t0=today();if(!t0||utcOff==null||!hours.length)return nu
   const nl=new Date(Date.now()+utcOff*1000),nowH=nl.getUTCHours(),nowF=nowH+nl.getUTCMinutes()/60,place=loc.gps?loc.place||'':loc.name,
     fut=[...new Set(hours.map(h=>h.date))].filter(d=>d>t0),t1=fut[0],t2=fut[1],byD=d=>hours.filter(h=>h.date===d),sec=[];
   // Warnungen
-  const A=wNow(),wS=A.slice(0,3).map(a=>{const lv=wLv(a),act=new Date(a.onset||a.effective)<=Date.now();
-    return`${lv>=3?'Achtung, ':''}${act?(lv>=3?'Unwetterwarnung':'Amtliche Warnung'):'Vorwarnung'} des Deutschen Wetterdienstes: ${wEv(a)}, ${act?(a.expires?'bis '+rWhen(a.expires):'ab sofort'):'ab '+rWhen(a.onset||a.effective)}.`});
-  if(A.length>3)wS.push(`Dazu ${A.length-3===1?'eine weitere Warnung':(A.length-3)+' weitere Warnungen'}.`);
+  // Warnungen: möglichst kurz – gleiche Zeiten zusammen („Warnungen: Frost, Glätte und Nebel bis 10 Uhr.“), Unwetter zuerst mit „Achtung“
+  const A=wNow(),wS=[],und=L=>L.length>1?L.slice(0,-1).join(', ')+' und '+L[L.length-1]:L[0];
+  for(const hi of[true,false]){const B=A.filter(a=>(wLv(a)>=3)===hi).slice(0,5),G=[];if(!B.length)continue;
+    for(const a of B){const act=new Date(a.onset||a.effective)<=Date.now(),w=(act?(a.expires?'bis '+rWhen(a.expires):''):'ab '+rWhen(a.onset||a.effective)).replace('heute ','');
+      let g=G.find(x=>x.w===w);if(!g)G.push(g={w,e:[]});const e=wEv(a);if(!g.e.includes(e))g.e.push(e)}
+    wS.push((hi?'Achtung, Unwetterwarnung: ':wS.length?'Außerdem: ':B.length>1?'Warnungen: ':'Warnung: ')+G.map(g=>und(g.e)+(g.w?' '+g.w:'')).join(', ')+'.')}
   if(wS.length)sec.push({k:'warn',t:'Warnungen',h:'',s:wS});
   // heute: jetzt, Verlauf, Temperatur, Regen, Sonne, Wind, Gefahren, Luft, Sonnenzeiten, Nacht
   const hT=byD(t0).filter(h=>h.h>=nowH),hn=hT[0]&&hT[0].h===nowH?hT[0]:null,s=[];
