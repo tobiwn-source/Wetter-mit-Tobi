@@ -229,7 +229,8 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
 .sset{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:14px}.sset label{display:flex;align-items:center;gap:6px}
 .sset select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--grid);background:var(--bg);color:var(--ink);max-width:230px}
 @media (max-height:500px){#say{order:-2}#pls{min-height:2.8em;font-size:14px;margin:4px 0}}
-.plm{align-items:center;gap:8px}#plv{white-space:nowrap}
+.plm{align-items:center;flex-wrap:wrap;gap:2px 8px}#plv,#plk,#plo{white-space:nowrap}
+.tonh ol{margin:8px 0;padding-left:22px;line-height:1.45}.tonh li{margin:6px 0}.tonh .tt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
 html:not(.neu) #say{display:none}
 html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:3000;background:#e4002b;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 9px 4px;border-radius:0 0 7px 7px;pointer-events:none}
 /* Sprecher wählen */
@@ -1999,15 +2000,15 @@ addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}});
 function plOpen(){let p=$('#pl');
   if(!p){p=document.createElement('div');p.id='pl';p.className='pl';p.setAttribute('role','region');p.setAttribute('aria-label','Wetterbericht');
     p.innerHTML=`<div class="plh"><span class="pli">${SIC.say}</span><b id="plt"></b><button id="plb" aria-label="Zurück" title="Zurück">${SIC.prev}</button><button id="plp"></button><button id="plf" aria-label="Weiter zum nächsten Abschnitt" title="Weiter">${SIC.next}</button><button id="plx" aria-label="Wetterbericht beenden" title="Beenden">${SIC.x}</button></div>`
-      +`<p id="pls" aria-live="off"></p><div class="plg"><i id="plg"></i></div><div class="plm"><button class="lnk sm" id="plv" aria-label="Sprecher wählen"></button><span style="flex:1"></span><button class="lnk sm" id="plo">Text zum Mitlesen</button></div>`;
+      +`<p id="pls" aria-live="off"></p><div class="plg"><i id="plg"></i></div><div class="plm"><button class="lnk sm" id="plv" aria-label="Sprecher wählen"></button><span style="flex:1"></span><button class="lnk sm" id="plk" aria-label="Nichts zu hören? So bekommst du Ton">Kein Ton?</button><button class="lnk sm" id="plo">Text</button></div>`;
     document.body.appendChild(p);
     p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,N=eng==='nv';
-      if(id==='plx')berichtStop();else if(id==='plb'){if(N)nvJump(-1);else if(say.on)sayJump(-1)}else if(id==='plf'){if(N)nvJump(1);else if(say.on)sayJump(1)}else if(id==='plo')sayText();else if(id==='plv')sprWahl();
+      if(id==='plx')berichtStop();else if(id==='plb'){if(N)nvJump(-1);else if(say.on)sayJump(-1)}else if(id==='plf'){if(N)nvJump(1);else if(say.on)sayJump(1)}else if(id==='plo')sayText();else if(id==='plv')sprWahl();else if(id==='plk')tonHilfe();
       else if(id==='plp'){if(N&&nv.on){if(nv.paused)nvGo();else nvPause()}else if(!N&&say.on){if(say.paused)sayGo(say.i);else sayPause()}else berichtStart()}})}
   clearTimeout(say.hide);p.hidden=false;plTitle(loc.gps?loc.place||'Mein Standort':loc.name);plShow()}
 const plTitle=n=>{const t=$('#plt');if(t)t.innerHTML=`<span class="plw">Wetterbericht · </span>${esc(n)}`};   // schmal: nur der Ort
 function plShow(){const p=$('#pl');if(!p||p.hidden)return;const pb=$('#plp'),N=eng==='nv',P=SPR[N?spr:'geraet']||SPR.geraet;let txt,pr,run,on;
-  $('#plv').textContent=`${P.ic} ${P.n} ▾`;$('#plo').textContent=N?'Text zum Mitlesen':'Text und Stimme';
+  $('#plv').textContent=`${P.ic} ${P.n} ▾`;$('#plo').textContent=N?'Text':'Text und Stimme';
   if(N){on=nv.on;run=on&&!nv.paused;const i=nvCur();
     if(nv.err){txt=nv.err;pr=0}
     else if(!on)txt='Ende des Wetterberichts.';
@@ -2142,6 +2143,21 @@ function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAss
 function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
+/* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
+   daher eine kurze Anleitung und ein Testton zum Ausprobieren */
+function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
+  el.innerHTML=`<div class="hpb tonh"><h2 id="hpt">Nichts zu hören?</h2>
+<div class="tt"><button type="button" id="ttb">▶ Testton</button><span>Hörst du drei Töne, ist alles in Ordnung.</span></div>
+<ol><li><b>Lauter stellen:</b> während der Wiedergabe die Lauter-Taste drücken – es zählt die Medienlautstärke. Ist das Handy mit dem Auto oder Kopfhörern verbunden, kommt der Ton dort.</li>
+<li><b>Ton für nebelloch.de erlauben</b> (Chrome): links neben der Adresse auf das Symbol tippen → <b>Berechtigungen</b> → <b>Ton</b> → <b>Zulassen</b>.<br>Oder: ⋮ → <b>Einstellungen</b> → <b>Website-Einstellungen</b> → <b>Ton</b>, dort nebelloch.de bei „Zulassen“ eintragen.</li>
+<li><b>Als App abgelegt?</b> Dann gilt dieselbe Einstellung – nebelloch.de einmal in Chrome öffnen und dort wie oben erlauben.</li></ol>
+<p class="sn">Eine Webseite darf die Einstellungen des Browsers nicht selbst öffnen – deshalb geht das nur über diese Schritte.</p>
+<div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
+  el.hidden=false;$('#ttb').focus({preventScroll:true})}
+function tonTest(){if(nv.on&&!nv.paused)nvPause();if(say.on&&!say.paused)sayPause();
+  const sr=24000,a=new Float32Array(Math.round(1.1*sr));
+  [[660,0],[880,.3],[1320,.6]].forEach(([f,t0])=>{const s0=Math.round(t0*sr),n=Math.round(.45*sr),fd=.01*sr;for(let i=0;i<n&&s0+i<a.length;i++)a[s0+i]+=.3*Math.sin(2*Math.PI*f*i/sr)*Math.exp(-i/sr*5)*Math.min(1,i/fd)});
+  const u=URL.createObjectURL(wavB([a],a.length,sr)),au=new Audio(u);au.onended=()=>URL.revokeObjectURL(u);au.play().catch(()=>{})}
 /* Sprecher wählen: beim ersten Tipp auf „Wetterbericht“ und über die Abspielleiste; die Wahl startet den Bericht gleich */
 function sprWahl(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='spr';
   el.innerHTML=`<div class="hpb spw"><h2 id="hpt">Wer liest dir das Wetter vor?</h2><div class="spg">`
@@ -2242,6 +2258,7 @@ $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose()
   if(e.target.closest('#dsm')){const m=[120,102,117,117,102,115,65,111,102,99,102,109,109,112,100,105,47,101,102].map(c=>String.fromCharCode(c-1)).join(''),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('#dsm').replaceWith(a);a.focus();return}
   if(e.target.closest('#hpi')){if(instEv){const ev=instEv;instEv=null;ev.prompt();(ev.userChoice||Promise.resolve()).then(()=>{if(!$('#hp').hidden)help(hpStep)},()=>{})}return}
   const sf=e.target.closest('[data-sf]');if(sf){const k=sf.dataset.sf;helpClose();const i=say.L.findIndex(x=>x.k===k);if(eng==='say'&&say.on&&!say.wait&&i>=0)sayGo(i);else berichtStart(k);return}
+  if(e.target.closest('#ttb')){tonTest();return}
   const sw=e.target.closest('[data-spr]');if(sw){const k=sw.dataset.spr,cur=eng==='nv'&&nv.on?(nvCur()!=null?nv.L[nvCur()][0]:null):say.on&&say.L[say.i]?say.L[say.i].k:null;
     spr=k;sv('spr',k);helpClose();berichtStop();berichtStart(cur&&cur!=='intro'&&cur!=='outro'?cur:undefined);return}
   const b=e.target.closest('[data-h]');if(b)b.dataset.h==='x'?helpClose():help(+b.dataset.h)});
