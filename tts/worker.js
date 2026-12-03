@@ -3,7 +3,8 @@
                 {t:'say',id,s:[[abschnitt,text],…],o:{stimme,tempo,hoehe,melodie}} -> {t:'pcm',id,i,a} … {t:'done',id}
                 {t:'stop'} */
 import * as ort from './ort/ort.wasm.min.mjs';
-import {Sprecher, sprechbar} from './engine.js';
+const modP = import('./engine.js' + location.search);   // gleiche Fassung wie worker.js?v=… (Nachrichten-Empfang steht trotzdem sofort)
+let Sprecher, sprechbar;
 
 const V = 'wmt-tts-1', BASE = new URL('./', import.meta.url).href;
 export const DATEIEN = [['ort/ort-wasm-simd-threaded.wasm', 11246032], ['apptor-g2p-de.int8.onnx', 9030531],
@@ -41,6 +42,7 @@ async function holen(f) {
 }
 const json = async f => (await fetch(BASE + f)).json();
 async function start() {
+  ({Sprecher, sprechbar} = await modP);
   meldung();
   const [front, gm, tm, eigen] = await Promise.all(['frontend-de.json', 'apptor-g2p-de.json', 'apptor-tiny-tts-de.json', 'aussprache.json'].map(json));
   const [w, g, t, v] = await Promise.all(DATEIEN.map(([f]) => holen(f)));
@@ -60,9 +62,9 @@ onmessage = async e => {
       await (laden ||= start());
       for (let i = 0; i < m.s.length; i++) {
         if (job !== id) return;
-        const t0 = performance.now(), a = await sp.satz(sprechbar(m.s[i][1]), m.o);
+        const t0 = performance.now(), s = sprechbar(m.s[i][1]), a = await sp.satz(s, m.o);
         if (job !== id) return;
-        postMessage({t: 'pcm', id, i, a, ms: performance.now() - t0}, [a.buffer]);
+        postMessage({t: 'pcm', id, i, a, s, ms: performance.now() - t0}, [a.buffer]);
       }
       postMessage({t: 'done', id});
     } catch (err) { postMessage({t: 'err', id, m: String(err && err.message || err)}); }

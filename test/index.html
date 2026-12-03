@@ -1969,7 +1969,8 @@ const SIC={say:'<svg viewBox="0 0 24 24"><path d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-
   x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
 function sayItems(R){const L=[{t:R.intro,k:'intro'}];R.sec.forEach(c=>{if(c.h)L.push({t:c.h+'.',k:c.k,head:1});c.s.forEach(t=>L.push({t,k:c.k}))});L.push({t:R.outro,k:'outro'},{t:rGruss(),k:'outro'});return L}
 // Gerätestimme: angezeigt wird „-1 Grad“, „7:05 Uhr“, gesprochen „minus 1 Grad“, „7 Uhr 5“
-const spT=t=>t.replace(/nebelloch\.de/gi,'Nebelloch Punkt D E').replace(/(\d{1,2}):(\d{2}) Uhr/g,(_,h,m)=>`${+h} Uhr${+m?' '+(+m):''}`).replace(/(^|[\s(])-(\d)/g,'$1minus $2').replace(/(^|[\s(])\+(\d)/g,'$1plus $2');
+const spT=t=>t.replace(/nebelloch\.de/gi,'Nebelloch Punkt D E').replace(/(\d{1,2}):(\d{2}) Uhr/g,(_,h,m)=>`${+h} Uhr${+m?' '+(+m):''}`).replace(/(^|[\s(])-(\d)/g,'$1minus $2').replace(/(^|[\s(])\+(\d)/g,'$1plus $2')
+  .replace(/(^|[^\d,])1 (Grad|Liter|Millimeter|Zentimeter|Meter|Kilometer|Prozent|Tag)\b/g,'$1ein $2').replace(/(^|[^\d,])1 (Stunde|Woche|Sonnenstunde)\b/g,'$1eine $2').replace(/(^|[^\d,:])1 Uhr\b/g,'$1ein Uhr');
 const sayBtn=()=>{const b=$('#say'),on=say.on||nv.on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Wetterbericht beenden':'Wetterbericht anhören';b.setAttribute('aria-label',b.title)};
 function sayStart(from){
   if(!sayOk()){sayText(1);return}
@@ -2061,7 +2062,8 @@ const NVMB=45,NVC='wmt-tts-1';   // einmaliger Download in MB (komprimiert über
 let spr=SPR[ld('spr','')]?ld('spr',''):'',nvW=null,nvReady=false,nvHas=false,nvSr=24000,nvSil=null,eng='say';
 // liegt die Stimme schon im Gerätespeicher? (nur nachsehen, nichts laden)
 try{caches.open(NVC).then(c=>c.match(new URL('tts/apptor-tiny-tts-de.onnx',document.baseURI).href)).then(r=>{nvHas=!!r},()=>{})}catch(e){}
-function nvWorker(){if(nvW)return nvW;try{nvW=new Worker('tts/worker.js',{type:'module'});nvW.onmessage=nvMsg;nvW.onerror=()=>nvFail()}catch(e){nvW=null}return nvW}
+const TTSV=2;   // bei Änderungen an tts/*.js hochzählen
+function nvWorker(){if(nvW)return nvW;try{nvW=new Worker('tts/worker.js?v='+TTSV,{type:'module'});nvW.onmessage=nvMsg;nvW.onerror=()=>nvFail()}catch(e){nvW=null}return nvW}
 /* Tonspur als WAV (16 Bit, mono); die Abtastrate im Kopf bestimmt Tempo und Tonhöhe beim Abspielen */
 function wavB(parts,n,sr){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
   w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);
@@ -2099,7 +2101,7 @@ function bOutro(){const g=rGrussT(),Z={glatt:'Und fall nicht hin, es ist glatt.'
     `Und jetzt lass mich in Ruhe, ich halte ${g.mon>=10||g.mon<=1?'Winterschlaf':g.tag?'Mittagsschlaf':'Nachtruhe'}. Brumm.`]}
 function nvOpt(){const p=SPR[spr];return{stimme:p.st,tempo:(p.tempo||1)*sayRate,hoehe:p.hoehe||0,melodie:p.melodie??1}}
 function nvStart(from){const w=nvWorker();if(!w){nvFail();return}
-  nvHalt();eng='nv';const id=++nv.id;Object.assign(nv,{on:true,L:[],C:[],ci:0,pend:[],idle:true,paused:false,done:false,from,sw:0,err:''});
+  nvHalt();eng='nv';const id=++nv.id;Object.assign(nv,{on:true,L:[],C:[],ci:0,pend:[],S:[],idle:true,paused:false,done:false,from,sw:0,err:''});
   // im Tipp: Tonspur freischalten (iPhone) und mit Stille offen halten, bis der erste Satz fertig ist
   nvSrc(nvStill(),true);
   nvMeta();nvMs();sayBtn();plOpen();w.postMessage({t:'init'});nvPrep(id)}
@@ -2116,7 +2118,7 @@ function nvMsg(e){const m=e.data;
   if(m.t==='ready'){nvReady=nvHas=true;nvSr=m.sr||24000;if(nv.on)plShow();return}
   if(m.t==='err'){if(m.id==null||m.id===nv.id)nvFail(m.m);return}
   if(m.id!==nv.id||!nv.on)return;
-  if(m.t==='pcm'){nv.pend.push([m.i,m.a]);nvCut()}else if(m.t==='done'){nv.done=true;nvCut()}}
+  if(m.t==='pcm'){nv.pend.push([m.i,m.a]);if(m.s)nv.S[m.i]=m.s;nvCut()}else if(m.t==='done'){nv.done=true;nvCut()}}
 /* fertige Sätze zu Stücken bündeln: am Ende jedes Abschnitts, oder sofort, wenn die Wiedergabe wartet – aber nie kürzer als 5,5 s */
 function nvCut(){const P=nv.pend;if(!P.length)return;const sr=nvSr,last=P[P.length-1][0],L=nv.L,end=last+1>=L.length,sec=end||L[last+1][0]!==L[last][0];
   let d=0;for(const x of P)d+=x[1].length/sr+.3;
