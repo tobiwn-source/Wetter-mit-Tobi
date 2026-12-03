@@ -51,6 +51,7 @@ a{color:inherit}
 .top input:focus{font-weight:400}
 .ic{flex:none;width:42px;padding:0;display:grid;place-items:center}
 .ic.g{background:rgba(255,255,255,.14)}
+#fs svg{transition:transform .25s}#fs.on{background:var(--sun);color:#14325a}#fs.on svg{transform:rotate(90deg)}
 .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sug{position:absolute;top:46px;left:0;right:0;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden}
 #sug button{display:block;width:100%;text-align:left;background:none;color:inherit;border-radius:0;border-top:1px solid var(--grid);min-height:44px}
@@ -717,6 +718,9 @@ const icoBolt=(x,y,r)=>`<path d="M${x+.15*r},${y-r} L${x-.55*r},${y+.15*r} L${x-
 // Nebel: drei waagrechte Striche, der mittlere versetzt
 const icoFog=(x,y,r,c='var(--fogc)')=>[[-.42,-.85,.6],[0,-.55,.9],[.42,-.85,.6]].map(([dy,a,b])=>`<line x1="${x+a*r}" y1="${y+dy*r}" x2="${x+b*r}" y2="${y+dy*r}" stroke="${c}" stroke-width="${Math.max(1.6,r*.2)}" stroke-linecap="round"/>`).join('');
 const FOGP=`<pattern id="fogP" width="8" height="7" patternUnits="userSpaceOnUse"><rect width="8" height="7" fill="var(--fogc)" opacity=".10"/><line x1="0" y1="3.5" x2="8" y2="3.5" stroke="var(--fogc)" stroke-width="1.4" opacity=".38"/></pattern>`;
+// kleine Sonne für die Sonnenstunden-Zahl im Diagramm
+const icoSun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8"/>`+[0,1,2,3,4,5,6,7].map(a=>{const t=a*Math.PI/4,c=Math.cos(t),n=Math.sin(t);
+  return`<line x1="${(x+c*r*1.6).toFixed(1)}" y1="${(y+n*r*1.6).toFixed(1)}" x2="${(x+c*r*2.3).toFixed(1)}" y2="${(y+n*r*2.3).toFixed(1)}" stroke="var(--sunt)" stroke-width="1.1" stroke-linecap="round"/>`}).join('');
 const icoHeat=(x,y,r)=>`<rect x="${x-.28*r}" y="${y-r}" width="${.56*r}" height="${1.3*r}" rx="${.28*r}" fill="var(--heat)"/><circle cx="${x}" cy="${y+.5*r}" r="${.5*r}" fill="var(--heat)"/>`;
 const ICEP=`<pattern id="iceP" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="var(--ice)" opacity=".09"/><line y2="6" stroke="var(--ice)" stroke-width="1.5" opacity=".42"/></pattern>`;
 const snTxt=v=>(v<1?f1(Math.max(.1,v)):r0(v))+' cm';
@@ -844,12 +848,11 @@ function draw16(){
    s+=sxB();
    if(d.tmax!=null)s+=kv('Temperatur',`<b style="color:var(--max)">${r0(d.tmax)}°</b> / <b style="color:var(--min)">${r0(d.tmin)}°</b>`,'Temp.');
    if(d.pr!=null){const sn=d.sn||0,rp=Math.max(0,d.pr-sn/.7);if(sn>=.1){s+=kv('Schnee',`<b style="color:var(--snowt)">${snTxt(sn)}</b>`);if(rp>=.05)s+=kv('Regen',`<b>${f1(rp)} mm</b>`)}else s+=kv('Regen',`<b>${f1(d.pr)} mm</b>`)}
-   s+=sdKv(d.sd);const F=dF(d);
+   s+=sdKv(d.sd);if(d.sun!=null)s+=kv('Sonne',`<b style="color:var(--sunt)">${f1(d.sun)} h</b>`);const F=dF(d);
    if(F.ice>=2||sumX&&F.ice)s+=kv('Glätte',`<b style="color:var(--ice)">${F.ice>=3?'Glatteis':F.ice>=2?(d.hr?'Gefahr':'möglich'):'Reif möglich'}</b>`);
    if(F.ts>=.3)s+=kv('Gewitter',`<b>${F.ts>=.6?'wahrscheinlich':'möglich'}</b>`);
    if(F.heat)s+=kv('Hitze',`<b style="color:var(--heat)">gefühlt ${r0(d.amax)}°</b>`);
    if(!sumX){if(d.ws!=null&&(d.wg??d.ws)>=STRONG)s+=windTxt('Wind bis',d.ws,d.wg,d.wd,'Wind');s+=aqTag(d.t);return s}   // eingeklappt: nur das Wichtigste
-   if(d.sun!=null)s+=kv('Sonne',`<b>${f1(d.sun)} h</b>`);
    if(d.ws!=null)s+=windTxt('Wind bis',d.ws,d.wg,d.wd,'Wind');
    if(d.tmin!=null&&d.tmin>=20)s+='<span class="k">Tropennacht</span>';
    s+=aqDTxt(d.t);
@@ -894,7 +897,7 @@ function draw16(){
     if(d.pr!=null&&d.pr>=0.05){const y=py(d.pr),sw=Math.min(d.pr,(d.sn||0)/.7),snow=(d.sn||0)>=.5&&sw>=d.pr*.5;s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.05){const ys=py(sw);s+=`<rect x="${x-bw-1}" y="${ys}" width="${bw}" height="${y1-ys}" rx="2" fill="var(--snow)"/>`}
       if(lb)s+=snow?barLab(x-bw/2-1,y,r0(d.sn)+'cm','var(--snowt)','#2e1a66'):barLab(x-bw/2-1,y,f1(d.pr),'var(--raint)','#0b2a4a')}
-    if(d.sun!=null&&d.sun>0.05){const y=sy(d.sun);s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)"/>`;
+    if(d.sun!=null&&d.sun>0.05){const y=sy(d.sun);s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
       if(lb)s+=barLab(x+bw/2+1,y,f1(d.sun),'var(--sunt)','#4a3800')}});
   // Windzeile: Pfeil für jeden Tag; die Zahl nur, wo sie Platz hat (gewählter Tag zuerst) – dreistellige Böen passen nicht in jede schmale Spalte
   const WB=boxes(),wOrd=[sel16,...D.map((_,i)=>i).filter(i=>i!==sel16)],wTxt=[];
@@ -924,17 +927,20 @@ function drawH(k){
   const date=hDates()[k],hs=date?hours.filter(h=>h.date===date):[];
   if(!hs.length){blank(W,Hh);return}
   if(selH>=hs.length)selH=-1;
+  const dd0=hday[date],sunD=dd0&&dd0.sun!=null?dd0.sun:hs.some(h=>h.s!=null)?hs.reduce((a,h)=>a+(h.s||0),0)/60:null,
+    sunKv=v=>kv('Sonne',`<b style="color:var(--sunt)">${v}</b>`),isDay=h=>{const A=astro[date];return!A||A.sr==null||h.h+.5>A.sr&&h.h+.5<A.ss};
   const dt0=new Date(date+'T12:00'),dS=esc(dt0.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}));
   // Kopfzeile: gewählte Stunde (roter Schieber) oder ganzer Tag; „↩ Tag“ setzt den Schieber zurück
   const hd=i=>{if(i>=0){const h=hs[i];
       const top=`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+sxB()+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')
         +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`):'')
         +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))+sdKv(h.sd)
+        +(h.s!=null&&(isDay(h)||h.s>=1)?sunKv(r0(h.s)+' min'):'')
         +(h.ice>=2||sumX&&h.ice?kv('Glätte',`<b style="color:var(--ice)">${iceTxt(h)}</b>`):'')+(h.heat?kv('Hitze',`<b style="color:var(--heat)">${h.heat>1?'extreme':'starke'} Wärmebelastung</b>`):'')
         +(h.ts>=.3?kv('Gewitter',`<b>${h.ts>=.6?'wahrscheinlich':'möglich'}</b>`):'')
         +(h.fog>=2||sumX&&h.fog?kv('Nebel',`<b style="color:var(--fogt)">${fogTxt(h)}</b>`)+(h.vi!=null&&h.vi<200?kv('Sicht','<b>unter 200 m</b>'):''):'');
       if(!sumX)return top+(h.w!=null&&(h.g??h.w)>=STRONG?windTxt('Wind',h.w,h.g,h.d):'');
-      return top+kv('Sonne',`<b>${r0(h.s)} min</b>`)+(h.w!=null?windTxt('Wind',h.w,h.g,h.d):'')+aqH(h.time)}
+      return top+(h.w!=null?windTxt('Wind',h.w,h.g,h.d):'')+aqH(h.time)}
     const d=hday[date],tv=hs.map(h=>h.t).filter(v=>v!=null),fa=hs.map(h=>h.a).filter(v=>v!=null),gm=Math.max(0,...hs.map(h=>h.g||0));
     const pD=d?d.pr:hs.reduce((a,h)=>a+(h.p||0),0),snD=hs.reduce((a,h)=>a+(h.sn||0),0),rpD=Math.max(0,pD-snD/.7),mi=Math.max(0,...hs.map(h=>h.ice||0)),mh=Math.max(0,...hs.map(h=>h.heat||0)),mt=Math.max(0,...hs.map(h=>h.ts||0));
     const wsD=d?d.ws:Math.max(0,...hs.map(h=>h.w||0)),wgD=d?d.wg:gm,fD=fogDay(hs);
@@ -942,12 +948,13 @@ function drawH(k){
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
       +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
+      +(sunD!=null?sunKv(f1(sunD)+' h'):'')
       +(mi>=2||sumX&&mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
       +(mh?kv('Hitze',`<b style="color:var(--heat)">${mh>1?'extrem':'stark'}</b> ${hzRng(hs,h=>h.heat>=1)}`):'')
       +(mt>=.3?kv('Gewitter',`<b>${mt>=.6?'wahrscheinlich':'möglich'}</b> ${hzRng(hs,h=>h.ts>=.3)}`):'')
       +(fD&&(fD.mf>=2||sumX)?kv('Nebel',`<b style="color:var(--fogt)">${fD.mf>=2?'wahrscheinlich':'möglich'}${fD.fz?', gefrierend':''}</b> ${fD.rng}`)+(sumX&&fD.dense?kv('Sicht','<b>teils unter 200 m</b>'):''):'')
       +(!sumX?((wgD??wsD)>=STRONG?windTxt('Wind bis',wsD,wgD,null,'Wind'):'')+aqTag(date)
-        :kv('Sonne',`<b>${f1(d?d.sun:hs.reduce((a,h)=>a+(h.s||0),0)/60)} h</b>`)+windTxt('Wind bis',wsD,wgD,null,'Wind')+aqDTxt(date)
+        :windTxt('Wind bis',wsD,wgD,null,'Wind')+aqDTxt(date)
          +`<button class="lnk" data-aq="${date}" aria-label="Gesundheit: UV, Ozon, Pollen, Hitze und Glätte">${aqBtn(date)}</button>`)};
   sumSet(hd(selH),[view,innerWidth,innerHeight,dataV,lkey(loc),date,aq.at,sumX].join(),()=>hs.map((_,i)=>hd(i)).concat(hd(-1)));
   W=svg.clientWidth;Hh=svg.clientHeight;if(!W||!Hh)return;
@@ -996,13 +1003,24 @@ function drawH(k){
   {let A=-1,E=-1,M=0;const put=()=>{if(A>=0)putHz(A,E,M>=2?'Nebel':'evtl. Nebel','var(--fogt)')};
    hs.forEach((h,i)=>{if(!h.fog)return;if(A>=0&&i-E<=3){E=i;M=Math.max(M,h.fog)}else{put();A=E=i;M=h.fog}});put()}
   const fl=[];hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;const y=ty(h.a)+(h.a<=h.t?14:-6),w=tw(r0(h.a)+'°',10);if(LB.hit(cx(i),y,w,10))return;LB.add(cx(i),y,w,10);fl.push([i,y])});
-  const bw=Math.min(cw*.38,14);
+  const bw=Math.min(cw*.42,15);
   hs.forEach((h,i)=>{const x=cx(i);
     if(h.p!=null&&h.p>=0.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,snow=h.sf>=.5&&h.sn>=.05;s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.02){const ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${ys}" width="${bw}" height="${y1-ys}" rx="1.5" fill="var(--snow)"/>`}
       const t=snow?f1(h.sn):f1(h.p),w=tw(t+(snow?'cm':''),9);
-      if(cw>=34&&!LB.hit(x-bw/2,y-3,w,9))s+=`<text x="${x-bw/2}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--${snow?'snowt':'raint'})">${t}${snow?'<tspan font-size="7.5">cm</tspan>':''}</text>`}
-    if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)"/>`}});
+      if(cw>=34&&!LB.hit(x-bw/2,y-3,w,9)&&(LB.add(x-bw/2,y-3,w,9),true))s+=`<text x="${x-bw/2}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--${snow?'snowt':'raint'})">${t}${snow?'<tspan font-size="7.5">cm</tspan>':''}</text>`}
+    if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
+      // breite Spalten: Minuten über dem Balken (wie die Regenmenge)
+      if(cw>=34&&h.s>=5){const t=r0(h.s),xl=x+bw/2+.5,w=tw(t,9);if(!LB.hit(xl,y-3,w,9)){LB.add(xl,y-3,w,9);s+=`<text x="${xl}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--sunt)">${t}</text>`}}}});
+  // Sonnenstunden des Tages als Zahl über den Balken, dort wo die meiste Sonne ist – dieselbe Zahl wie in der Kopfzeile
+  let sunL='';
+  // Platz suchen: zuerst über der Mitte der Sonnenzeit, dann seitlich versetzt; jeweils knapp über den Balken oder etwas höher
+  {const J=hs.map((h,i)=>h.s>=1?i:-1).filter(i=>i>=0),tot=J.reduce((a,i)=>a+hs[i].s,0);
+   if(sunD!=null&&sunD>=.1&&tot>0){const ic=J.reduce((a,i)=>a+i*hs[i].s,0)/tot,t=f1(sunD)+' h',w=tw(t,10.5)+15;
+    found:for(const d of[0,-2,2,-4,4,-6,6,-8,8]){const c=Math.round(ic+d);if(c<J[0]||c>J[J.length-1])continue;
+      const nb=[c-1,c,c+1].filter(j=>hs[j]&&hs[j].s>=1),top=nb.length?Math.min(...nb.map(j=>sy(hs[j].s))):y1-6,xx=Math.max(x0+w/2,Math.min(x1-w/2,cx(c)));
+      for(const dy of[5,17,29]){const y=top-dy;if(y<tTop+12||LB.hit(xx,y,w,12))continue;LB.add(xx,y,w,12);
+        sunL=`<g class="sunl">${icoSun(xx-w/2+6,y-4,2.7)}<text class="o" x="${xx-w/2+14}" y="${y}" font-size="10.5" font-weight="700" style="fill:var(--sunt)">${t}</text></g>`;break found}}}}
   // Wettersymbole je 3 Stunden
   const sr=Math.min(low?11:16,cw*3*.28);
   for(let i=0;i<N;i+=3){const g=hs.slice(i,i+3);const pp=g.reduce((a,h)=>a+(h.p||0),0),cc=g.reduce((a,h)=>a+(h.c||0),0)/g.length,tt=g.reduce((a,h)=>a+(h.t||0),0)/g.length;
@@ -1016,7 +1034,7 @@ function drawH(k){
     if(cw*wsSt>=26)s+=`<text x="${x}" y="${yWg}" text-anchor="middle" font-size="9" style="fill:${wcol(g)}">${r0(g)}</text>`});
   s+=band(hs,'tLo','tHi',cx,ty,'var(--max)');
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.a)]))}" fill="none" stroke="var(--feel)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`;
-  s+=now+hzL;
+  s+=now+hzL+sunL;
   for(const[i,y]of fl)s+=`<text class="o" x="${cx(i)}" y="${y}" text-anchor="middle" font-size="10" style="fill:var(--feel)">${r0(hs[i].a)}°</text>`;
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.t)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   hs.forEach((h,i)=>{if(h.t==null)return;const x=cx(i);
@@ -1676,9 +1694,23 @@ $('#gps').onclick=()=>{const b=$('#gps');if(!navigator.geolocation){$('#st').tex
     getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12&accept-language=de`,8000).then(j=>{const a=j.address||{},n=a.city||a.town||a.village||a.municipality||j.name;
       if(!n||!loc.gps||loc.lat!==lat||loc.lon!==lon)return;loc.place=n;sv('loc',loc);document.title=lbl()+' – Wetter mit Tobi';if(document.activeElement!==q)q.value=lbl();if(view==='sun')drawSun()},()=>{})},
     ()=>{b.style.opacity='';$('#st').textContent='Standort wurde nicht freigegeben'},{timeout:15000,maximumAge:60000})};
-if(!document.documentElement.requestFullscreen)$('#fs').hidden=true;   // z. B. iPhone: kein Vollbild für Webseiten
-$('#fs').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}
-  await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}};
+/* Drehen-Knopf: am Handy dreht ein Tipp die Seite quer (Vollbild und Querformat), ein zweiter Tipp dreht zurück ins Hochformat.
+   Am PC (Maus) bleibt es der Vollbild-Knopf. iPhone: Webseiten können weder Vollbild noch drehen – dann kein Knopf. */
+const canFs=!!document.documentElement.requestFullscreen,canRot=!!(screen.orientation&&screen.orientation.lock)&&matchMedia('(pointer:coarse)').matches;
+let rotOn=false;
+$('#fs').innerHTML=canRot?'<svg viewBox="0 0 24 24"><rect x="3" y="8.5" width="8.5" height="13.5" rx="1.8"/><path d="M8.5 4.2A9.5 9.5 0 0 1 20.6 13"/><path d="M17.6 11.4l3 1.9 1.9-3"/></svg>'
+  :'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+if(!canFs&&!canRot)$('#fs').hidden=true;
+const fsUi=()=>{const b=$('#fs'),on=rotOn||!!document.fullscreenElement,t=canRot?(on?'Zurück ins Hochformat':'Quer drehen'):(on?'Vollbild beenden':'Vollbild');
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=t;b.setAttribute('aria-label',t)};
+const rotOff=async()=>{rotOn=false;if(canRot)try{screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}fsUi()};
+$('#fs').onclick=async()=>{if(rotOn||document.fullscreenElement){await rotOff();return}
+  let fs=false;if(canFs)try{await document.documentElement.requestFullscreen();fs=true}catch(e){}
+  if(canRot)try{await screen.orientation.lock('landscape');rotOn=true}catch(e){if(!fs)$('#st').textContent='Drehen geht hier nicht – Handy einfach quer halten'}
+  fsUi()};
+// Vollbild über die Zurück-Geste verlassen: dann auch das Querformat freigeben
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&rotOn)rotOff();else fsUi()});
+fsUi();
 
 /* ---------- Kurzanleitung (erscheint beim ersten Start, später über „Hilfe“) und Anleitung zum Ablegen als App ---------- */
 let instEv=null,hpStep=0,hpBack=null;
