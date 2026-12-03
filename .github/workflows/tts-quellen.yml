@@ -1,0 +1,29 @@
+# Einmalig: holt die freie Vorlesestimme (apptor-tiny-tts, Apache-2.0 / MIT) in diesen Zweig,
+# damit sie geprüft, verkleinert und danach auf nebelloch.de selbst bereitgestellt werden kann.
+name: TTS-Quellen holen
+on:
+  push:
+    branches: [tts-quellen]
+    paths: ['.github/workflows/tts-quellen.yml']
+permissions:
+  contents: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dateien laden
+        run: |
+          set -e
+          H=https://huggingface.co/apptor
+          get(){ mkdir -p "q/$1/$(dirname "$2")"; curl -fsSL --retry 3 -o "q/$1/$2" "$H/$3/resolve/main/$2"; }
+          for f in apptor-g2p-de.json apptor-g2p-de.onnx apptor-tiny-tts-de.json apptor-tiny-tts-de.onnx apptor-vocos-de.int8.onnx speak.py README.md LICENSE tinyvoca/__init__.py tinyvoca/g2p_de.py tinyvoca/math_de.py tinyvoca/normalize_de.py tinyvoca/text.py samples/demo.wav samples/demo-without-vocos.wav; do get de "$f" apptor-tiny-tts; done
+          for f in README.md speak.py web/apptor-tts.js web/index.html web/frontend-de.json web/exceptions-de.json web/austrian-de.json web/.htaccess web/serve.py web/ort/ort.wasm.min.mjs web/ort/ort-wasm-simd-threaded.mjs web/ort/LICENSE web/lame/LICENSE; do get at "$f" apptor-tiny-tts-at; done
+          (cd q && find . -type f -exec sha256sum {} + | sort -k2 > SHA256SUMS && ls -laR | head -80)
+      - name: Einchecken
+        run: |
+          git config user.name "Tobi"
+          git config user.email "tobiwn-source@users.noreply.github.com"
+          git add q
+          git commit -q -m "Quellen der Vorlesestimme (apptor-tiny-tts, Apache-2.0; Vocos MIT)"
+          git push -q origin HEAD:tts-quellen
