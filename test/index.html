@@ -317,7 +317,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <script>
 // eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
 if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
-// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner)
+// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – zurzeit nur der Wetterbericht
 const TESTP=/^\/test(\/|$)/.test(location.pathname),NEU=TESTP||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TT=TESTP?'TEST · ':'';
 document.documentElement.classList.toggle('neu',NEU);document.documentElement.classList.toggle('tp',TESTP);
 {
@@ -809,7 +809,7 @@ $('#sum').addEventListener('scroll',e=>{const s=e.currentTarget;s.classList.togg
 /* Beschriftungen: geschätzte Textbreite, belegte Flächen (damit sich Zahlen nicht überdecken), Achsenschritt nach Platz */
 const tw=(t,fs)=>String(t).length*fs*.62+3,SUNW=2*9*.62+3*7.5*.62+4;   // SUNW: Breite von „60 min“ über einem Sonnenbalken samt Lücke zum Nachbarn
 const boxes=()=>{const B=[];return{add(x,y,w,h){B.push([x-w/2,y-h,x+w/2,y+1])},hit(x,y,w,h){return B.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-h<b[3]&&y+1>b[1])}}};
-/* Balkenzahlen (Testseite): weichen anderen Zahlen und den Balken daneben aus.
+/* Balkenzahlen: weichen anderen Zahlen und den Balken daneben aus.
    bar(): Balken als Hindernis vormerken (o = zu welcher Zahl er gehört – über den eigenen Balken darf sie ragen).
    put(): Zahl an die erste freie Stelle: knapp über dem Balken – mittig, leicht versetzt oder bündig mit einer Balkenkante (side: -1 Regen weicht zuerst
    nach links aus, +1 Sonne nach rechts) –, dann eine Zeile höher, dann in den Balken (P.ins; P.bare: dort notfalls ohne Einheit, die die Achse nennt),
@@ -952,13 +952,8 @@ function draw16(){
   const yKn=y0+41,sx=cx(sel16);LB.add(sx,yKn+9,17,18);
   putT(sel16);D.forEach((d,i)=>{if(i!==sel16&&i%every===0)putT(i)});   // der gewählte Tag zuerst, die übrigen nur, wo Platz ist
   const bw=Math.min(cw*.36,18),lb=cw>=40&&Hh>=300;
-  // Zahl über dem Balken; steht dort schon etwas, in den Balken; passt auch das nicht, entfällt sie (Antippen zeigt den Wert)
-  const barLab=(x,y,t,col,inCol,u)=>{const w=tw(t,9.5)+(u?u.length*7.5*.62+1:0),T=t+(u?`<tspan font-size="7.5" dx="1">${u}</tspan>`:'');
-    if(!LB.hit(x,y-3,w,10)){LB.add(x,y-3,w,10);return`<text x="${x}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:${col}">${T}</text>`}
-    if(y1-y>=15&&w<=bw+4&&!LB.hit(x,y+11,w,10)){LB.add(x,y+11,w,10);return`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:${inCol}">${T}</text>`}
-    return''};
-  let bl='';   // Testseite: Balkenzahlen erst nach den Kurven zeichnen (mit Rand), damit keine Linie sie durchstreicht
-  if(NEU){const BP=barPlacer(LB,9.5,x0,x1);
+  let bl='';   // Balkenzahlen erst nach den Kurven zeichnen (mit Rand), damit keine Linie sie durchstreicht
+  {const BP=barPlacer(LB,9.5,x0,x1);
     D.forEach((d,i)=>{const x=cx(i);if(d.pr!=null&&d.pr>=.05)BP.bar(x-bw-1,py(d.pr),x-1,y1,'r'+i);if(d.sun!=null&&d.sun>.05)BP.bar(x+1,sy(d.sun),x+bw+1,y1,'s'+i)});
     D.forEach((d,i)=>{const x=cx(i),xr=x-bw/2-1,xs=x+bw/2+1;
       if(d.pr!=null&&d.pr>=.05){const y=py(d.pr),sn=d.sn||0,sw=Math.min(d.pr,sn/.7),ys=py(sw);s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
@@ -970,12 +965,6 @@ function draw16(){
       if(d.sun!=null&&d.sun<=.05){s+=`<rect class="z0" x="${x+1}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--sunt)" opacity=".6"/>`;if(lb)bl+=BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[],u:'h'})}
       else if(d.sun!=null){const y=sy(d.sun),P={side:1,bw,ins:{y,h:y1-y,w:bw,col:'#4a3800'}};s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
         if(lb)bl+=d.sun<.995?BP.put(xs,y,r0(d.sun*60),'s'+i,'var(--sunt)',{...P,u:'min'}):BP.put(xs,y,f1(d.sun),'s'+i,'var(--sunt)',{...P,u:'h',bare:1})}})}
-  else D.forEach((d,i)=>{const x=cx(i);
-    if(d.pr!=null&&d.pr>=0.05){const y=py(d.pr),sw=Math.min(d.pr,(d.sn||0)/.7),snow=(d.sn||0)>=.5&&sw>=d.pr*.5;s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
-      if(sw>=.05){const ys=py(sw);s+=`<rect x="${x-bw-1}" y="${ys}" width="${bw}" height="${y1-ys}" rx="2" fill="var(--snow)"/>`}
-      if(lb)s+=snow?barLab(x-bw/2-1,y,r0(d.sn)+'cm','var(--snowt)','#2e1a66'):barLab(x-bw/2-1,y,f1(d.pr),'var(--raint)','#0b2a4a')}
-    if(d.sun!=null&&d.sun>0.05){const y=sy(d.sun);s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
-      if(lb)s+=d.sun<.995?barLab(x+bw/2+1,y,r0(d.sun*60),'var(--sunt)','#4a3800','min'):barLab(x+bw/2+1,y,f1(d.sun),'var(--sunt)','#4a3800','h')}});
   // Windzeile: Pfeil für jeden Tag; die Zahl nur, wo sie Platz hat (gewählter Tag zuerst) – dreistellige Böen passen nicht in jede schmale Spalte
   const WB=boxes(),wOrd=[sel16,...D.map((_,i)=>i).filter(i=>i!==sel16)],wTxt=[];
   for(const i of wOrd){const d=D[i];if(d.ws==null)continue;const t=(cw>=44?'Böen ':'')+r0(d.wg??d.ws),w=tw(t,9.5)-2;if(WB.hit(cx(i),y0+31,w,10))continue;WB.add(cx(i),y0+31,w,10);wTxt[i]=t}
@@ -1082,7 +1071,7 @@ function drawH(k){
    hs.forEach((h,i)=>{if(!h.fog)return;if(A>=0&&i-E<=3){E=i;M=Math.max(M,h.fog)}else{put();A=E=i;M=h.fog}});put()}
   const fl=[];hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;const y=ty(h.a)+(h.a<=h.t?14:-6),w=tw(r0(h.a)+'°',10);if(LB.hit(cx(i),y,w,10))return;LB.add(cx(i),y,w,10);fl.push([i,y])});
   const bw=Math.min(cw*.42,15);let barL='';   // Zahlen über den Balken: erst nach der roten Linie zeichnen (mit Rand), damit die Linie sie nicht durchstreicht
-  if(NEU){const BP=barPlacer(LB,9,x0,x1),lr=cw>=34,lsn=cw>=SUNW+2;
+  {const BP=barPlacer(LB,9,x0,x1),lr=cw>=34,lsn=cw>=SUNW+2;
     hs.forEach((h,i)=>{const x=cx(i);if(h.p!=null&&h.p>=.05)BP.bar(x-bw-.5,py(h.p),x-.5,y1,'r'+i);if(h.s!=null&&h.s>=1)BP.bar(x+.5,sy(h.s),x+bw+.5,y1,'s'+i)});
     hs.forEach((h,i)=>{const x=cx(i),xr=x-bw/2-.5,xs=x+bw/2+.5;
       if(h.p!=null&&h.p>=.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
@@ -1094,15 +1083,6 @@ function drawH(k){
       if(h.s!=null&&h.s<1&&isDay(h)){s+=`<rect class="z0" x="${x+.5}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--sunt)" opacity=".6"/>`;if(lsn)barL+=BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[],u:'min'})||BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[]})}
       if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
         if(lsn)barL+=BP.put(xs,y,r0(h.s),'s'+i,'var(--sunt)',{side:1,bw,u:'min',bare:1,ins:{y,h:y1-y,w:bw,col:'#4a3800'}})}})}
-  else hs.forEach((h,i)=>{const x=cx(i);
-    if(h.p!=null&&h.p>=0.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,snow=h.sf>=.5&&h.sn>=.05;s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
-      if(sw>=.02){const ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${ys}" width="${bw}" height="${y1-ys}" rx="1.5" fill="var(--snow)"/>`}
-      const t=snow?f1(h.sn):f1(h.p),w=tw(t+(snow?'cm':''),9);
-      if(cw>=34&&!LB.hit(x-bw/2,y-3,w,9)&&(LB.add(x-bw/2,y-3,w,9),true))barL+=`<text class="o" x="${x-bw/2}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--${snow?'snowt':'raint'})">${t}${snow?'<tspan font-size="7.5">cm</tspan>':''}</text>`}
-    if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
-      // breite Spalten: Minuten über dem Balken (wie die Regenmenge)
-      // Breite immer für zwei Ziffern rechnen: entweder stehen alle Stundenwerte da oder keiner
-      if(cw>=SUNW+2&&h.s>=5){const t=r0(h.s),xl=x+bw/2+.5;if(!LB.hit(xl,y-3,SUNW,9)){LB.add(xl,y-3,SUNW,9);barL+=`<text class="o" x="${xl}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--sunt)">${t}<tspan font-size="7.5" dx="1">min</tspan></text>`}}}});
   // Sonnenstunden des Tages als Zahl über den Balken, dort wo die meiste Sonne ist – dieselbe Zahl wie in der Kopfzeile
   let sunL='';
   // Platz suchen: zuerst über der Mitte der Sonnenzeit, dann seitlich versetzt; jeweils knapp über den Balken oder etwas höher
