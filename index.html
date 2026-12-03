@@ -1843,7 +1843,7 @@ function rWind(G){const W=G.filter(h=>h.w!=null);if(!W.length)return'';const w=M
 // Gefahren: Glätte, dichter oder gefrierender Nebel, Gewitter, Hitze
 function rHaz(G){const S=[],mi=Math.max(0,...G.map(h=>h.ice||0));
   if(mi){const s=rSpan(G,h=>h.ice>=Math.min(mi,2));S.push(`${mi===3?'Achtung, Glatteis durch gefrierenden Regen':mi===2?'Vorsicht, Glättegefahr':'Stellenweise Reifglätte möglich'}${s?' '+s:''}.`)}
-  if(G.some(h=>h.fog>=1&&h.vi!=null&&h.vi<200))S.push('Im Nebel teils unter 200 Metern Sicht.');
+  if(G.some(h=>h.fog>=1&&h.vi!=null&&h.vi<200))S.push('Im Nebel teils unter 200 Meter Sicht.');
   if(Math.max(0,...G.map(h=>h.ts||0))>=.6)S.push('Bei Gewittern sind Starkregen, Hagel und Sturmböen möglich.');
   const ht=Math.max(0,...G.map(h=>h.heat||0));if(ht){const a=Math.max(...G.map(h=>h.a??-99));S.push(`${ht>1?'Extreme':'Starke'} Wärmebelastung, gefühlt bis ${sp.g(a)}. Viel trinken und die Mittagshitze meiden.`)}
   return S}
