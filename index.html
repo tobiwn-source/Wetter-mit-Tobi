@@ -807,6 +807,28 @@ $('#sum').addEventListener('scroll',e=>{const s=e.currentTarget;s.classList.togg
 /* Beschriftungen: geschätzte Textbreite, belegte Flächen (damit sich Zahlen nicht überdecken), Achsenschritt nach Platz */
 const tw=(t,fs)=>String(t).length*fs*.62+3,SUNW=2*9*.62+3*7.5*.62+4;   // SUNW: Breite von „60 min“ über einem Sonnenbalken samt Lücke zum Nachbarn
 const boxes=()=>{const B=[];return{add(x,y,w,h){B.push([x-w/2,y-h,x+w/2,y+1])},hit(x,y,w,h){return B.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-h<b[3]&&y+1>b[1])}}};
+/* Balkenzahlen (Testseite): weichen anderen Zahlen und den Balken daneben aus.
+   bar(): Balken als Hindernis vormerken (o = zu welcher Zahl er gehört – über den eigenen Balken darf sie ragen).
+   put(): Zahl an die erste freie Stelle: knapp über dem Balken – mittig, leicht versetzt oder bündig mit einer Balkenkante (side: -1 Regen weicht zuerst
+   nach links aus, +1 Sonne nach rechts) –, dann eine Zeile höher, dann in den Balken (P.ins; P.bare: dort notfalls ohne Einheit, die die Achse nennt),
+   zuletzt zwei Zeilen höher; passt nichts, entfällt sie (Antippen zeigt den Wert). P.stack: direkt über die zuvor gesetzte Zahl (Schneemenge über der
+   Regenmenge), P.insFirst: zuerst in den Balken. Die Zahl bleibt zwischen lo und hi (Diagrammfläche). Wo sie steht, steht danach in .at */
+function barPlacer(LB,fs,lo,hi){const BX=[],us=fs-1.5,h=fs+1;return{at:null,
+  bar(xa,ya,xb,yb,o){if(yb-ya>.5)BX.push([xa-1,ya-1,xb+1,yb,o])},
+  put(x,y,t,o,col,P){const u=P.u||'',I=P.ins,sd=P.side,A=this.at,st=P.stack&&A&&!A.k,
+      F={w:tw(t,fs)+(u?u.length*us*.62+1:0),T:t+(u?`<tspan font-size="${us}" dx="1">${u}</tspan>`:'')},N={w:tw(t,fs),T:t},e=Math.max(4,(F.w-P.bw)/2+1),
+      up=(dy,j)=>(j?[0,sd*e]:[0,-2*sd,2*sd,sd*e,-sd*e]).map(dx=>({X:x+dx,Y:y+dy,v:F})),
+      inn=v=>I&&I.h>=fs+5.5&&v.w<=I.w+4?[{X:x,Y:I.y+fs+1.5,v,k:1}]:[];
+    let L=st?(()=>{const dx=A.x-x,dy=A.y-y-h-1.5;return[[dx,dy],[dx-3,dy],[dx+3,dy],[-e,dy],[e,dy],[dx,dy-h-1.5]].map(([a,b])=>({X:x+a,Y:y+b,v:F}))})():(P.rows||[-3,-14]).flatMap(up);
+    const IN=[...inn(F),...(P.bare&&u?inn(N):[])];
+    L=P.insFirst?[...IN,...L]:[...L,...IN];
+    if(!st)L.push(...(P.late||[-25]).flatMap(dy=>up(dy,1)));
+    this.at=null;
+    for(const{X,Y,v,k}of L){const w=v.w;if(X-w/2<lo-1||X+w/2>hi+1||LB.hit(X,Y,w,h)||!k&&BX.some(b=>b[4]!==o&&X-w/2<b[2]&&X+w/2>b[0]&&Y-h<b[3]&&Y+1>b[1]))continue;
+      LB.add(X,Y,w,h);this.at={x:X,y:Y,k};
+      return k?`<text x="${X}" y="${Y}" text-anchor="middle" font-size="${fs}" font-weight="600" style="fill:${I.col}">${v.T}</text>`
+        :`<text class="o" x="${X}" y="${Y}" text-anchor="middle" font-size="${fs}" style="fill:${col}">${v.T}</text>`}
+    return''}}}
 const stepFor=(range,px)=>[1,2,5,10,20,50].find(s=>s/range*px>=13)||50;
 
 /* ---------- UV, Ozon, Feinstaub, Pollen: Copernicus-Atmosphärendienst (CAMS) über Open-Meteo – je Ort höchstens einmal pro Stunde, 4 Tage ---------- */
@@ -933,7 +955,20 @@ function draw16(){
     if(!LB.hit(x,y-3,w,10)){LB.add(x,y-3,w,10);return`<text x="${x}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:${col}">${T}</text>`}
     if(y1-y>=15&&w<=bw+4&&!LB.hit(x,y+11,w,10)){LB.add(x,y+11,w,10);return`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:${inCol}">${T}</text>`}
     return''};
-  D.forEach((d,i)=>{const x=cx(i);
+  let bl='';   // Testseite: Balkenzahlen erst nach den Kurven zeichnen (mit Rand), damit keine Linie sie durchstreicht
+  if(NEU){const BP=barPlacer(LB,9.5,x0,x1);
+    D.forEach((d,i)=>{const x=cx(i);if(d.pr!=null&&d.pr>=.05)BP.bar(x-bw-1,py(d.pr),x-1,y1,'r'+i);if(d.sun!=null&&d.sun>.05)BP.bar(x+1,sy(d.sun),x+bw+1,y1,'s'+i)});
+    D.forEach((d,i)=>{const x=cx(i),xr=x-bw/2-1,xs=x+bw/2+1;
+      if(d.pr!=null&&d.pr>=.05){const y=py(d.pr),sn=d.sn||0,sw=Math.min(d.pr,sn/.7),ys=py(sw);s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
+        if(sw>=.05)s+=`<rect x="${x-bw-1}" y="${ys}" width="${bw}" height="${y1-ys}" rx="2" fill="var(--snow)"/>`;
+        if(lb){bl+=BP.put(xr,y,f1(d.pr),'r'+i,'var(--raint)',{side:-1,bw,ins:{y,h:y1-y,w:bw,col:'#0b2a4a'}});
+          // Schnee: die Menge in cm dazu – in den violetten Teil, wenn er hoch genug ist, sonst direkt über die Regenzahl
+          if(sn>=.1)bl+=BP.put(xr,y,sn<1?f1(Math.max(.1,sn)):r0(sn),'r'+i,'var(--snowt)',{side:-1,bw,u:'cm',stack:1,insFirst:1,ins:sw>=.05?{y:ys,h:y1-ys,w:bw,col:'#2e1a66'}:null})}}
+      else if(d.pr!=null){s+=`<rect class="z0" x="${x-bw-1}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--raint)" opacity=".6"/>`;if(lb)bl+=BP.put(xr,y1-2,'0','r'+i,'var(--raint)',{side:-1,bw,rows:[-3],late:[]})}
+      if(d.sun!=null&&d.sun<=.05){s+=`<rect class="z0" x="${x+1}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--sunt)" opacity=".6"/>`;if(lb)bl+=BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[],u:'h'})}
+      else if(d.sun!=null){const y=sy(d.sun),P={side:1,bw,ins:{y,h:y1-y,w:bw,col:'#4a3800'}};s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
+        if(lb)bl+=d.sun<.995?BP.put(xs,y,r0(d.sun*60),'s'+i,'var(--sunt)',{...P,u:'min'}):BP.put(xs,y,f1(d.sun),'s'+i,'var(--sunt)',{...P,u:'h',bare:1})}})}
+  else D.forEach((d,i)=>{const x=cx(i);
     if(d.pr!=null&&d.pr>=0.05){const y=py(d.pr),sw=Math.min(d.pr,(d.sn||0)/.7),snow=(d.sn||0)>=.5&&sw>=d.pr*.5;s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.05){const ys=py(sw);s+=`<rect x="${x-bw-1}" y="${ys}" width="${bw}" height="${y1-ys}" rx="2" fill="var(--snow)"/>`}
       if(lb)s+=snow?barLab(x-bw/2-1,y,r0(d.sn)+'cm','var(--snowt)','#2e1a66'):barLab(x-bw/2-1,y,f1(d.pr),'var(--raint)','#0b2a4a')}
@@ -954,6 +989,7 @@ function draw16(){
     if(d.tmax!=null){s+=`<circle cx="${x}" cy="${ty(d.tmax)}" r="3" fill="var(--max)"/><circle cx="${x}" cy="${ty(d.tmin)}" r="3" fill="var(--min)"/>`;
       if(lab[i])s+=`<text class="v" x="${x}" y="${ty(d.tmax)-7}" text-anchor="middle" style="fill:var(--max)">${r0(d.tmax)}°</text><text class="v" x="${x}" y="${ty(d.tmin)+15}" text-anchor="middle" style="fill:var(--min)">${r0(d.tmin)}°</text>`}
     s+=`<text x="${x}" y="${y1+14}" text-anchor="middle" style="fill:${sl?'#fff':'var(--ink)'}" font-weight="600" font-size="${nar?10.5:11}">${wd}</text><text x="${x}" y="${y1+27}" text-anchor="middle" font-size="${nar?9.5:11}" ${sl?'style="fill:#fff"':''}>${dt.getDate()}.${cw>=30?(dt.getMonth()+1)+'.':''}</text>`});
+  s+=bl;
   // Merkzeichen unter dem Datum: Glätte, Gewitter, Hitze (bei schmalen Spalten nur das wichtigste)
   if(fl16)D.forEach((d,i)=>{const F=FL[i],I=[];if(F.ice)I.push(x=>icoIce(x,y1+39,4.3,F.ice>=2?'var(--ice)':'var(--mut)',1.7));if(F.ts>=.3)I.push(x=>icoBolt(x,y1+39,5));if(F.heat)I.push(x=>icoHeat(x,y1+39,5));
     const n=Math.min(I.length,cw>=26?2:1),x=cx(i);for(let k=0;k<n;k++)s+=I[k](x+(k-(n-1)/2)*11)});
@@ -1030,7 +1066,7 @@ function drawH(k){
   if(selH>=0)putT(selH);hs.forEach((h,i)=>{if(i!==selH&&h.h%ls===0)putT(i)});   // die gewählte Stunde zuerst, die übrigen nur, wo Platz ist
   let now='';
   // „jetzt“: die Werte einer Stunde stehen in der Spaltenmitte – um 15:00 liegt die Marke also genau auf der „15“. Steht der Schieber woanders, bleibt „jetzt“ als dünne Linie.
-  if(nowX!=null){const lf=nowX>x1-34;LB.add(nowX+(lf?-18:18),tBot+14,32,10);
+  if(nowX!=null){const lf=nowX>x1-34;LB.add(nowX+(lf?-18:18),tBot+16,32,15);
     now=`<text class="o" x="${nowX+(lf?-4:4)}" y="${tBot+14}" ${lf?'text-anchor="end"':''} font-size="10" style="fill:#e4002b" font-weight="700">jetzt</text>`;
     if(selH>=0)now+=`<line x1="${nowX}" x2="${nowX}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="1.300" stroke-dasharray="3 3"/>`}
   now+=`<line x1="${sx}" x2="${sx}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="2.500" stroke-linecap="round"/>`;
@@ -1044,7 +1080,19 @@ function drawH(k){
    hs.forEach((h,i)=>{if(!h.fog)return;if(A>=0&&i-E<=3){E=i;M=Math.max(M,h.fog)}else{put();A=E=i;M=h.fog}});put()}
   const fl=[];hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;const y=ty(h.a)+(h.a<=h.t?14:-6),w=tw(r0(h.a)+'°',10);if(LB.hit(cx(i),y,w,10))return;LB.add(cx(i),y,w,10);fl.push([i,y])});
   const bw=Math.min(cw*.42,15);let barL='';   // Zahlen über den Balken: erst nach der roten Linie zeichnen (mit Rand), damit die Linie sie nicht durchstreicht
-  hs.forEach((h,i)=>{const x=cx(i);
+  if(NEU){const BP=barPlacer(LB,9,x0,x1),lr=cw>=34,lsn=cw>=SUNW+2;
+    hs.forEach((h,i)=>{const x=cx(i);if(h.p!=null&&h.p>=.05)BP.bar(x-bw-.5,py(h.p),x-.5,y1,'r'+i);if(h.s!=null&&h.s>=1)BP.bar(x+.5,sy(h.s),x+bw+.5,y1,'s'+i)});
+    hs.forEach((h,i)=>{const x=cx(i),xr=x-bw/2-.5,xs=x+bw/2+.5;
+      if(h.p!=null&&h.p>=.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
+        if(sw>=.02)s+=`<rect x="${x-bw-.5}" y="${ys}" width="${bw}" height="${y1-ys}" rx="1.5" fill="var(--snow)"/>`;
+        if(lr){barL+=BP.put(xr,y,f1(h.p),'r'+i,'var(--raint)',{side:-1,bw,ins:{y,h:y1-y,w:bw,col:'#0b2a4a'}});
+          // Schnee: die Menge in cm dazu (nur wenn welcher fällt)
+          if(h.sn>=.05)barL+=BP.put(xr,y,f1(h.sn),'r'+i,'var(--snowt)',{side:-1,bw,u:'cm',stack:1,insFirst:1,ins:sw>=.02?{y:ys,h:y1-ys,w:bw,col:'#2e1a66'}:null})}}
+      else if(h.p!=null){s+=`<rect class="z0" x="${x-bw-.5}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--raint)" opacity=".6"/>`;if(lr)barL+=BP.put(xr,y1-2,'0','r'+i,'var(--raint)',{side:-1,bw,rows:[-3],late:[]})}
+      if(h.s!=null&&h.s<1&&isDay(h)){s+=`<rect class="z0" x="${x+.5}" y="${y1-2}" width="${bw}" height="2" rx="1" fill="var(--sunt)" opacity=".6"/>`;if(lsn)barL+=BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[],u:'min'})||BP.put(xs,y1-2,'0','s'+i,'var(--sunt)',{side:1,bw,rows:[-3],late:[]})}
+      if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
+        if(lsn)barL+=BP.put(xs,y,r0(h.s),'s'+i,'var(--sunt)',{side:1,bw,u:'min',bare:1,ins:{y,h:y1-y,w:bw,col:'#4a3800'}})}})}
+  else hs.forEach((h,i)=>{const x=cx(i);
     if(h.p!=null&&h.p>=0.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,snow=h.sf>=.5&&h.sn>=.05;s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.02){const ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${ys}" width="${bw}" height="${y1-ys}" rx="1.5" fill="var(--snow)"/>`}
       const t=snow?f1(h.sn):f1(h.p),w=tw(t+(snow?'cm':''),9);
@@ -1113,6 +1161,8 @@ const ro=new ResizeObserver(()=>{if(innerWidth>innerHeight&&innerHeight<=500&&ld
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',GLU='lib/maplibre-gl-5.24.1/maplibre-gl',EOX='https://tiles.maps.eox.at/wmts/1.0.0/';
 const R_WIDE=1500,R_NEAR=10,Z_FAR=5.2;   // km: der weite Umkreis um den Ort, mit dem die Karte öffnet (etwa so groß wie Europa) · „nah heran“ · Zoomstufe, unter der die Karte als weit herausgezoomt gilt
 let map=null,mReady=false,marker=null,frames=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide,rTouch=0,rOpen=0,pendRv=null,mapErr='',glP=null,protoOn=false;
+let warnTm=0,warnWait=false;   // Reiter Warnung: „Warnkarte lädt …“, bis die Kacheln da sind
+function warnChk(){if(warnWait&&rLay==='warn'&&view==='radar')windNow()}
 let rLay=ld('rl','rain');if(!['rain','wind','sun','fog','temp','warn'].includes(rLay))rLay='rain';   // was die Karte zeigt
 /* Karte schon beim Öffnen der App vorbereiten, damit der Reiter ohne Wartezeit da ist – im Mobilfunk nur das Kartenprogramm, im Datensparmodus nichts */
 const preLater=ms=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(preRadar,{timeout:3000}):preRadar(),ms);   // erst wenn der Start erledigt ist und gerade nichts zu tun ist
@@ -1177,7 +1227,7 @@ function mapInit(){
     clearTimeout(fxTm);if(rLay!=='rain'&&rLay!=='warn')fxTm=setTimeout(()=>{if(!fxCovers())fxLoad()},700);gwChip();
     if(rLay==='rain'&&bs)cvUp('bs');else if(fx)cvUp('fx');
     clearTimeout(dryTm);dryTm=setTimeout(dryHint,450);zBtns();valLater(rLay==='rain'?350:60);cityVals()});
-  map.on('sourcedata',rvCheck);map.on('error',e=>{if(e&&/^rv/.test(e.sourceId||'')&&e.error&&e.error.status===429&&Date.now()-rvLim>60e3){rvLim=Date.now();dryHint()}rvCheck()});
+  map.on('sourcedata',e=>{rvCheck(e);if(e&&e.sourceId==='warn'&&warnWait){clearTimeout(warnTm);warnTm=setTimeout(warnChk,150)}});map.on('idle',warnChk);map.on('error',e=>{if(e&&/^rv/.test(e.sourceId||'')&&e.error&&e.error.status===429&&Date.now()-rvLim>60e3){rvLim=Date.now();dryHint()}rvCheck()});
   return true}
 /* bg = im Hintergrund vorbereiten: Karte, Livebild und Vorhersage laden, während eine andere Ansicht zu sehen ist */
 async function radar(bg){
@@ -1192,7 +1242,7 @@ async function radar(bg){
   nearNext=false;
   layTabs();zBtns();if(!bg)gCities();
   if(!mReady)return;   // geht weiter, sobald die Karte bereit ist (siehe mapInit)
-  if(rLay==='warn'){warnLay();return}
+  if(rLay==='warn'){warnLay();if(!bg)warnView();return}
   if(rLay!=='rain'){fxEnsure();return}
   if(!frames.length||Date.now()-framesAt>5*60e3)await loadFrames();
   if(!bg&&view==='radar'&&pendRv&&!lite())pendRv();
@@ -1467,6 +1517,10 @@ function layTabs(){const l=$('#rl');l.querySelectorAll('button').forEach(b=>{con
 function warnLay(){if(!map)return;$('#rad').classList.add('nt');
   if(map.getLayer('warn')){const s=map.getSource('warn');if(s&&s.setTiles&&Date.now()-(warn.tAt||0)>10*60e3){warn.tAt=Date.now();s.setTiles([`wdw://{z}/{x}/{y}?v=${Math.floor(Date.now()/6e5)}`])}map.setLayoutProperty('warn','visibility','visible')}
   $('#rt').innerHTML='<b>Jetzt gültig</b> · DWD';$('#rli').className='wn';$('#rls').hidden=true;$('#rl0').textContent='Stufe 1';$('#rl1').textContent='4';windNow();mini();if(gPick)pickCard()}
+/* Reiter Warnung: liegt der Ort nicht im Bild oder steht die Karte weit draußen, zur Umgebung des Ortes – dort sind die Warngebiete gut zu sehen */
+function warnView(){if(!map||!mReady)return;const z=map.getZoom(),b=map.getBounds(),c=map.getCenter();
+  if(inDE(loc)){if(z>=4.5&&b.contains([loc.lon,loc.lat]))return;around(120,1200)}
+  else if(z<4.5||!inDE({lat:c.lat,lon:c.lng})){stop();map.fitBounds([[5.8,47.2],[15.1,55.1]],{padding:{top:14,left:14,right:14,bottom:$('.rb').offsetHeight+18},duration:1200})}}
 function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date.now();layTabs();legend();const rn=l==='rain',wn=l==='warn';
   $('#rad').classList.toggle('nt',wn);if(map.getLayer('warn'))map.setLayoutProperty('warn','visibility',wn?'visible':'none');gwSet();
   if(mReady){if(map.getLayer('cl'))map.setLayoutProperty('cl','visibility',rn?'visible':'none');
@@ -1475,7 +1529,7 @@ function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date
     if((rn||wn)&&map.getLayer('fx'))map.setPaintProperty('fx','raster-opacity',0);arrSet(fk)}
   $('#rbar').hidden=true;
   if(rn){if(mReady){if(!frames.length||Date.now()-framesAt>5*60e3)loadFrames().then(()=>{if(view==='radar'&&pendRv)pendRv()});else{prog();showRain(fi)}}}
-  else if(wn)warnLay();
+  else if(wn){warnLay();warnView()}
   else{$('#rt').textContent='';fxEnsure();if(fx&&!fxBusy)showFx(fk)}
   dryHint();windNow();warnShow();mini();valSet();cityVals();if(gPick)pickCard()}
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLay(b.dataset.l)});
@@ -1588,7 +1642,7 @@ function fxAt(k){if(!fx||fx.meKey!==lkey(loc))return null;const m=fx.me,h=hAt(+f
   return{w:hw?h.w:m.wind_speed_10m[k],g:hw?(h.g??h.w):m.wind_gusts_10m[k],d:hw?h.d:m.wind_direction_10m[k],t:h&&h.t!=null?h.t:m.temperature_2m[k],cc:m.cloud_cover[k],sun:m.sunshine_duration[k],day:m.is_day[k],vis:m.visibility[k],code:m.weather_code[k]}}
 function windNow(){const el=$('#rw'),dot='<i class="pd"></i>';let s='';
   if(rLay==='rain'){const h=hAt(Date.now());if(h&&h.w!=null){const g=h.g??h.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}}
-  else if(rLay==='warn')s='<span><b>Karte: jetzt gültig</b> · DWD</span>';
+  else if(rLay==='warn'){warnWait=!!(map&&mReady&&map.getSource('warn')&&!map.isSourceLoaded('warn'));s=warnWait?'<span>Warnkarte lädt …</span>':'<span><b>Karte: jetzt gültig</b> · DWD</span>'}
   else s=fxTxt(rLay,fx&&!fxBusy?fxAt(fk):null,1);
   el.innerHTML=s;el.hidden=!s;rlsFit();warnList()}
 /* Schnee-Zeichen in der Legende nur, wenn der Windwert daneben trotzdem ganz lesbar bleibt */
