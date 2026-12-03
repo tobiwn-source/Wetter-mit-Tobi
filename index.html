@@ -2006,7 +2006,7 @@ function plShow(){const p=$('#pl');if(!p||p.hidden)return;const pb=$('#plp'),N=e
   if(N){on=nv.on;run=on&&!nv.paused;const i=nvCur();
     if(nv.err){txt=nv.err;pr=0}
     else if(!on)txt='Ende des Wetterberichts.';
-    else if(!nvReady&&nv.total&&nv.got<nv.total){txt=`Die Stimme wird geladen: ${Math.round(nv.got/1e6)} von ${Math.round(nv.total/1e6)} MB – nur beim ersten Mal.`;pr=nv.got/nv.total}
+    else if(!nvReady&&nv.total&&nv.got<nv.total){txt=`Die Stimme wird geladen: ${Math.floor(100*nv.got/nv.total)} % – nur beim ersten Mal.`;pr=nv.got/nv.total}
     else if(i==null)txt=nv.L.length?'Einen Moment, der Wetterbericht wird gesprochen …':'Einen Moment, ich hole die neuesten Wetterdaten …';
     else txt=nv.L[i][1];
     if(pr==null)pr=on?(i==null?Math.max(0,nv.ci)/Math.max(1,nv.C.length+3)*.1:i/Math.max(1,nv.L.length)):1}
@@ -2037,7 +2037,7 @@ const SPR={frau:{n:'Sprecherin',ic:'👩',d:'klar und ruhig',st:0},mann:{n:'Spre
   robo:{n:'Roboter',ic:'🤖',d:'piept und rechnet',st:1,melodie:0,tempo:.96,fx:1},
   baer:{n:'Brummbär',ic:'🐻',d:'tief und gemütlich',st:1,hoehe:-.2,melodie:.75,tempo:.92,rate:.94},
   geraet:{n:'Gerätestimme',ic:'📱',d:'ohne Download, nur bei eingeschaltetem Bildschirm'}};
-const NVMB=58,NVC='wmt-tts-1';   // einmaliger Download in MB; Name des Gerätespeichers (wie in tts/worker.js)
+const NVMB=45,NVC='wmt-tts-1';   // einmaliger Download in MB (komprimiert übertragen; ausgepackt 58 MB); Name des Gerätespeichers (wie in tts/worker.js)
 let spr=SPR[ld('spr','')]?ld('spr',''):'',nvW=null,nvReady=false,nvHas=false,nvSr=24000,nvSil=null,eng='say';
 // liegt die Stimme schon im Gerätespeicher? (nur nachsehen, nichts laden)
 try{caches.open(NVC).then(c=>c.match(new URL('tts/apptor-tiny-tts-de.onnx',document.baseURI).href)).then(r=>{nvHas=!!r},()=>{})}catch(e){}
@@ -2216,7 +2216,7 @@ Kontakt per E-Mail: <button class="lnk" id="dsm" type="button">Adresse zeigen</b
 <h3>Standort</h3>
 <p>Nur wenn du auf das Zielkreuz tippst, fragt der Browser nach deinem Standort. Die Koordinaten werden nur genutzt, um das Wetter dafür abzurufen und den Ortsnamen zu finden. Ist „Mein Standort“ gewählt und hast du die Freigabe schon erteilt, frischt der Wetterbericht die Position vor dem Vorlesen auf.</p>
 <h3>Vorlesen</h3>
-<p>Den Wetterbericht stellt die App auf deinem Gerät aus den Wetterdaten zusammen. Auch die Stimmen (Sprecherin, Sprecher, Wetterfrosch, Roboter, Brummbär) rechnet dein Gerät: Beim ersten Mal lädt die App dafür einmalig die Sprachmodelle (etwa 58 MB) von nebelloch.de und legt sie im Speicher des Browsers ab – der Text verlässt dein Gerät dabei nicht. Löschen kannst du sie über die Website-Daten deines Browsers.
+<p>Den Wetterbericht stellt die App auf deinem Gerät aus den Wetterdaten zusammen. Auch die Stimmen (Sprecherin, Sprecher, Wetterfrosch, Roboter, Brummbär) rechnet dein Gerät: Beim ersten Mal lädt die App dafür einmalig die Sprachmodelle (etwa 45 MB) von nebelloch.de und legt sie im Speicher des Browsers ab – der Text verlässt dein Gerät dabei nicht. Löschen kannst du sie über die Website-Daten deines Browsers.
 Wählst du die „Gerätestimme“, liest die Sprachausgabe deines Geräts oder Browsers vor. Am Handy bleibt dabei alles auf dem Gerät; manche Browser am PC (etwa Chrome mit „Google“-Stimmen oder Edge mit „Online“-Stimmen) schicken den Text dafür an ihren Anbieter.</p>
 <p style="font-size:12.5px;color:var(--mut)">Sprachmodelle: apptor-tiny-tts (Apache-2.0, apptor.at, auf Basis von tiny-voca) und Vocos (MIT), ausgeführt mit ONNX Runtime Web (MIT) – <a href="tts/LIZENZEN.txt" target="_blank" rel="noopener">Lizenzen</a>.</p>
 <h3>Dienste, die die App abruft</h3>
