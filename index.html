@@ -140,7 +140,14 @@ svg .v{font-size:11px;font-weight:600}
 .rsn{display:inline-flex;align-items:center;gap:3px;flex:none}.rsn b{font-weight:inherit}@media (max-width:439px){.rsn b{display:none}.rsn::after{content:'❄'}}.rsn[hidden]{display:none}.rsn i{display:inline-block;width:12px;height:7px;border-radius:4px;background:linear-gradient(90deg,#bfffff,#72b2ff)}
 .wl{margin:10px 0;padding:10px 12px;border-radius:10px;border-left:8px solid var(--wc);background:var(--chip)}.wl h3{margin:0 0 2px;font-size:16px}.wl .wt{font-size:13px;color:var(--mut);margin-bottom:6px}.wl p{margin:6px 0 0;font-size:14px;line-height:1.4}
 .rleg i.wn{background:linear-gradient(90deg,#ffe14d 0 25%,#ff9a1f 25% 50%,#e8231e 50% 75%,#9c1aa8 75%)}
-#rad.nt #rp,#rad.nt #rs{visibility:hidden}
+#rad.nt #rp,#rad.nt #rs{visibility:hidden}#rad.nt .rr{display:none}
+/* Reiter Warnung: die Warnungen am Ort gleich als Liste (Antippen = ganzer Text) */
+.rwl{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;max-height:min(34vh,232px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.rwl[hidden]{display:none}
+.rwl button{display:block;flex:none;width:100%;min-height:0;padding:5px 28px 6px 9px;border-radius:9px;border-left:6px solid var(--wc);background:var(--chip);color:var(--ink);font-size:14px;line-height:1.3;text-align:left;position:relative}
+.rwl button small{font-size:12.5px;color:var(--mut)}
+.rwl button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--mut)}
+.rwl button::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-54%);font-size:20px;line-height:1;color:var(--mut)}
+.rwl p{margin:1px 2px;font-size:13px;color:var(--mut)}
 footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center}
 .lgb{min-height:30px;padding:0 10px;font-size:12px;border-radius:13px;background:var(--chip);color:var(--ink)}
 .lg{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
@@ -158,6 +165,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
  .rz button{width:32px;height:32px}.rz #zn{margin-top:3px}
  .rc{grid-template-columns:auto minmax(250px,1fr) auto;width:min(900px,100%);gap:2px 10px;padding:4px 8px}.rr{grid-column:auto}.rleg{display:none}.rx{order:4}}
 @media (max-height:500px) and (max-width:720px){.rl button{padding:0 6px;font-size:13px}}
+@media (max-height:500px){#rad.nt .rr{display:flex}.rx{grid-row:1;grid-column:-2/-1}.rwl{max-height:min(36vh,124px)}.rwl button{padding:3px 26px 4px 8px;font-size:13px}.rwl button span{-webkit-line-clamp:1}}
 @media (max-height:500px) and (min-width:940px){.rc{grid-template-columns:auto minmax(250px,1.2fr) minmax(190px,1fr) auto}.rleg{display:flex;grid-column:auto}}
 
 /* Sonne: Tag und Nacht */
@@ -202,6 +210,31 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .hpd button{min-height:0;width:22px;height:22px;padding:0;background:none;display:flex;align-items:center;justify-content:center}.hpd button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--grid)}.hpd button.on::before{background:#2a6db5}
 button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 2px;font-weight:600}
 #hb{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:15px;background:var(--chip);color:var(--ink)}
+/* Wetterbericht zum Anhören: Knopf in der Fußzeile, Abspielleiste unten */
+#say{min-height:30px;padding:0 11px 0 8px;font-size:12.5px;font-weight:600;border-radius:15px;background:var(--chip);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+#say svg{width:17px;height:17px;color:#2a6db5;flex:none}#say.on{background:var(--sun);color:#14325a}#say.on svg{color:#14325a}
+.pl{position:fixed;left:8px;right:8px;margin:0 auto;max-width:560px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2400;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.38);padding:8px 10px 6px 12px;animation:rup .16s ease}
+.pl[hidden]{display:none}
+.plh{display:flex;align-items:center;gap:6px}.plh b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pli svg{width:20px;height:20px;color:#2a6db5;display:block}@media (max-width:399px){.plw{display:none}}
+.plh button{flex:none;width:40px;min-height:38px;padding:0;border-radius:10px;background:var(--chip);color:var(--ink);display:grid;place-items:center}
+.plh button svg{width:19px;height:19px;fill:currentColor}.plh button:disabled{opacity:.35}#plp{background:#2a6db5;color:#fff}
+#pls{margin:7px 0;font-size:15px;line-height:1.38;min-height:4.1em}
+.plg{height:4px;border-radius:2px;background:var(--grid);overflow:hidden}.plg i{display:block;height:100%;width:0;background:var(--sun);transition:width .35s}
+.plm{display:flex;justify-content:flex-end;margin-top:2px}
+.sayt h3{display:flex;align-items:center;gap:6px;margin:14px 0 4px;font-size:16px}.sayt p{line-height:1.45;margin:4px 0}
+.sn{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:14px}
+.sset{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:14px}.sset label{display:flex;align-items:center;gap:6px}
+.sset select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--grid);background:var(--bg);color:var(--ink);max-width:230px}
+@media (max-height:500px){#say{order:-2}#pls{min-height:2.8em;font-size:14px;margin:4px 0}}
+.plm{align-items:center;gap:8px}#plv{white-space:nowrap}
+html:not(.neu) #say{display:none}
+html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:3000;background:#e4002b;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 9px 4px;border-radius:0 0 7px 7px;pointer-events:none}
+/* Sprecher wählen */
+.spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.spg button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;align-content:center;text-align:left;min-height:60px;padding:8px 10px;border-radius:12px;background:var(--chip);color:var(--ink);border:2px solid transparent;font-size:15px}
+.spg button.on{border-color:#2a6db5}.spg .spi{grid-row:1/3;font-size:28px;line-height:1}.spg b{font-size:15px}.spg small{font-size:12px;line-height:1.25;color:var(--mut)}
+#nva{display:none}
 /* Menü „Mehr“ */
 .mnb{position:fixed;inset:0;z-index:2499}.mnb[hidden]{display:none}
 .mn{position:fixed;z-index:2500;min-width:236px;max-width:calc(100vw - 16px);background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.42);padding:6px;display:flex;flex-direction:column;gap:2px;animation:rup .16s ease}.mn[hidden]{display:none}
@@ -252,6 +285,7 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
       <div class="rl" id="rl" role="group" aria-label="Was die Karte zeigt"><button data-l="rain">Regen</button><button data-l="wind">Wind</button><button data-l="sun">Sonne</button><button data-l="fog">Nebel</button><button data-l="temp">Temp.</button><button data-l="warn">Warnung</button></div>
       <button class="rx" id="rx" aria-label="Bedienleiste einklappen" title="Einklappen – ganze Karte zeigen"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="rr"><button id="rp" aria-label="Abspielen">▶</button><input id="rs" type="range" min="0" max="0" value="0" aria-label="Zeit"><span id="rt"></span></div>
+      <div class="rwl" id="rwl" hidden></div>
       <div class="rleg"><span id="rl0">leicht</span><i id="rli" class="rv"></i><span id="rl1">stark</span><span id="rls" class="rsn" hidden title="Schnee"><i></i><b>Schnee</b></span><span class="rw" id="rw" hidden></span></div>
     </div>
     <button class="rmin" id="rmin" aria-label="Bedienleiste ausklappen" title="Bedienleiste ausklappen"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span id="rmt"></span></button>
@@ -263,6 +297,7 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
   <span id="lg" style="display:contents"></span>
   <span id="st"></span>
   <button id="mb" hidden>Modelle</button>
+  <button id="say" type="button" aria-pressed="false" title="Wetterbericht anhören" aria-label="Wetterbericht anhören"><svg viewBox="0 0 24 24"><path d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-4.1H3.5z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Wetterbericht</button>
   <button id="hb" aria-haspopup="true" aria-expanded="false" aria-controls="mn">⋯ Mehr</button>
   <span id="hint">↻ Quer gedreht wird es breiter</span>
   <span id="cr"></span>
@@ -279,6 +314,9 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
 <script>
 // eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
 if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
+// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner)
+const TESTP=/^\/test(\/|$)/.test(location.pathname),NEU=TESTP||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TT=TESTP?'TEST · ':'';
+document.documentElement.classList.toggle('neu',NEU);document.documentElement.classList.toggle('tp',TESTP);
 {
 /* ---------- Modelle ----------
    16-Tage-Ansicht ab Tag 4: globale Modelle (Grundgewicht w nach allgemeiner Güte). */
@@ -326,6 +364,7 @@ const sv=(k,v)=>{try{localStorage.setItem('w16_'+k,JSON.stringify(v))}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('de-DE');
 const r0=v=>v==null?'–':String(Math.round(v)).replace('-0','0');
+const sunT=h=>h==null?'–':h<.995?r0(h*60)+' min':f1(h)+' h';   // Sonnenschein: unter einer Stunde in Minuten, sonst in Stunden
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const lkey=l=>(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);
 const VIEWS=['h0','h1','h2','radar','d16','sun'];
@@ -536,7 +575,7 @@ function tabs(){
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
   if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='<details><summary>© '+(rLay==='rain'?'RainViewer · DWD':rLay==='warn'?'DWD':'Open-Meteo')+' · EOX · OpenStreetMap</summary> '
-    +(rLay==='warn'?'Amtliche Warnungen (Gemeinden, nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich')
+    +(rLay==='warn'?'Amtliche Warnungen (Gemeinden, wenn der Dienst hakt Landkreise; nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich')
     +' · Satellitenbild: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> von <a href="https://eox.at">EOX IT Services GmbH</a> (enthält veränderte Copernicus-Sentinel-Daten 2025) · Ortsnamen und Straßenkarte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, Darstellung © <a href="https://maps.eox.at">EOX</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a></details>';return}
   if(view==='sun'){$('#lg').innerHTML='';$('#cr').innerHTML='Sonnenzeiten berechnet (auf etwa eine Minute genau), Uhrzeiten in Ortszeit';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
@@ -765,7 +804,7 @@ const sumSet=(h,key,all)=>{const e=$('#sum');e.hidden=false;
 $('#lg').addEventListener('click',e=>{if(!e.target.closest('[data-lg]'))return;lgX=!lgX;sv('lgx',lgX);legend();const b=$('#lg [data-lg]');if(b)b.focus()});
 $('#sum').addEventListener('scroll',e=>{const s=e.currentTarget;s.classList.toggle('more',s.scrollLeft+s.clientWidth<s.scrollWidth-2)},{passive:true});
 /* Beschriftungen: geschätzte Textbreite, belegte Flächen (damit sich Zahlen nicht überdecken), Achsenschritt nach Platz */
-const tw=(t,fs)=>String(t).length*fs*.62+3;
+const tw=(t,fs)=>String(t).length*fs*.62+3,SUNW=2*9*.62+3*7.5*.62+4;   // SUNW: Breite von „60 min“ über einem Sonnenbalken samt Lücke zum Nachbarn
 const boxes=()=>{const B=[];return{add(x,y,w,h){B.push([x-w/2,y-h,x+w/2,y+1])},hit(x,y,w,h){return B.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-h<b[3]&&y+1>b[1])}}};
 const stepFor=(range,px)=>[1,2,5,10,20,50].find(s=>s/range*px>=13)||50;
 
@@ -848,7 +887,7 @@ function draw16(){
    s+=sxB();
    if(d.tmax!=null)s+=kv('Temperatur',`<b style="color:var(--max)">${r0(d.tmax)}°</b> / <b style="color:var(--min)">${r0(d.tmin)}°</b>`,'Temp.');
    if(d.pr!=null){const sn=d.sn||0,rp=Math.max(0,d.pr-sn/.7);if(sn>=.1){s+=kv('Schnee',`<b style="color:var(--snowt)">${snTxt(sn)}</b>`);if(rp>=.05)s+=kv('Regen',`<b>${f1(rp)} mm</b>`)}else s+=kv('Regen',`<b>${f1(d.pr)} mm</b>`)}
-   s+=sdKv(d.sd);if(d.sun!=null)s+=kv('Sonne',`<b style="color:var(--sunt)">${f1(d.sun)} h</b>`);const F=dF(d);
+   s+=sdKv(d.sd);if(d.sun!=null)s+=kv('Sonne',`<b style="color:var(--sunt)">${sunT(d.sun)}</b>`);const F=dF(d);
    if(F.ice>=2||sumX&&F.ice)s+=kv('Glätte',`<b style="color:var(--ice)">${F.ice>=3?'Glatteis':F.ice>=2?(d.hr?'Gefahr':'möglich'):'Reif möglich'}</b>`);
    if(F.ts>=.3)s+=kv('Gewitter',`<b>${F.ts>=.6?'wahrscheinlich':'möglich'}</b>`);
    if(F.heat)s+=kv('Hitze',`<b style="color:var(--heat)">gefühlt ${r0(d.amax)}°</b>`);
@@ -889,16 +928,16 @@ function draw16(){
   putT(sel16);D.forEach((d,i)=>{if(i!==sel16&&i%every===0)putT(i)});   // der gewählte Tag zuerst, die übrigen nur, wo Platz ist
   const bw=Math.min(cw*.36,18),lb=cw>=40&&Hh>=300;
   // Zahl über dem Balken; steht dort schon etwas, in den Balken; passt auch das nicht, entfällt sie (Antippen zeigt den Wert)
-  const barLab=(x,y,t,col,inCol)=>{const w=tw(t,9.5);
-    if(!LB.hit(x,y-3,w,10)){LB.add(x,y-3,w,10);return`<text x="${x}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:${col}">${t}</text>`}
-    if(y1-y>=15&&w<=bw+4&&!LB.hit(x,y+11,w,10)){LB.add(x,y+11,w,10);return`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:${inCol}">${t}</text>`}
+  const barLab=(x,y,t,col,inCol,u)=>{const w=tw(t,9.5)+(u?u.length*7.5*.62+1:0),T=t+(u?`<tspan font-size="7.5" dx="1">${u}</tspan>`:'');
+    if(!LB.hit(x,y-3,w,10)){LB.add(x,y-3,w,10);return`<text x="${x}" y="${y-3}" text-anchor="middle" font-size="9.5" style="fill:${col}">${T}</text>`}
+    if(y1-y>=15&&w<=bw+4&&!LB.hit(x,y+11,w,10)){LB.add(x,y+11,w,10);return`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:${inCol}">${T}</text>`}
     return''};
   D.forEach((d,i)=>{const x=cx(i);
     if(d.pr!=null&&d.pr>=0.05){const y=py(d.pr),sw=Math.min(d.pr,(d.sn||0)/.7),snow=(d.sn||0)>=.5&&sw>=d.pr*.5;s+=`<rect x="${x-bw-1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.05){const ys=py(sw);s+=`<rect x="${x-bw-1}" y="${ys}" width="${bw}" height="${y1-ys}" rx="2" fill="var(--snow)"/>`}
       if(lb)s+=snow?barLab(x-bw/2-1,y,r0(d.sn)+'cm','var(--snowt)','#2e1a66'):barLab(x-bw/2-1,y,f1(d.pr),'var(--raint)','#0b2a4a')}
     if(d.sun!=null&&d.sun>0.05){const y=sy(d.sun);s+=`<rect x="${x+1}" y="${y}" width="${bw}" height="${y1-y}" rx="2" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
-      if(lb)s+=barLab(x+bw/2+1,y,f1(d.sun),'var(--sunt)','#4a3800')}});
+      if(lb)s+=d.sun<.995?barLab(x+bw/2+1,y,r0(d.sun*60),'var(--sunt)','#4a3800','min'):barLab(x+bw/2+1,y,f1(d.sun),'var(--sunt)','#4a3800','h')}});
   // Windzeile: Pfeil für jeden Tag; die Zahl nur, wo sie Platz hat (gewählter Tag zuerst) – dreistellige Böen passen nicht in jede schmale Spalte
   const WB=boxes(),wOrd=[sel16,...D.map((_,i)=>i).filter(i=>i!==sel16)],wTxt=[];
   for(const i of wOrd){const d=D[i];if(d.ws==null)continue;const t=(cw>=44?'Böen ':'')+r0(d.wg??d.ws),w=tw(t,9.5)-2;if(WB.hit(cx(i),y0+31,w,10))continue;WB.add(cx(i),y0+31,w,10);wTxt[i]=t}
@@ -948,7 +987,7 @@ function drawH(k){
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
       +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
-      +(sunD!=null?sunKv(f1(sunD)+' h'):'')
+      +(sunD!=null?sunKv(sunT(sunD)):'')
       +(mi>=2||sumX&&mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
       +(mh?kv('Hitze',`<b style="color:var(--heat)">${mh>1?'extrem':'stark'}</b> ${hzRng(hs,h=>h.heat>=1)}`):'')
       +(mt>=.3?kv('Gewitter',`<b>${mt>=.6?'wahrscheinlich':'möglich'}</b> ${hzRng(hs,h=>h.ts>=.3)}`):'')
@@ -1003,20 +1042,21 @@ function drawH(k){
   {let A=-1,E=-1,M=0;const put=()=>{if(A>=0)putHz(A,E,M>=2?'Nebel':'evtl. Nebel','var(--fogt)')};
    hs.forEach((h,i)=>{if(!h.fog)return;if(A>=0&&i-E<=3){E=i;M=Math.max(M,h.fog)}else{put();A=E=i;M=h.fog}});put()}
   const fl=[];hs.forEach((h,i)=>{if(h.a==null||h.t==null||h.h%fs!==1)return;const y=ty(h.a)+(h.a<=h.t?14:-6),w=tw(r0(h.a)+'°',10);if(LB.hit(cx(i),y,w,10))return;LB.add(cx(i),y,w,10);fl.push([i,y])});
-  const bw=Math.min(cw*.42,15);
+  const bw=Math.min(cw*.42,15);let barL='';   // Zahlen über den Balken: erst nach der roten Linie zeichnen (mit Rand), damit die Linie sie nicht durchstreicht
   hs.forEach((h,i)=>{const x=cx(i);
     if(h.p!=null&&h.p>=0.05){const y=py(h.p),sf=h.sf>=.85?1:h.sf<=.15?0:h.sf,sw=h.p*sf,snow=h.sf>=.5&&h.sn>=.05;s+=`<rect x="${x-bw-.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--rain)" opacity=".85"/>`;
       if(sw>=.02){const ys=py(sw);s+=`<rect x="${x-bw-.5}" y="${ys}" width="${bw}" height="${y1-ys}" rx="1.5" fill="var(--snow)"/>`}
       const t=snow?f1(h.sn):f1(h.p),w=tw(t+(snow?'cm':''),9);
-      if(cw>=34&&!LB.hit(x-bw/2,y-3,w,9)&&(LB.add(x-bw/2,y-3,w,9),true))s+=`<text x="${x-bw/2}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--${snow?'snowt':'raint'})">${t}${snow?'<tspan font-size="7.5">cm</tspan>':''}</text>`}
+      if(cw>=34&&!LB.hit(x-bw/2,y-3,w,9)&&(LB.add(x-bw/2,y-3,w,9),true))barL+=`<text class="o" x="${x-bw/2}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--${snow?'snowt':'raint'})">${t}${snow?'<tspan font-size="7.5">cm</tspan>':''}</text>`}
     if(h.s!=null&&h.s>=1){const y=sy(h.s);s+=`<rect x="${x+.5}" y="${y}" width="${bw}" height="${y1-y}" rx="1.5" fill="var(--sun)" stroke="var(--sunt)" stroke-width=".8" stroke-opacity=".55"/>`;
       // breite Spalten: Minuten über dem Balken (wie die Regenmenge)
-      if(cw>=34&&h.s>=5){const t=r0(h.s),xl=x+bw/2+.5,w=tw(t,9);if(!LB.hit(xl,y-3,w,9)){LB.add(xl,y-3,w,9);s+=`<text x="${xl}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--sunt)">${t}</text>`}}}});
+      // Breite immer für zwei Ziffern rechnen: entweder stehen alle Stundenwerte da oder keiner
+      if(cw>=SUNW+2&&h.s>=5){const t=r0(h.s),xl=x+bw/2+.5;if(!LB.hit(xl,y-3,SUNW,9)){LB.add(xl,y-3,SUNW,9);barL+=`<text class="o" x="${xl}" y="${y-3}" text-anchor="middle" font-size="9" style="fill:var(--sunt)">${t}<tspan font-size="7.5" dx="1">min</tspan></text>`}}}});
   // Sonnenstunden des Tages als Zahl über den Balken, dort wo die meiste Sonne ist – dieselbe Zahl wie in der Kopfzeile
   let sunL='';
   // Platz suchen: zuerst über der Mitte der Sonnenzeit, dann seitlich versetzt; jeweils knapp über den Balken oder etwas höher
   {const J=hs.map((h,i)=>h.s>=1?i:-1).filter(i=>i>=0),tot=J.reduce((a,i)=>a+hs[i].s,0);
-   if(sunD!=null&&sunD>=.1&&tot>0){const ic=J.reduce((a,i)=>a+i*hs[i].s,0)/tot,t=f1(sunD)+' h',w=tw(t,10.5)+15;
+   if(sunD!=null&&sunD>=.1&&tot>0){const ic=J.reduce((a,i)=>a+i*hs[i].s,0)/tot,t=sunT(sunD),w=tw(t,10.5)+15;
     found:for(const d of[0,-2,2,-4,4,-6,6,-8,8]){const c=Math.round(ic+d);if(c<J[0]||c>J[J.length-1])continue;
       const nb=[c-1,c,c+1].filter(j=>hs[j]&&hs[j].s>=1),top=nb.length?Math.min(...nb.map(j=>sy(hs[j].s))):y1-6,xx=Math.max(x0+w/2,Math.min(x1-w/2,cx(c)));
       for(const dy of[5,17,29]){const y=top-dy;if(y<tTop+12||LB.hit(xx,y,w,12))continue;LB.add(xx,y,w,12);
@@ -1034,7 +1074,7 @@ function drawH(k){
     if(cw*wsSt>=26)s+=`<text x="${x}" y="${yWg}" text-anchor="middle" font-size="9" style="fill:${wcol(g)}">${r0(g)}</text>`});
   s+=band(hs,'tLo','tHi',cx,ty,'var(--max)');
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.a)]))}" fill="none" stroke="var(--feel)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`;
-  s+=now+hzL+sunL;
+  s+=now+hzL+barL+sunL;
   for(const[i,y]of fl)s+=`<text class="o" x="${cx(i)}" y="${y}" text-anchor="middle" font-size="10" style="fill:var(--feel)">${r0(hs[i].a)}°</text>`;
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.t)]))}" fill="none" stroke="var(--max)" stroke-width="3" stroke-linecap="round"/>`;
   hs.forEach((h,i)=>{if(h.t==null)return;const x=cx(i);
@@ -1101,7 +1141,7 @@ let mapWH='';
 function mapSize(){if(!map)return;const el=map.getContainer(),k=el.clientWidth+'x'+el.clientHeight;if(k!==mapWH){mapWH=k;map.resize()}}
 const cvUp=id=>{const s=map&&map.getSource(id);if(s&&s.play){s.play();s.pause()}if(map)map.triggerRepaint()};   // geändertes Bild einer Zeichenfläche an die Karte geben
 function mapInit(){
-  if(!protoOn){maplibregl.addProtocol('wcl',cloudTile);protoOn=true}
+  if(!protoOn){maplibregl.addProtocol('wcl',cloudTile);maplibregl.addProtocol('wdw',warnTile);protoOn=true}
   try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[loc.lon,loc.lat],zoom:3,minZoom:.3,maxZoom:14,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0,pixelRatio:Math.min(window.devicePixelRatio||1,2),   // mehr als 2 Bildpunkte je Punkt bringt bei Kachelbildern nichts, kostet aber Rechenzeit und Strom
     
     style:{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.8,5,.8,7,0]},
@@ -1110,7 +1150,7 @@ function mapInit(){
         lab:{type:'raster',tiles:[EOX+'overlay_bright_3857/default/g/{z}/{y}/{x}.png'],tileSize:256,maxzoom:14},
         cl:{type:'raster',tiles:['wcl://{z}/{x}/{y}'],tileSize:512,maxzoom:4},
         arr:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
-        warn:{type:'raster',tiles:[`https://maps.dwd.de/geoserver/dwd/wms?service=WMS&version=1.1.1&request=GetMap&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&layers=dwd:Warnungen_Gemeinden&_=${Math.floor(Date.now()/6e5)}`],tileSize:512,minzoom:3,maxzoom:11,bounds:[5.4,47,15.6,55.2]},
+        warn:{type:'raster',tiles:[`wdw://{z}/{x}/{y}?v=${Math.floor(Date.now()/6e5)}`],tileSize:512,minzoom:3,maxzoom:10,bounds:[5.4,47,15.6,55.2]},
         gwc:{type:'geojson',data:{type:'FeatureCollection',features:[]}},gwl:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
         val:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
       // von der Weltkugel bis zur Stadt das Satellitenbild; wo es unscharf würde (ab etwa Stadtteil-Größe), blendet die Straßenkarte ein.
@@ -1424,7 +1464,7 @@ function showFx(k){
 function layTabs(){const l=$('#rl');l.querySelectorAll('button').forEach(b=>{const on=b.dataset.l===rLay;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   if(on&&l.scrollWidth>l.clientWidth+1){const a=b.offsetLeft-l.offsetLeft,z=a+b.offsetWidth;if(a<l.scrollLeft)l.scrollLeft=a-4;else if(z>l.scrollLeft+l.clientWidth)l.scrollLeft=z-l.clientWidth+4}})}
 function warnLay(){if(!map)return;$('#rad').classList.add('nt');
-  if(map.getLayer('warn')){const s=map.getSource('warn');if(s&&s.setTiles&&Date.now()-(warn.tAt||0)>10*60e3){warn.tAt=Date.now();s.setTiles([`https://maps.dwd.de/geoserver/dwd/wms?service=WMS&version=1.1.1&request=GetMap&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&layers=dwd:Warnungen_Gemeinden&_=${Math.floor(Date.now()/6e5)}`])}map.setLayoutProperty('warn','visibility','visible')}
+  if(map.getLayer('warn')){const s=map.getSource('warn');if(s&&s.setTiles&&Date.now()-(warn.tAt||0)>10*60e3){warn.tAt=Date.now();s.setTiles([`wdw://{z}/{x}/{y}?v=${Math.floor(Date.now()/6e5)}`])}map.setLayoutProperty('warn','visibility','visible')}
   $('#rt').innerHTML='<b>Jetzt gültig</b> · DWD';$('#rli').className='wn';$('#rls').hidden=true;$('#rl0').textContent='Stufe 1';$('#rl1').textContent='4';windNow();mini();if(gPick)pickCard()}
 function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date.now();layTabs();legend();const rn=l==='rain',wn=l==='warn';
   $('#rad').classList.toggle('nt',wn);if(map.getLayer('warn'))map.setLayoutProperty('warn','visibility',wn?'visible':'none');gwSet();
@@ -1436,7 +1476,7 @@ function setLay(l){if(l===rLay||!map)return;rLay=l;sv('rl',l);stop();rTouch=Date
   if(rn){if(mReady){if(!frames.length||Date.now()-framesAt>5*60e3)loadFrames().then(()=>{if(view==='radar'&&pendRv)pendRv()});else{prog();showRain(fi)}}}
   else if(wn)warnLay();
   else{$('#rt').textContent='';fxEnsure();if(fx&&!fxBusy)showFx(fk)}
-  dryHint();windNow();mini();valSet();cityVals();if(gPick)pickCard()}
+  dryHint();windNow();warnShow();mini();valSet();cityVals();if(gPick)pickCard()}
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLay(b.dataset.l)});
 
 /* ---------- Regenkarte leer? Dann regnet es dort gerade nicht – Hinweis und Blick auf die weite Umgebung ---------- */
@@ -1508,7 +1548,7 @@ function warnShow(redraw){const A=wNow(),el=$('#wb'),ch=$('#rwb'),top=A[0];const
     el.innerHTML=`<b>⚠</b><span>${act?'Warnung':'Vorwarnung'}: <b>${esc(wEv(top))}</b> · ${esc(wPer(top))}${A.length>1?` · +${A.length-1}`:''}</span><i>›</i>`;
     el.setAttribute('aria-label',`${A.length} Wetterwarnung${A.length>1?'en':''} des DWD – Details zeigen`);
     ch.innerHTML=`⚠ ${esc(wEv(top))}${A.length>1?` +${A.length-1}`:''}`;ch.setAttribute('aria-label',el.getAttribute('aria-label'))}
-  el.hidden=!top||view==='radar'||view==='sun';ch.hidden=!top||view!=='radar';
+  el.hidden=!top||view==='radar'||view==='sun';ch.hidden=!top||view!=='radar'||rLay==='warn';
   if(redraw&&el.hidden!==was&&view!=='radar'&&view!=='sun')draw();
   if(view==='radar'&&rLay==='warn')windNow()}
 function wOpen(){const A=wNow(),el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='warn';
@@ -1519,6 +1559,19 @@ function wOpen(){const A=wNow(),el=$('#hp');if(el.hidden)hpBack=document.activeE
     +`<div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
   el.hidden=false;$('#hpn').focus()}
 $('#wb').onclick=wOpen;$('#rwb').onclick=wOpen;
+const lNm=()=>loc.gps?loc.place||'Mein Standort':loc.name||'deinen Ort';
+/* Reiter „Warnung“: die Warnungen für den Ort gleich als Liste im Kartenfeld – Ereignis, Zeitraum, Text; Antippen zeigt alles */
+function warnList(){const el=$('#rwl');if(!el)return;const on=view==='radar'&&rLay==='warn';el.hidden=!on;if(!on)return;
+  const A=wNow(),nm=esc(lNm());let s;
+  if(!inDE(loc))s='<p>Amtliche Warnungen gibt es hier nur für Deutschland.</p>';
+  else if(warn.k!==lkey(loc))s=`<p>Warnungen für ${nm} werden geladen …</p>`;
+  else if(!A.length)s=`<p>✓ Gerade keine Warnung für ${nm}.</p>`;
+  else s=A.map((a,i)=>{const lv=wLv(a),act=new Date(a.onset||a.effective)<=Date.now(),
+      on=new Date(a.onset||a.effective),ex=a.expires&&new Date(a.expires),
+      per=act?(ex?'bis '+wWhen(ex):'gilt jetzt'):'ab '+wWhen(on)+(ex?' bis '+(ex.toDateString()===on.toDateString()?hm(ex):wWhen(ex)):'');   // gleicher Tag: „ab heute 13:00 bis 20:00“
+      return`<button type="button" data-wi="${i}" style="--wc:${WCOL[lv]}" aria-label="${esc(wEv(a)+', '+WNAME[lv]+', '+per)} – ganzen Text zeigen"><b>${esc(wEv(a))}</b> <small>${lv>=2?esc(WNAME[lv].replace(/ \(.*/,''))+' · ':''}${esc(per)}</small>${a.description_de?`<span>${esc(a.description_de)}</span>`:''}</button>`}).join('');
+  if(el.innerHTML!==s)el.innerHTML=s}
+$('#rwl').addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b)return;wOpen();const i=+b.dataset.wi,w=$('#hp').querySelectorAll('.wl')[i];if(w&&i>0)w.scrollIntoView({block:'start'})});
 let uiMin=ld('ui',0)===1;
 function mini(){const t=$('#rt').textContent.replace(/\s*…$/,'');$('#rmt').textContent=LAY[rLay]+(t?' · '+t:'')}
 function uiSet(m){uiMin=!!m;sv('ui',uiMin?1:0);$('#rad').classList.toggle('min',uiMin);const rc=$('#rc');if(uiMin)rc.setAttribute('inert','');else rc.removeAttribute('inert');mini()}
@@ -1534,9 +1587,9 @@ function fxAt(k){if(!fx||fx.meKey!==lkey(loc))return null;const m=fx.me,h=hAt(+f
   return{w:hw?h.w:m.wind_speed_10m[k],g:hw?(h.g??h.w):m.wind_gusts_10m[k],d:hw?h.d:m.wind_direction_10m[k],t:h&&h.t!=null?h.t:m.temperature_2m[k],cc:m.cloud_cover[k],sun:m.sunshine_duration[k],day:m.is_day[k],vis:m.visibility[k],code:m.weather_code[k]}}
 function windNow(){const el=$('#rw'),dot='<i class="pd"></i>';let s='';
   if(rLay==='rain'){const h=hAt(Date.now());if(h&&h.w!=null){const g=h.g??h.w;s=`<svg viewBox="-10 -10 20 20">${warrow(0,0,h.d,g,1.2)}</svg><span>Wind <b>${r0(h.w)} km/h</b> aus ${dirN(h.d)} · Böen <b style="color:${wcol(g)}">${r0(g)}</b></span>`}}
-  else if(rLay==='warn'){const A=wNow();s=!inDE(loc)?'<span>Warnungen gibt es nur für Deutschland</span>':A.length?`<i class="pd" style="background:${WCOL[wLv(A[0])]}"></i><span><b>${esc(wEv(A[0]))}</b>${A.length>1?` +${A.length-1}`:''} · ${esc(loc.name||'')}</span>`:`<span>Keine Warnung · ${esc(loc.name||'')}</span>`}
+  else if(rLay==='warn')s='<span><b>Karte: jetzt gültig</b> · DWD</span>';
   else s=fxTxt(rLay,fx&&!fxBusy?fxAt(fk):null,1);
-  el.innerHTML=s;el.hidden=!s;rlsFit()}
+  el.innerHTML=s;el.hidden=!s;rlsFit();warnList()}
 /* Schnee-Zeichen in der Legende nur, wenn der Windwert daneben trotzdem ganz lesbar bleibt */
 function rlsFit(){const r=$('#rls');if(!r||r.hidden)return;const sp=$('#rw span');if(sp&&sp.scrollWidth>sp.clientWidth+.5)r.hidden=true}
 function stop(){clearInterval(timer);timer=null;$('#rp').textContent='▶';$('#rp').setAttribute('aria-label','Abspielen')}
@@ -1563,6 +1616,18 @@ async function gImg(url,ttl){
   try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;const b=await r.blob();if(!b.type.startsWith('image'))throw 0;
     if(cache)cache.put(url,new Response(b,{headers:{'content-type':b.type,'x-at':String(Date.now())}})).catch(()=>{});
     return b}finally{clearTimeout(tm)}}
+/* Warnkarte: die Gemeinden (fein) vom DWD. Der Dienst antwortet dafür manchmal gar nicht oder mit Fehler –
+   dann nach 3,5 s bzw. sofort die Landkreise (gröber, aber zuverlässig). Weit draußen gleich die Landkreise (sieht dort gleich aus, lädt viel schneller). */
+async function warnTile(p,ac){
+  const m=/(\d+)\/(\d+)\/(\d+)/.exec(p.url),z=+m[1],x=+m[2],y=+m[3],v=(/v=(\d+)/.exec(p.url)||[])[1]||'',sz=40075016.68/2**z,x0=-20037508.34+x*sz,y1=20037508.34-y*sz,
+    u=L=>`${WMS}?service=WMS&version=1.1.1&request=GetMap&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox=${x0.toFixed(1)},${(y1-sz).toFixed(1)},${(x0+sz).toFixed(1)},${y1.toFixed(1)}&width=512&height=512&layers=dwd:Warnungen_${L}&_=${v}`,
+    get=(L,ms)=>new Promise((res,rej)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms),ab=()=>c.abort(),sg=ac&&ac.signal;if(sg)sg.addEventListener('abort',ab);
+      fetch(u(L),{signal:c.signal}).then(r=>r.ok&&/^image/.test(r.headers.get('content-type')||'')?r.arrayBuffer():Promise.reject(r.status)).then(res,rej).finally(()=>{clearTimeout(t);if(sg)sg.removeEventListener('abort',ab)})});
+  if(z<7)return{data:await get('Landkreise',20000)};
+  const g=get('Gemeinden',15000),q=await Promise.race([g.then(b=>b,()=>null),new Promise(r=>setTimeout(()=>r(0),3500))]);
+  if(q)return{data:q};
+  const k=get('Landkreise',15000);
+  return{data:await(q===null?k:Promise.any([g,k]))}}
 /* Wolken-Kachel: graues Infrarotbild des DWD -> weiße Wolken. Je heller (kälter), desto deckender; eingefärbte hohe Wolken ganz deckend; schwarz = keine Daten */
 async function cloudTile(p){
   const m=/(\d+)\/(\d+)\/(\d+)$/.exec(p.url),z=+m[1],x=+m[2],y=+m[3],s=40075016.68/2**z,x0=-20037508.34+x*s,y1=20037508.34-y*s;
@@ -1671,13 +1736,13 @@ async function suggest(v,first){
   if(first&&res.length){choose(res[0]);return}
   if(first||(document.activeElement===q&&q.value.trim()===v))showSug(res,null,err?'Suche gerade nicht möglich – besteht eine Internetverbindung?':'')}
 function choose(p){
-  loc={name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon};if(p.gps)loc.gps=1;sv('loc',loc);
+  loc={name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon};if(p.gps){loc.gps=1;loc.at=Date.now()}sv('loc',loc);
   if(!p.gps){recent=[loc,...recent.filter(r=>lkey(r)!==lkey(loc))].slice(0,6);sv('recent',recent)}
-  $('#sug').hidden=true;q.value=lbl();q.blur();document.title=lbl()+' – Wetter mit Tobi';
+  $('#sug').hidden=true;q.value=lbl();q.blur();document.title=TT+lbl()+' – Wetter mit Tobi';
   sunSel=null;reqId++;busy=false;fail=false;failTmp=false;nextTry=0;backoff=0;raw={};H=null;skill=null;loadedAt=null;sel16=0;selH=-1;
   chips();compute();render();refresh();preLater(2500);
 }
-q.value=lbl();document.title=lbl()+' – Wetter mit Tobi';
+q.value=lbl();document.title=TT+lbl()+' – Wetter mit Tobi';
 q.addEventListener('keydown',e=>{if(e.key==='Escape')q.blur()});
 q.addEventListener('focus',()=>{setTimeout(()=>q.select(),0);showRecent()});
 q.addEventListener('input',()=>{clearTimeout(tmr);const v=q.value;if(v.trim().length<2)showRecent();else tmr=setTimeout(()=>suggest(v),300)});
@@ -1688,12 +1753,13 @@ $('#sug').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b
 /* Standort-Knopf: die aktuelle Position wird „Mein Standort“, und die Karte zoomt auf ihn (10 km Umkreis) */
 $('#gps').onclick=()=>{const b=$('#gps');if(!navigator.geolocation){$('#st').textContent='Standort nicht verfügbar';return}
   b.style.opacity='.55';
-  navigator.geolocation.getCurrentPosition(p=>{b.style.opacity='';const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);
-    nearNext=view==='radar';unpick();choose({name:'Mein Standort',lat,lon,gps:1});
+  navigator.geolocation.getCurrentPosition(p=>{b.style.opacity='';gpsSet(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4))},
+    ()=>{b.style.opacity='';$('#st').textContent='Standort wurde nicht freigegeben'},{timeout:15000,maximumAge:60000})};
+function gpsSet(lat,lon){nearNext=view==='radar';unpick();choose({name:'Mein Standort',lat,lon,gps:1});
     // den Namen des Ortes nachtragen, sobald er bekannt ist
     getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12&accept-language=de`,8000).then(j=>{const a=j.address||{},n=a.city||a.town||a.village||a.municipality||j.name;
-      if(!n||!loc.gps||loc.lat!==lat||loc.lon!==lon)return;loc.place=n;sv('loc',loc);document.title=lbl()+' – Wetter mit Tobi';if(document.activeElement!==q)q.value=lbl();if(view==='sun')drawSun()},()=>{})},
-    ()=>{b.style.opacity='';$('#st').textContent='Standort wurde nicht freigegeben'},{timeout:15000,maximumAge:60000})};
+      if(!n||!loc.gps||loc.lat!==lat||loc.lon!==lon)return;loc.place=n;sv('loc',loc);document.title=TT+lbl()+' – Wetter mit Tobi';if(document.activeElement!==q)q.value=lbl();if(view==='sun')drawSun();
+      if(say.on)plTitle(n)},()=>{})}
 /* Drehen-Knopf: am Handy dreht ein Tipp die Seite quer (Vollbild und Querformat), ein zweiter Tipp dreht zurück ins Hochformat.
    Am PC (Maus) bleibt es der Vollbild-Knopf. iPhone: Webseiten können weder Vollbild noch drehen – dann kein Knopf. */
 const canFs=!!document.documentElement.requestFullscreen,canRot=!!(screen.orientation&&screen.orientation.lock)&&matchMedia('(pointer:coarse)').matches;
@@ -1712,6 +1778,376 @@ $('#fs').onclick=async()=>{if(rotOn||document.fullscreenElement){await rotOff();
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&rotOn)rotOff();else fsUi()});
 fsUi();
 
+/* ---------- Wetterbericht zum Anhören ----------
+   Der Text entsteht hier im Browser aus den schon geladenen Vorhersagen: kein Server, keine Kosten, keine Tondateien.
+   Sind die Daten älter als 30 Minuten, werden sie vorher wie beim Öffnen aufgefrischt (rund 16 KB). Gesprochen wird mit der
+   Sprachausgabe des Geräts – am Handy bleibt dabei alles auf dem Gerät und es geht auch ohne Netz. */
+const WTAG=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MONAT=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+  RICHT=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// Zahlen und Zeiten so geschrieben, wie sie gesprochen werden sollen
+const sp={
+  n:v=>{const r=Math.round(v);return r<0?'minus '+(-r):String(r)},
+  g:v=>sp.n(v)+' Grad',
+  zw:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):'zwischen '+sp.n(lo)+' und '+(lo<0&&hi>0?'plus ':'')+sp.g(hi)},
+  bis:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):sp.n(lo)+' bis '+(lo<0&&hi>0?'plus ':'')+sp.g(hi)},
+  uhr:h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}H=(H%24+24)%24;return!H&&!M?'Mitternacht':M?`${H} Uhr ${M}`:`${H} Uhr`},
+  mm:v=>(Math.round(v)<=1?'etwa einen Liter':`etwa ${Math.round(v)} Liter`)+' pro Quadratmeter',
+  cm:v=>Math.round(v)<=1?'etwa einen Zentimeter':`etwa ${Math.round(v)} Zentimeter`,
+  dir:d=>d==null?'':' aus '+RICHT[Math.round((d%360+360)%360/45)%8],
+  tag:t=>WTAG[new Date(t+'T12:00:00Z').getUTCDay()],
+  datum:t=>{const d=new Date(t+'T12:00:00Z');return`${WTAG[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONAT[d.getUTCMonth()]}`},
+  sonne:h=>h<.4?'kaum Sonne':h<1.5?'etwa eine Stunde Sonne':`etwa ${Math.round(h)} Sonnenstunden`};
+const windW=w=>w<6?'kaum Wind':w<20?'schwacher Wind':w<29?'mäßiger Wind':w<39?'frischer Wind':w<50?'starker Wind':'stürmischer Wind',
+  boeW=g=>g>=118?'Orkanböen':g>=89?'orkanartige Böen':g>=75?'schwere Sturmböen':g>=62?'Sturmböen':'starke Böen';
+// hell oder dunkel – aus Sonnenauf- und -untergang des Tages, sonst grob 7 bis 17 Uhr
+const rDay=h=>{const A=astro[h.date];return A&&A.sr!=null?h.h+.5>A.sr&&h.h+.5<A.ss:h.h>=7&&h.h<17};
+// Kennzahlen einer Gruppe von Stunden
+function rGrp(G){const sum=k=>G.reduce((a,h)=>a+(h[k]||0),0),mx=k=>Math.max(0,...G.map(h=>h[k]||0)),D=G.filter(rDay);
+  return{n:G.length,pr:sum('p'),sn:sum('sn'),wet:G.filter(h=>(h.p||0)>=.1).length,ts:mx('ts'),fz:mx('fz'),fog1:G.filter(h=>h.fog>=1).length,fog2:G.filter(h=>h.fog>=2).length,ffz:G.filter(h=>h.fog>=1&&h.ffz).length,
+    dN:D.length,sun:D.reduce((a,h)=>a+(h.s||0),0),cc:G.reduce((a,h)=>a+(h.c??50),0)/Math.max(1,G.length)}}
+const rKind=g=>{const snowy=g.sn/.7>=g.pr*.6;return{snowy,mixed:!snowy&&g.sn/.7>=g.pr*.25}};
+// Himmel in wenigen Worten – passt hinter „am Vormittag …“
+function rSky(g){const{snowy,mixed}=rKind(g);
+  if(g.pr>=.3&&g.ts>=.3)return g.ts>=.6?'Gewitter':'Schauer, auch Gewitter möglich';
+  if(g.pr>=.3){if(g.fz>=.3)return'gefrierender Regen';const w=snowy?'Schnee':mixed?'Schneeregen':'Regen';
+    if(g.wet<=g.n*.4)return'zeitweise '+w;
+    return g.pr/Math.max(1,g.wet)>=2.5?(snowy?'starker Schneefall':'kräftiger '+w):w}
+  if(g.pr>=.1)return snowy?'ein paar Schneeflocken':'vereinzelt ein paar Tropfen';
+  const fz=g.ffz>=g.fog1*.5;
+  if(g.fog2>=g.n*.5)return fz?'gefrierender Nebel':'neblig';
+  if(g.fog1>=g.n*.3)return g.dN?(fz?'zeitweise gefrierender Nebel':'zeitweise neblig'):(fz?'stellenweise gefrierender Nebel':'stellenweise Nebel');
+  if(g.dN>=g.n*.5){const f=g.sun/(g.dN*60);return f>=.7?'sonnig':f>=.4?'freundlich mit Sonne und Wolken':f>=.15?'wolkig mit etwas Sonne':g.cc>=85?'trüb':'stark bewölkt'}
+  return g.cc<25?'klar':g.cc<60?'teils bewölkt':g.cc<85?'bewölkt':'bedeckt'}
+// Tagesabschnitte; gleiche Abschnitte hintereinander werden zusammengefasst („am Vormittag und Nachmittag sonnig“)
+function rPhases(hs,from){const P=[];
+  for(const[a,b]of[[0,6],[6,12],[12,18],[18,24]]){if(b<=from||(a===0&&from>=6))continue;const s=Math.max(a,from),G=hs.filter(h=>h.h>=s&&h.h<b);if(G.length)P.push({s,e:b,p:rSky(rGrp(G))})}
+  const M=[];for(const q of P){const L=M[M.length-1];if(L&&L.p===q.p)L.e=q.e;else M.push({...q})}
+  const lab=(s,e)=>{if(s===from&&from%6){return e===6?'bis zum Morgen':e===12?'bis Mittag':e===18?'bis zum Abend':from<6?'den ganzen Tag':'für den Rest des Tages'}
+    return{'0-6':'in der Nacht','6-12':'am Vormittag','12-18':'am Nachmittag','18-24':'am Abend','6-18':'tagsüber','12-24':'ab Mittag','6-24':'den ganzen Tag','0-12':'bis Mittag','0-18':'bis zum Abend','0-24':'den ganzen Tag'}[s+'-'+e]||'später'};
+  return M.length?cap(M.map(m=>lab(m.s,m.e)+' '+m.p).join(', '))+'.':''}
+// Zeitraum innerhalb einer Gruppe, in dem f zutrifft („bis etwa 10 Uhr“, „ab etwa 15 Uhr“, „zwischen 6 und 9 Uhr“; ganz: '')
+function rSpan(G,f){const I=G.filter(f);if(!I.length||!G.length)return null;const a=I[0].h,b=I[I.length-1].h+1,s=G[0].h,e=G[G.length-1].h+1;
+  return a<=s&&b>=e?'':a<=s?`bis etwa ${sp.uhr(b)}`:b>=e?`ab etwa ${sp.uhr(a)}`:`zwischen ${a?a:'Mitternacht'} und ${sp.uhr(b)}`}
+function rRain(G){const g=rGrp(G);if(g.pr<.1)return'Es bleibt trocken.';const{snowy,mixed}=rKind(g);
+  if(g.pr<.3)return snowy?'Höchstens ein paar Schneeflocken.':'Höchstens ein paar Tropfen.';
+  const W=G.filter(h=>(h.p||0)>=.1),sc=W.length<=(W[W.length-1].h-W[0].h+1)*.5,th=Math.max(0,...W.map(h=>h.ts||0))>=.3,
+    w=th?'Schauer und Gewitter':snowy?(sc?'Schneeschauer':'Schnee'):mixed?'Schneeregen':(sc?'Schauer':'Regen'),
+    amt=snowy?`${sp.cm(g.sn)} Neuschnee`:g.pr<1?'weniger als ein Liter pro Quadratmeter':sp.mm(g.pr),few=!snowy&&g.pr<1;
+  if(W.length>=G.length*.75)return`Insgesamt ${amt}.`;   // dass es durchgehend regnet oder schneit, sagt schon der Tagesverlauf
+  const sp2=rSpan(G,h=>(h.p||0)>=.1);return`${few?'Etwas '+w:w} ${sp2||'immer wieder'}, ${few?'':'insgesamt '}${amt}.`}
+function rWind(G){const W=G.filter(h=>h.w!=null);if(!W.length)return'';const w=Math.max(...W.map(h=>h.w)),g=Math.max(...W.map(h=>h.g??h.w)),d=cmean(W.map(h=>h.d),W.map(h=>(h.w||0)+.1));
+  if(g>=50)return`${cap(windW(w))}${sp.dir(d)}, ${boeW(g)} bis ${Math.round(g/5)*5} Kilometer pro Stunde.`;
+  return`${cap(windW(w))}${w>=6?sp.dir(d):''}.`}
+// Gefahren: Glätte, dichter oder gefrierender Nebel, Gewitter, Hitze
+function rHaz(G){const S=[],mi=Math.max(0,...G.map(h=>h.ice||0));
+  if(mi){const s=rSpan(G,h=>h.ice>=Math.min(mi,2));S.push(`${mi===3?'Achtung, Glatteis durch gefrierenden Regen':mi===2?'Vorsicht, Glättegefahr':'Stellenweise Reifglätte möglich'}${s?' '+s:''}.`)}
+  if(G.some(h=>h.fog>=1&&h.vi!=null&&h.vi<200))S.push('Im Nebel teils unter 200 Metern Sicht.');
+  if(Math.max(0,...G.map(h=>h.ts||0))>=.6)S.push('Bei Gewittern sind Starkregen, Hagel und Sturmböen möglich.');
+  const ht=Math.max(0,...G.map(h=>h.heat||0));if(ht){const a=Math.max(...G.map(h=>h.a??-99));S.push(`${ht>1?'Extreme':'Starke'} Wärmebelastung, gefühlt bis ${sp.g(a)}. Viel trinken und die Mittagshitze meiden.`)}
+  return S}
+// Luft und Pollen: nur, wenn es auffällt
+function rAq(date){const a=aqDay(date);if(!a)return[];const S=[];
+  if(a.uv!=null&&a.uv>=6)S.push(`Der UV-Index erreicht ${Math.round(a.uv)}, das ist ${a.uv>=8?'sehr hoch':'hoch'}. Sonnenschutz nicht vergessen.`);
+  const P=a.pol.filter(p=>p.lv>=2).sort((x,y)=>y.lv-x.lv);if(P.length){const st=P.filter(p=>p.lv>=3);const L=(st.length?st:P).map(p=>p.n);
+    S.push(`${st.length?'Starker':'Mäßiger'} Pollenflug: ${L.length>1?L.slice(0,-1).join(', ')+' und '+L[L.length-1]:L[0]}.`)}
+  if(a.o3!=null&&a.o3>=180)S.push('Am Nachmittag hohe Ozonwerte.');else if(a.aqi!=null&&a.aqi>=60)S.push(`Die Luft ist ${a.aqi>=80?'deutlich':'mäßig'} belastet.`);
+  return S}
+function rTemp(hs){const M=hs.filter(h=>h.h>=5&&h.h<=9&&h.t!=null),X=hs.filter(h=>h.h>=10&&h.h<=18&&h.t!=null);if(!M.length||!X.length)return'';
+  const lo=Math.min(...M.map(h=>h.t)),hi=Math.max(...X.map(h=>h.t));
+  return Math.round(hi)-Math.round(lo)>=2?`Die Temperatur steigt von ${sp.g(lo)} am Morgen auf ${sp.g(hi)}.`:`Die Temperatur bleibt ${sp.zw(lo,hi)}.`}
+function rFrost(t){const r=Math.round(t);return r<=-10?'strenger Frost bis '+sp.g(t):r<0?'Frost bis '+sp.g(t):r===0?'leichter Frost um null Grad':r>=20?'Tropennacht, nicht unter '+sp.g(t):'Tiefstwert '+sp.g(t)}
+// spätere Tage aus den Tageswerten
+function rDsky(d){const pr=d.pr||0,sn=d.sn||0,snowy=sn/.7>=pr*.6,mixed=!snowy&&sn/.7>=pr*.25,F=dF(d);
+  if(pr>=1&&F.ts>=.3)return'Schauer und Gewitter';
+  if(pr>=8)return snowy?'viel Schnee':mixed?'Schneeregen':'viel Regen';
+  if(pr>=2)return snowy?'Schnee':mixed?'Schneeregen':'Regen';
+  if(pr>=.5)return snowy?'etwas Schnee':'zeitweise etwas Regen';
+  const[Y,Mo,D]=d.t.split('-').map(Number),su=sunDay(Y,Mo-1,D,loc.lat,loc.lon).sun,dl=Array.isArray(su)?(su[1]-su[0])/36e5:su==='all'?24:null,f=d.sun!=null&&dl?d.sun/dl:null;
+  return f==null?'wechselnd bewölkt':f>=.6?'sonnig':f>=.35?'freundlich':f>=.15?'wolkig mit etwas Sonne':'trüb'}
+function rDays(D){const M=[];for(const d of D){if(d.tmin==null||d.tmax==null)continue;const k=rDsky(d),L=M[M.length-1];if(L&&L.k===k)L.d.push(d);else M.push({k,d:[d]})}
+  return M.map(m=>{const n=m.d.length,lo=Math.min(...m.d.map(d=>d.tmin)),hi=Math.max(...m.d.map(d=>d.tmax)),
+      when=n===1?'Am '+sp.tag(m.d[0].t):n===2?`Am ${sp.tag(m.d[0].t)} und ${sp.tag(m.d[1].t)}`:`Von ${sp.tag(m.d[0].t)} bis ${sp.tag(m.d[n-1].t)}`,
+      ex=[];if(m.d.some(d=>(d.wg||0)>=62))ex.push('stürmisch');if(m.d.some(d=>dF(d).ice>=2))ex.push('Glättegefahr');if(m.d.some(d=>dF(d).heat))ex.push('heiß');
+    if(n===1&&/sonnig|freundlich/.test(m.k)&&m.d[0].sun>=2)ex.unshift(sp.sonne(m.d[0].sun));
+    return`${when} ${m.k} bei ${sp.bis(lo,hi)}${ex.length?', '+ex.join(', '):''}.`})}
+function rWeek(W,ref){if(W.length<3)return null;const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,tx=W.map(d=>d.tmax),tn=W.map(d=>d.tmin),df=mean(tx)-ref,S=[];
+  const wm=ref>=15,tr=df>=3?'deutlich '+(wm?'wärmer':'milder'):df>=1.5?'etwas '+(wm?'wärmer':'milder'):df<=-3?'deutlich '+(wm?'kühler':'kälter'):df<=-1.5?'etwas '+(wm?'kühler':'kälter'):null,wet=W.filter(d=>(d.pr||0)>=1).length,snow=W.filter(d=>(d.sn||0)>=1).length;
+  S.push(`${tr?'Nach heutigem Stand wird es '+tr+', die':'Nach heutigem Stand ändert sich bei den Temperaturen wenig, die'} Höchstwerte liegen meist ${sp.zw(Math.min(...tx),Math.max(...tx))}.`);
+  S.push(snow>=2?'Dabei sind mehrere Tage mit Schnee möglich.':wet>=5?'Es wird oft nass.':wet>=3?'Es bleibt wechselhaft mit einigen Regentagen.':wet>=1?'Es bleibt überwiegend trocken.':'Es sieht trocken aus.');
+  if(tn.filter(t=>t<=0).length>=3)S.push('Nachts gibt es oft Frost.');
+  S.push(mean(W.map(d=>(d.tmaxHi??d.tmax)-(d.tmaxLo??d.tmax)))>=6?'Die Wettermodelle sind sich dabei noch ziemlich uneinig.':'Das ist noch eine grobe Tendenz.');
+  return S}
+function rWhen(iso){const d=new Date(iso),t0=new Date();t0.setHours(0,0,0,0);const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5);
+  return(dd===0?'heute':dd===1?'morgen':WTAG[d.getDay()])+' '+sp.uhr(d.getHours()+d.getMinutes()/60)}
+// Wiederholungen beim Zuhören vermeiden: ein Satz, der schon kam, wird anders gesagt – oder entfällt
+function rVary(sec){const seen=new Set(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1);
+  for(const c of sec)c.s=c.s.map(x=>{if(!seen.has(x)){seen.add(x);return x}
+    const y=x==='Es bleibt trocken.'?(seen.has('Auch dann bleibt es trocken.')?'Wieder trocken.':'Auch dann bleibt es trocken.')
+      :/^(Etwa|Kaum)\b.*Sonne|^[A-ZÄÖÜ][a-zäöüß]+ Wind\b|^Kaum Wind/.test(x)?'Wieder '+lc(x)
+      :/^Insgesamt /.test(x)?x.replace(/^Insgesamt /,'Erneut ')
+      :/^Die Temperatur (bleibt|steigt) /.test(x)?x.replace(/^Die Temperatur (bleibt|steigt) /,'Die Temperatur $1 wieder ')
+      :/Wärmebelastung/.test(x)?'Weiterhin '+lc(x.split('. ')[0].replace(/\.$/,''))+'.'
+      :/^(Stellenweise|Vorsicht|Achtung|Im Nebel|Bei Gewittern)/.test(x)?'Auch dann gilt: '+x
+      :'Wie am Vortag: '+(/^(Tagsüber|Den|Am|Bis|Für|Ab|In|Es|Etwas|Immer|Zeitweise|Vereinzelt|Höchstens|Fast)\b/.test(x)?lc(x):x);
+    if(seen.has(y))return null;seen.add(y);return y}).filter(Boolean)}
+/* der ganze Bericht: Einleitung, Abschnitte mit gesprochener Überschrift und Sätzen, Schluss */
+function report(){const t0=today();if(!t0||utcOff==null||!hours.length)return null;
+  const nl=new Date(Date.now()+utcOff*1000),nowH=nl.getUTCHours(),nowF=nowH+nl.getUTCMinutes()/60,place=loc.gps?loc.place||'':loc.name,
+    fut=[...new Set(hours.map(h=>h.date))].filter(d=>d>t0),t1=fut[0],t2=fut[1],byD=d=>hours.filter(h=>h.date===d),sec=[];
+  // Warnungen
+  const A=wNow(),wS=A.slice(0,3).map(a=>{const lv=wLv(a),act=new Date(a.onset||a.effective)<=Date.now();
+    return`${lv>=3?'Achtung, ':''}${act?(lv>=3?'Unwetterwarnung':'Amtliche Warnung'):'Vorwarnung'} des Deutschen Wetterdienstes: ${wEv(a)}, ${act?(a.expires?'bis '+rWhen(a.expires):'ab sofort'):'ab '+rWhen(a.onset||a.effective)}.`});
+  if(A.length>3)wS.push(`Dazu ${A.length-3===1?'eine weitere Warnung':(A.length-3)+' weitere Warnungen'}.`);
+  if(wS.length)sec.push({k:'warn',t:'Warnungen',h:'',s:wS});
+  // heute: jetzt, Verlauf, Temperatur, Regen, Sonne, Wind, Gefahren, Luft, Sonnenzeiten, Nacht
+  const hT=byD(t0).filter(h=>h.h>=nowH),hn=hT[0]&&hT[0].h===nowH?hT[0]:null,s=[];
+  if(hn&&hn.t!=null){const day=rDay(hn),p=hn.p||0;
+    const st=p>=.1?(hn.sf>=.6?'schneit es':hn.fz>=.3?'fällt gefrierender Regen':'regnet es')+(p>=2?' kräftig':p<.5?' leicht':''):hn.fog>=1?'ist es neblig'
+      :day?((hn.s||0)>=40?'scheint die Sonne':(hn.s||0)>=15?'zeigt sich zeitweise die Sonne':(hn.c??50)>=85?'ist es trüb':'ist es bewölkt'):(hn.c??50)<25?'ist es klar':(hn.c??50)<85?'ist es bewölkt':'ist der Himmel bedeckt';
+    s.push(`Im Moment ${st} bei ${sp.g(hn.t)}${hn.a!=null&&Math.abs(hn.a-hn.t)>=3?`, gefühlt ${sp.g(hn.a)}`:''}.`)}
+  if(nowH<22){const p=rPhases(hT,nowH);if(p)s.push(p)}
+  if(nowH<14&&hn){const X=hT.filter(h=>h.h<=18&&h.t!=null);if(X.length){const tx=Math.max(...X.map(h=>h.t));s.push(tx>=hn.t+1?`Die Temperatur steigt bis auf ${sp.g(tx)}.`:`Die Temperatur bleibt um ${sp.g(tx)}.`)}}
+  const hD=hT.filter(h=>h.h<22);if(hD.length)s.push(rRain(hD));
+  const A0=astro[t0]||{},dS=hday[t0]&&hday[t0].sun!=null?hday[t0].sun:null;
+  if(dS!=null&&A0.ss!=null&&nowF<A0.ss)s.push(`Heute insgesamt ${sp.sonne(dS)}.`);
+  if(hD.length){const w=rWind(hD);if(w)s.push(w);s.push(...rHaz(hD))}
+  s.push(...rAq(t0));
+  if(A0.sr!=null&&A0.ss!=null){if(nowF<A0.sr)s.push(`Die Sonne geht um ${sp.uhr(A0.sr)} auf und um ${sp.uhr(A0.ss)} unter.`);else if(nowF<A0.ss)s.push(`Sonnenuntergang um ${sp.uhr(A0.ss)}.`)}
+  if(t1){const G=hT.filter(h=>h.h>=Math.max(22,nowH)).concat(byD(t1).filter(h=>h.h<7)),T=G.filter(h=>h.t!=null);
+    if(T.length>=3){const tn=Math.min(...T.map(h=>h.t));s.push(`In der Nacht zum ${sp.tag(t1)} ${rSky(rGrp(G))}, ${rFrost(tn)}.`);
+      for(const x of rHaz(G))if(!s.includes(x)&&!/Wärme/.test(x))s.push(x)}}
+  sec.push({k:'heute',t:'Heute',h:nowH<18?'Das Wetter heute':nowH<22?'Heute Abend und in der Nacht':'Die Nacht',s});
+  // morgen und übermorgen: Stunde für Stunde gerechnet
+  [t1,t2].forEach((d,j)=>{if(!d)return;const hs=byD(d);if(hs.length<18)return;const s=[],p=rPhases(hs,6);if(p)s.push(p);
+    const t=rTemp(hs);if(t)s.push(t);s.push(rRain(hs));if(hday[d]&&hday[d].sun!=null)s.push(cap(sp.sonne(hday[d].sun))+'.');
+    const w=rWind(hs.filter(h=>h.h>=6));if(w&&(!j||/Böen|stürmisch|starker/.test(w)))s.push(w);s.push(...rHaz(hs));if(!j)s.push(...rAq(d));
+    sec.push({k:j?'d2':'d1',t:(j?'Übermorgen, ':'Morgen, ')+sp.tag(d),h:(j?'Übermorgen, ':'Morgen, ')+sp.tag(d),s})});
+  // die Tage danach aus den Tageswerten, dann die Woche darauf als Tendenz
+  const DD=days.filter(d=>d.t>(t2||t1||t0)),D4=DD.slice(0,4),W2=DD.slice(4,11);
+  if(D4.length)sec.push({k:'d4',t:'Die weiteren Aussichten',h:'Die weiteren Aussichten',s:rDays(D4)});
+  const ref=days.filter(d=>d.t>=t0).slice(0,7).map(d=>d.tmax).filter(v=>v!=null),wk=rWeek(W2,ref.length?ref.reduce((a,b)=>a+b,0)/ref.length:0);
+  if(wk){const d=new Date(W2[0].t+'T12:00:00Z');sec.push({k:'w2',t:'Die Woche danach',h:`Ausblick auf die Woche ab ${WTAG[d.getUTCDay()]}, dem ${d.getUTCDate()}. ${MONAT[d.getUTCMonth()]}`,s:wk})}
+  rVary(sec.filter(c=>c.k==='heute'||c.k==='d1'||c.k==='d2'));
+  const la=loadedAt?new Date(+loadedAt+utcOff*1000):null;
+  return{place,at:Date.now(),
+    intro:`Der Wetterbericht für ${place||'deinen Standort'}. ${sp.datum(t0)}, ${sp.uhr(nowF)}.`,
+    outro:`Das war das Wetter für ${place||'deinen Standort'}${la?`, gerechnet aus ${provN>1?provN+' Wettermodellen':'den Wettermodellen'}, Stand ${sp.uhr(la.getUTCHours()+la.getUTCMinutes()/60)}`:''}.`,sec}}
+
+/* Sprechen: Satz für Satz (manche Browser brechen lange Texte ab), kurze Pausen nach Überschriften und zwischen den Abschnitten */
+let rep=null,sayV=null,sayVs=[],sayRate=+ld('rate',1)||1,geoPerm='';
+const say={on:false,L:[],i:0,tok:0,paused:false,wait:false,idle:false,u:null,wd:0,hide:0};
+const nv={on:false,id:0,L:[],C:[],ci:0,pend:[],idle:false,paused:false,done:false,got:0,total:0,from:null,psAt:0,sw:0,err:''};   // eigene Stimme (siehe unten)
+const sayOk=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+// deutsche Stimme wählen: gemerkte, sonst die natürlichste (Natural/Online, Google), sonst die des Geräts
+function sayVoices(){if(!sayOk())return[];const V=speechSynthesis.getVoices()||[],sc=v=>(/^de[-_]DE/i.test(v.lang)?4:0)+(/natural|neural|online|premium|enhanced|wavenet/i.test(v.name)?5:0)+(/google/i.test(v.name)?4:0)+(v.localService?1:0)+(v.default?1:0);
+  sayVs=V.filter(v=>/^de([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));const w=ld('voice','');sayV=sayVs.find(v=>v.name===w)||sayVs[0]||null;return sayVs}
+if(sayOk()){sayVoices();try{speechSynthesis.addEventListener('voiceschanged',sayVoices)}catch(e){}}
+try{navigator.permissions.query({name:'geolocation'}).then(s=>{geoPerm=s.state;s.onchange=()=>{geoPerm=s.state}},()=>{})}catch(e){}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SIC={say:'<svg viewBox="0 0 24 24"><path d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-4.1H3.5z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7.5 4.8v14.4L19 12z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg>',
+  prev:'<svg viewBox="0 0 24 24"><path d="M5.5 5h2.4v14H5.5zM19.5 5.6v12.8L9.4 12z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M16.1 5h2.4v14h-2.4zM4.5 5.6v12.8L14.6 12z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+function sayItems(R){const L=[{t:R.intro,k:'intro'}];R.sec.forEach(c=>{if(c.h)L.push({t:c.h+'.',k:c.k,head:1});c.s.forEach(t=>L.push({t,k:c.k}))});L.push({t:R.outro,k:'outro'});return L}
+const sayBtn=()=>{const b=$('#say'),on=say.on||nv.on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Wetterbericht beenden':'Wetterbericht anhören';b.setAttribute('aria-label',b.title)};
+function sayStart(from){
+  if(!sayOk()){sayText(1);return}
+  say.tok++;clearTimeout(say.wd);try{speechSynthesis.cancel()}catch(e){}
+  Object.assign(say,{on:true,paused:false,L:[],i:0,wait:true,idle:false,u:null});sayBtn();plOpen();
+  const stale=!hours.length||!loadedAt||Date.now()-loadedAt>30*60e3||busy,gpsOld=!!(loc.gps&&geoPerm==='granted'&&navigator.geolocation&&Date.now()-(loc.at||0)>10*60e3);
+  // Daten frisch: gleich sprechen (noch im Tipp – das verlangen manche Browser, z. B. auf dem iPhone)
+  if(!stale&&!gpsOld){rep=report();if(rep){const I=sayItems(rep),k=from?I.findIndex(x=>x.k===from):0;say.L=I.slice(Math.max(0,k));say.wait=false;sayStep();return}}
+  // sonst: sofort einen Satz sagen (gibt die Sprachausgabe frei), währenddessen auffrischen
+  say.L.push({t:'Einen Moment, ich hole die neuesten Wetterdaten.',k:'pre'});sayStep();sayLoad(from,gpsOld)}
+async function sayLoad(from,gpsOld){const tok=say.tok;
+  try{if(gpsOld)await sayGps();if(!busy&&(!loadedAt||Date.now()-loadedAt>30*60e3))refresh();const t=Date.now();await sleep(30);while(busy&&Date.now()-t<25000)await sleep(200);
+    await Promise.race([warnLoad(),sleep(4000)]);aqLoad()}catch(e){}
+  if(tok!==say.tok)return;rep=report();
+  if(rep){const I=sayItems(rep),k=from?I.findIndex(x=>x.k===from):0;say.L.push(...I.slice(Math.max(0,k)))}
+  else say.L.push({t:'Leider sind gerade keine Wetterdaten da. Bitte versuch es gleich noch einmal.',k:'err'});
+  say.wait=false;if(say.idle){say.idle=false;sayStep()}else plShow()}
+// „Mein Standort“: die Position nur auffrischen, wenn das Handy sie schon freigegeben hat (kein neues Nachfragen)
+function sayGps(){return new Promise(res=>{try{navigator.geolocation.getCurrentPosition(p=>{const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);
+    if(gkm(loc.lat,loc.lon,lat,lon)>2)gpsSet(lat,lon);else{loc.at=Date.now();sv('loc',loc)}res()},()=>res(),{timeout:8000,maximumAge:5*60e3})}catch(e){res()}})}
+function sayStep(){const tok=say.tok;if(!say.on||say.paused)return;
+  if(say.i>=say.L.length){if(say.wait){say.idle=true;say.u=null;plShow();return}sayDone();return}
+  const it=say.L[say.i],u=new SpeechSynthesisUtterance(it.t);u.lang=sayV?sayV.lang:'de-DE';if(sayV)u.voice=sayV;u.rate=sayRate;
+  let done=false;const next=()=>{if(done||tok!==say.tok)return;done=true;clearTimeout(say.wd);say.i++;const nx=say.L[say.i];
+    setTimeout(()=>{if(tok===say.tok)sayStep()},!nx?0:nx.k!==it.k?500:it.head?250:80)};
+  u.onend=next;
+  u.onerror=e=>{if(tok!==say.tok||e.error==='interrupted'||e.error==='canceled')return;if(/not-allowed|unavailable/.test(e.error||'')){sayFail();return}next()};
+  clearTimeout(say.wd);say.wd=setTimeout(next,6000+it.t.length*120/sayRate);   // falls das Ende-Ereignis ausbleibt (kommt bei manchen Browsern vor)
+  say.u=u;plShow();try{speechSynthesis.speak(u)}catch(e){sayFail()}}
+function sayPause(){say.paused=true;say.tok++;clearTimeout(say.wd);try{speechSynthesis.cancel()}catch(e){}say.u=null;plShow()}
+function sayGo(i){say.tok++;clearTimeout(say.wd);try{speechSynthesis.cancel()}catch(e){}say.i=Math.max(0,Math.min(say.L.length-1,i));say.paused=false;say.u=null;const t=say.tok;setTimeout(()=>{if(t===say.tok)sayStep()},120)}
+// zurück: an den Anfang des Abschnitts (steht man schon dort: der Abschnitt davor) · vor: nächster Abschnitt
+function sayJump(d){const L=say.L,k=i=>L[i]&&L[i].k;let i=say.i;
+  if(d>0){while(i<L.length-1&&k(i)===k(say.i))i++}
+  else{let s=i;while(s>0&&k(s-1)===k(i))s--;if(s===i&&s>0){s--;while(s>0&&k(s-1)===k(s))s--}i=s}
+  sayGo(i)}
+function sayDone(){say.on=false;say.u=null;clearTimeout(say.wd);sayBtn();plShow();clearTimeout(say.hide);say.hide=setTimeout(()=>{if(!say.on){const p=$('#pl');if(p)p.hidden=true}},15000)}
+function sayStop(){say.tok++;say.on=false;say.u=null;clearTimeout(say.wd);clearTimeout(say.hide);try{speechSynthesis.cancel()}catch(e){}const p=$('#pl');if(p)p.hidden=true;sayBtn()}
+function sayFail(){sayStop();sayText(2)}
+addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}});
+/* Abspielleiste unten: Ort, der Satz, der gerade gesprochen wird, Fortschritt; zurück · Pause · vor · Ende; „Text und Stimme“ */
+function plOpen(){let p=$('#pl');
+  if(!p){p=document.createElement('div');p.id='pl';p.className='pl';p.setAttribute('role','region');p.setAttribute('aria-label','Wetterbericht');
+    p.innerHTML=`<div class="plh"><span class="pli">${SIC.say}</span><b id="plt"></b><button id="plb" aria-label="Zurück" title="Zurück">${SIC.prev}</button><button id="plp"></button><button id="plf" aria-label="Weiter zum nächsten Abschnitt" title="Weiter">${SIC.next}</button><button id="plx" aria-label="Wetterbericht beenden" title="Beenden">${SIC.x}</button></div>`
+      +`<p id="pls" aria-live="off"></p><div class="plg"><i id="plg"></i></div><div class="plm"><button class="lnk sm" id="plv" aria-label="Sprecher wählen"></button><span style="flex:1"></span><button class="lnk sm" id="plo">Text zum Mitlesen</button></div>`;
+    document.body.appendChild(p);
+    p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,N=eng==='nv';
+      if(id==='plx')berichtStop();else if(id==='plb'){if(N)nvJump(-1);else if(say.on)sayJump(-1)}else if(id==='plf'){if(N)nvJump(1);else if(say.on)sayJump(1)}else if(id==='plo')sayText();else if(id==='plv')sprWahl();
+      else if(id==='plp'){if(N&&nv.on){if(nv.paused)nvGo();else nvPause()}else if(!N&&say.on){if(say.paused)sayGo(say.i);else sayPause()}else berichtStart()}})}
+  clearTimeout(say.hide);p.hidden=false;plTitle(loc.gps?loc.place||'Mein Standort':loc.name);plShow()}
+const plTitle=n=>{const t=$('#plt');if(t)t.innerHTML=`<span class="plw">Wetterbericht · </span>${esc(n)}`};   // schmal: nur der Ort
+function plShow(){const p=$('#pl');if(!p||p.hidden)return;const pb=$('#plp'),N=eng==='nv',P=SPR[N?spr:'geraet']||SPR.geraet;let txt,pr,run,on;
+  $('#plv').textContent=`${P.ic} ${P.n} ▾`;$('#plo').textContent=N?'Text zum Mitlesen':'Text und Stimme';
+  if(N){on=nv.on;run=on&&!nv.paused;const i=nvCur();
+    if(nv.err){txt=nv.err;pr=0}
+    else if(!on)txt='Ende des Wetterberichts.';
+    else if(!nvReady&&nv.total&&nv.got<nv.total){txt=`Die Stimme wird geladen: ${Math.round(nv.got/1e6)} von ${Math.round(nv.total/1e6)} MB – nur beim ersten Mal.`;pr=nv.got/nv.total}
+    else if(i==null)txt=nv.L.length?'Einen Moment, der Wetterbericht wird gesprochen …':'Einen Moment, ich hole die neuesten Wetterdaten …';
+    else txt=nv.L[i][1];
+    if(pr==null)pr=on?(i==null?Math.max(0,nv.ci)/Math.max(1,nv.C.length+3)*.1:i/Math.max(1,nv.L.length)):1}
+  else{const it=say.L[say.i],n=say.L.length;on=say.on;run=on&&!say.paused;txt=on?(it?it.t:'Der Wetterbericht wird erstellt …'):'Ende des Wetterberichts.';pr=on?say.i/Math.max(1,say.wait?n+25:n):1}
+  if($('#pls').textContent!==txt)$('#pls').textContent=txt;$('#plg').style.width=Math.min(100,100*pr)+'%';
+  pb.innerHTML=run?SIC.pause:SIC.play;const t=run?'Pause':on?'Weiter':'Noch einmal anhören';pb.title=t;pb.setAttribute('aria-label',t);
+  $('#plb').disabled=$('#plf').disabled=N?!on||!nv.C.length:!say.on||say.wait&&say.i<1}
+/* Text zum Mitlesen, Stimme und Tempo – auch der Ausweg, wenn das Gerät nicht vorlesen kann */
+function sayText(why){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='say';
+  if((!rep||Date.now()-rep.at>30*60e3)&&hours.length)rep=report();const R=rep,ok=sayOk()||spr&&spr!=='geraet';
+  const note=why===1||!ok?'<p class="sn">Dieser Browser kann nicht vorlesen – hier ist der Bericht zum Lesen.</p>'
+    :why===2||!sayVs.length?'<p class="sn">Auf diesem Gerät ist keine deutsche Stimme eingerichtet. Am Handy: <b>Einstellungen → Sprachausgabe</b> (Text-in-Sprache) → Sprachdaten <b>Deutsch</b> installieren.</p>':'';
+  el.innerHTML=`<div class="hpb sayt"><h2 id="hpt">Wetterbericht${R?' · '+esc(R.place||'Mein Standort'):''}</h2>${note}`
+    +(R?`<p>${esc(R.intro)}</p>`+R.sec.map(c=>`<h3>${ok?`<button class="lnk sm" data-sf="${c.k}" aria-label="Ab hier vorlesen: ${esc(c.t)}">▶</button> `:''}${esc(c.t)}</h3><p>${c.s.map(esc).join(' ')}</p>`).join('')+`<p>${esc(R.outro)}</p>`:'<p>Gerade sind keine Wetterdaten da.</p>')
+    +(ok&&sayVs.length&&eng==='say'?`<div class="sset"><label>Stimme <select id="svo">${sayVs.map(v=>`<option${sayV&&v.name===sayV.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`
+      +`<label>Tempo <select id="srt">${[[.9,'ruhig'],[1,'normal'],[1.15,'zügig']].map(([v,t])=>`<option value="${v}"${Math.abs(sayRate-v)<.01?' selected':''}>${t}</option>`).join('')}</select></label></div>`:'')
+    +`<div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
+  el.hidden=false;$('#hpn').focus({preventScroll:true})}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='svo'){sayV=sayVs.find(v=>v.name===t.value)||sayV;sv('voice',t.value)}else if(t.id==='srt'){sayRate=+t.value||1;sv('rate',sayRate)}else return;
+  if(say.on&&!say.paused&&!say.wait)sayGo(say.i);   // den laufenden Satz gleich mit der neuen Stimme oder dem neuen Tempo wiederholen
+  else if(t.id==='srt'&&nv.on&&$('#hp').hidden){const i=nvCur();berichtStart(i!=null&&!/intro|outro/.test(nv.L[i][0])?nv.L[i][0]:undefined)}});
+/* ---------- Eigene Stimme: Sprachmodell auf dem Gerät, abgespielt als Tonspur – läuft weiter, wenn der Bildschirm ausgeht ----------
+   Beim ersten Mal lädt die App die Stimme (einmalig, danach aus dem Gerätespeicher; Ordner tts/). Der Bericht wird Satz für Satz
+   im Hintergrund-Thread gerechnet; was fertig ist, läuft schon. Gespielt wird über ein Audio-Element (Sperrbildschirm, Auto, Kopfhörertasten).
+   Lustige Sprecher: Tonhöhe und Melodie im Modell; Wetterfrosch und Brummbär zusätzlich schneller bzw. langsamer abgespielt (Abtastrate der Tonspur). */
+const SPR={frau:{n:'Sprecherin',ic:'👩',d:'klar und ruhig',st:0},mann:{n:'Sprecher',ic:'👨',d:'klar und ruhig',st:1},
+  frosch:{n:'Wetterfrosch',ic:'🐸',d:'quakt dir das Wetter',st:1,hoehe:.3,melodie:1.5,tempo:.93,rate:1.12},
+  robo:{n:'Roboter',ic:'🤖',d:'piept und rechnet',st:1,melodie:0,tempo:.96,fx:1},
+  baer:{n:'Brummbär',ic:'🐻',d:'tief und gemütlich',st:1,hoehe:-.2,melodie:.75,tempo:.92,rate:.94},
+  geraet:{n:'Gerätestimme',ic:'📱',d:'ohne Download, nur bei eingeschaltetem Bildschirm'}};
+const NVMB=58,NVC='wmt-tts-1';   // einmaliger Download in MB; Name des Gerätespeichers (wie in tts/worker.js)
+let spr=SPR[ld('spr','')]?ld('spr',''):'',nvW=null,nvReady=false,nvHas=false,nvSr=24000,nvSil=null,eng='say';
+// liegt die Stimme schon im Gerätespeicher? (nur nachsehen, nichts laden)
+try{caches.open(NVC).then(c=>c.match(new URL('tts/apptor-tiny-tts-de.onnx',document.baseURI).href)).then(r=>{nvHas=!!r},()=>{})}catch(e){}
+function nvWorker(){if(nvW)return nvW;try{nvW=new Worker('tts/worker.js',{type:'module'});nvW.onmessage=nvMsg;nvW.onerror=()=>nvFail()}catch(e){nvW=null}return nvW}
+/* Tonspur als WAV (16 Bit, mono); die Abtastrate im Kopf bestimmt Tempo und Tonhöhe beim Abspielen */
+function wavB(parts,n,sr){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);
+  h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
+  const pcm=new Int16Array(n);let o=0;for(const a of parts){for(let i=0;i<a.length;i++)pcm[o+i]=Math.max(-32768,Math.min(32767,Math.round(a[i]*32767)));o+=a.length}
+  return new Blob([h,pcm],{type:'audio/wav'})}
+// 6 s Stille: hält die Wiedergabe offen, bis der nächste Satz fertig ist (Handys zeigen erst ab etwa 5 s die Steuerung im Sperrbildschirm)
+const nvStill=()=>nvSil||(nvSil=URL.createObjectURL(wavB([new Float32Array(48000)],48000,8000)));
+function nvAu(){let a=$('#nva');if(a)return a;a=document.createElement('audio');a.id='nva';a.preload='auto';document.body.appendChild(a);
+  a.addEventListener('ended',nvNext);a.addEventListener('timeupdate',()=>{if(nv.on&&!nv.idle){plShow();nvPos()}});
+  a.addEventListener('pause',()=>{if(nv.on&&!a.ended&&!nv.paused&&!nv.sw){nv.paused=true;plShow();nvMs()}});   // vom Gerät angehalten (Anruf, Kopfhörer abgezogen): nicht von selbst weiterspielen
+  a.addEventListener('play',()=>{if(nv.on&&nv.paused){nv.paused=false;plShow();nvMs()}});
+  return a}
+/* Text je Sprecher: eigene Begrüßung und Verabschiedung, sonst derselbe Bericht. L: [Abschnitt, Satz, Überschrift?] */
+function nvSkript(R,p){const ort=R.place||'deinen Standort',L=[],t0=today(),H=hours.filter(h=>h.date===t0),rn=H.reduce((a,h)=>a+(h.p||0),0),sn=hday[t0]&&hday[t0].sun!=null?hday[t0].sun:0;
+  const I=p==='frosch'?[`Quak! Hier ist dein Wetterfrosch für ${ort}.`,rn>=2?'Heute bleibe ich lieber unten im Glas, denn es wird nass.':sn>=4?'Heute klettere ich ganz nach oben auf meine Leiter, denn die Sonne lässt sich blicken!':'Heute sitze ich in der Mitte meiner Leiter.']
+    :p==='robo'?[`Wetterdaten für ${ort} empfangen. Beginne mit der Ausgabe.`]:p==='baer'?[`Brumm. Na, dann schauen wir mal, was das Wetter in ${ort} so vorhat.`]:[R.intro];
+  I.forEach(t=>L.push(['intro',t]));
+  R.sec.forEach(c=>{if(c.h)L.push([c.k,c.h+'.',1]);c.s.forEach(t=>L.push([c.k,t]))});
+  L.push(['outro',p==='frosch'?'Quak, quak! Bis zum nächsten Mal.':p==='robo'?'Ausgabe beendet. Auf Wiederhören.':p==='baer'?'So, und jetzt halte ich ein Nickerchen. Brumm.':R.outro]);
+  return L}
+function nvOpt(){const p=SPR[spr];return{stimme:p.st,tempo:(p.tempo||1)*sayRate,hoehe:p.hoehe||0,melodie:p.melodie??1}}
+function nvStart(from){const w=nvWorker();if(!w){nvFail();return}
+  nvHalt();eng='nv';const id=++nv.id;Object.assign(nv,{on:true,L:[],C:[],ci:0,pend:[],idle:true,paused:false,done:false,from,sw:0,err:''});
+  // im Tipp: Tonspur freischalten (iPhone) und mit Stille offen halten, bis der erste Satz fertig ist
+  nvSrc(nvStill(),true);
+  nvMeta();nvMs();sayBtn();plOpen();w.postMessage({t:'init'});nvPrep(id)}
+async function nvPrep(id){
+  const stale=!hours.length||!loadedAt||Date.now()-loadedAt>30*60e3||busy,gpsOld=!!(loc.gps&&geoPerm==='granted'&&navigator.geolocation&&Date.now()-(loc.at||0)>10*60e3);
+  if(stale||gpsOld){try{if(gpsOld)await sayGps();if(!busy&&(!loadedAt||Date.now()-loadedAt>30*60e3))refresh();const t=Date.now();await sleep(30);while(busy&&Date.now()-t<25000)await sleep(200);
+    await Promise.race([warnLoad(),sleep(4000)]);aqLoad()}catch(e){}}
+  if(id!==nv.id)return;rep=report();
+  if(!rep){nvHalt();eng='say';sayStart();return}   // keine Daten: die Gerätestimme sagt es
+  let L=nvSkript(rep,spr);if(nv.from){const k=L.findIndex(x=>x[0]===nv.from);if(k>0)L=L.slice(k)}
+  nv.L=L;nvMeta();plShow();nvW.postMessage({t:'say',id,s:L,o:nvOpt()})}
+function nvMsg(e){const m=e.data;
+  if(m.t==='prog'){nv.got=m.got;nv.total=m.total;if(nv.on)plShow();return}
+  if(m.t==='ready'){nvReady=nvHas=true;nvSr=m.sr||24000;if(nv.on)plShow();return}
+  if(m.t==='err'){if(m.id==null||m.id===nv.id)nvFail(m.m);return}
+  if(m.id!==nv.id||!nv.on)return;
+  if(m.t==='pcm'){nv.pend.push([m.i,m.a]);nvCut()}else if(m.t==='done'){nv.done=true;nvCut()}}
+/* fertige Sätze zu Stücken bündeln: am Ende jedes Abschnitts, oder sofort, wenn die Wiedergabe wartet – aber nie kürzer als 5,5 s */
+function nvCut(){const P=nv.pend;if(!P.length)return;const sr=nvSr,last=P[P.length-1][0],L=nv.L,end=last+1>=L.length,sec=end||L[last+1][0]!==L[last][0];
+  let d=0;for(const x of P)d+=x[1].length/sr+.3;
+  if(!(end&&nv.done)&&!((sec||nv.idle)&&d>=5.5||d>45))return;
+  nvChunk(P.splice(0))}
+function nvTon(f,s,sr){const n=Math.round(s*sr),a=new Float32Array(n),fd=Math.round(.01*sr);for(let i=0;i<n;i++)a[i]=.22*Math.sin(2*Math.PI*f*i/sr)*Math.min(1,i/fd,(n-i)/fd);return a}
+function nvRobo(a,sr){const d=Math.round(sr*.0045);for(let i=0;i<a.length;i++)a[i]*=.55+.45*Math.sin(2*Math.PI*58*i/sr);
+  for(let i=a.length-1;i>=d;i--)a[i]+=.35*a[i-d];let pk=0;for(const v of a)pk=Math.max(pk,Math.abs(v));if(pk>.95)for(let i=0;i<a.length;i++)a[i]*=.95/pk}
+function nvChunk(P){const p=SPR[spr],sr=nvSr,R=Math.round(sr*(p.rate||1)),L=nv.L,parts=[],T=[];let n=0;
+  const put=a=>{parts.push(a);n+=a.length},gap=s=>put(new Float32Array(Math.round(s*sr)));
+  P.forEach(([i,a],j)=>{if(j)gap(L[i-1][0]!==L[i][0]?.7:L[i-1][2]?.42:.32);
+    if(p.fx&&i===0){put(nvTon(1180,.09,sr));gap(.06);put(nvTon(1480,.09,sr));gap(.3)}
+    T.push([n/R,i]);if(p.fx)nvRobo(a,sr);put(a);
+    if(p.fx&&i===L.length-1){gap(.3);put(nvTon(1480,.09,sr));gap(.06);put(nvTon(1180,.12,sr))}});
+  const last=P[P.length-1][0];if(last+1>=L.length||L[last+1][0]!==L[last][0])gap(.7);
+  nv.C.push({url:URL.createObjectURL(wavB(parts,n,R)),dur:n/R,T,k:L[last][0]});
+  if(nv.idle&&nv.ci===nv.C.length-1)nvPlay(nv.ci);else plShow()}
+function nvSrc(url,loop){const au=nvAu();nv.sw=1;au.loop=loop;au.src=url;if(nv.paused){nv.sw=0;return}const q=au.play();if(q&&q.then)q.then(()=>{nv.sw=0},()=>{nv.sw=0});else nv.sw=0}
+function nvPlay(ci){const c=nv.C[ci];if(!c)return;nv.ci=ci;nv.idle=false;nvSrc(c.url,false);nvMeta();plShow()}
+function nvNext(){if(!nv.on)return;const n=nv.ci+1;if(nv.C[n]){nvPlay(n);return}
+  if(nv.done&&!nv.pend.length){nvEnd();return}
+  nv.idle=true;nv.ci=n;nvSrc(nvStill(),true);nvCut();plShow()}   // nächstes Stück noch in Arbeit: Stille, bis es da ist
+function nvCur(){const c=nv.C[nv.ci];if(!c||nv.idle)return null;const t=nvAu().currentTime;let i=c.T[0][1];for(const[s,k]of c.T)if(t>=s-.05)i=k;return i}
+function nvPause(){if(!nv.on)return;nv.paused=true;nvAu().pause();plShow();nvMs()}
+function nvGo(){if(!nv.on)return;nv.paused=false;nvAu().play().catch(()=>{});plShow();nvMs()}
+// zurück: an den Anfang des Stücks (nach 3 s) bzw. zum Abschnitt davor · vor: nächster Abschnitt (sobald er gerechnet ist)
+function nvJump(d){if(!nv.on)return;const C=nv.C,au=nvAu();let i=Math.min(nv.ci,C.length-1);if(i<0)return;
+  if(d>0){const k=C[i].k;let j=i+1;while(C[j]&&C[j].k===k)j++;if(C[j])nvPlay(j);return}
+  if(!nv.idle&&au.currentTime>3){au.currentTime=0;return}
+  let j=nv.idle?i:i-1;if(j<0)j=0;const k=C[j].k;while(j>0&&C[j-1].k===k)j--;nvPlay(j)}
+function nvEnd(){nv.on=false;nv.idle=false;nvMs();sayBtn();plShow();clearTimeout(say.hide);say.hide=setTimeout(()=>{if(!nv.on&&!say.on){const p=$('#pl');if(p)p.hidden=true}},15000)}
+function nvHalt(){nv.id++;nv.on=false;nv.idle=false;if(nvW)nvW.postMessage({t:'stop'});const a=$('#nva');if(a){a.pause();a.removeAttribute('src');try{a.load()}catch(e){}}
+  for(const c of nv.C)URL.revokeObjectURL(c.url);nv.C=[];nv.pend=[];nvMs()}
+function nvFail(msg){const was=nv.on;nvHalt();try{if(nvW)nvW.terminate()}catch(e){}nvW=null;if(msg)console.warn('Eigene Stimme:',msg);
+  if(was){nv.err='Die Stimme ließ sich nicht laden'+(navigator.onLine===false?' – keine Internetverbindung.':'.')+' Tipp auf ▶ für die Gerätestimme.';spr='geraet';sayBtn();plShow()}}
+/* Sperrbildschirm und Auto: Titel, Abschnitt, Tasten (Pause, vor, zurück, ±10 s) */
+const SECN={intro:'Begrüßung',warn:'Warnungen',heute:'Heute',d1:'Morgen',d2:'Übermorgen',d4:'Die nächsten Tage',w2:'Die Woche danach',outro:'Ende'};
+function nvMeta(){if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const p=SPR[spr]||{},c=nv.C[nv.ci],k=c?c.k:'intro';
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:'Wetterbericht · '+(rep&&rep.place||loc.place||loc.name||''),artist:(p.n||'')+' · '+(SECN[k]||''),album:'Wetter mit Tobi',
+    artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+function nvMs(){if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=nv.on?(nv.paused?'paused':'playing'):'none'}catch(e){}}
+function nvPos(){const c=nv.C[nv.ci],a=nvAu();if(!c||!('mediaSession' in navigator)||Date.now()-nv.psAt<1000)return;nv.psAt=Date.now();
+  try{navigator.mediaSession.setPositionState({duration:c.dur,playbackRate:1,position:Math.min(c.dur,a.currentTime||0)})}catch(e){}}
+if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}},au=()=>nvAu();
+  h('play',()=>{if(nv.on)nvGo()});h('pause',()=>{if(nv.on)nvPause()});h('stop',()=>berichtStop());
+  h('nexttrack',()=>nvJump(1));h('previoustrack',()=>nvJump(-1));
+  h('seekbackward',d=>{if(nv.on&&!nv.idle)au().currentTime=Math.max(0,au().currentTime-(d&&d.seekOffset||10))});
+  h('seekforward',d=>{if(nv.on&&!nv.idle){const a=au();if(a.currentTime+(d&&d.seekOffset||10)<a.duration)a.currentTime+=d&&d.seekOffset||10;else nvNext()}});
+  h('seekto',d=>{if(nv.on&&!nv.idle&&d&&d.seekTime!=null)au().currentTime=d.seekTime})}
+/* ein Knopf: läuft etwas – Ende; sonst Bericht mit dem gewählten Sprecher (beim ersten Mal erst wählen) */
+function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAssembly)nvStart(from);else{nvHalt();eng='say';sayStart(from)}}
+function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
+$('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
+window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
+/* Sprecher wählen: beim ersten Tipp auf „Wetterbericht“ und über die Abspielleiste; die Wahl startet den Bericht gleich */
+function sprWahl(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='spr';
+  el.innerHTML=`<div class="hpb spw"><h2 id="hpt">Wer liest dir das Wetter vor?</h2><div class="spg">`
+    +Object.entries(SPR).map(([k,p])=>`<button type="button" data-spr="${k}"${k===spr?' class="on" aria-pressed="true"':''}><span class="spi" aria-hidden="true">${p.ic}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')+'</div>'
+    +(nvHas?'<p class="sn">Die Stimmen sind auf deinem Gerät. Das Vorlesen braucht keine Daten und läuft auch bei gesperrtem Bildschirm weiter, etwa im Auto.</p>'
+      :`<p class="sn">Beim ersten Mal lädt die App die Stimmen: <b>einmalig etwa ${NVMB} MB</b>, am besten im WLAN. Danach rechnet sie alles auf deinem Gerät, braucht dafür keine Daten mehr und liest auch bei gesperrtem Bildschirm weiter, etwa im Auto.</p>`)
+    +`<div class="sset"><label>Tempo <select id="srt">${[[.9,'ruhig'],[1,'normal'],[1.15,'zügig']].map(([v,t])=>`<option value="${v}"${Math.abs(sayRate-v)<.01?' selected':''}>${t}</option>`).join('')}</select></label></div>`
+    +`<div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
+  el.hidden=false;const b=el.querySelector('[data-spr].on')||el.querySelector('[data-spr]');if(b)b.focus({preventScroll:true})}
+
+
 /* ---------- Kurzanleitung (erscheint beim ersten Start, später über „Hilfe“) und Anleitung zum Ablegen als App ---------- */
 let instEv=null,hpStep=0,hpBack=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#hpi');if(b)b.hidden=false});
@@ -1719,6 +2155,7 @@ addEventListener('appinstalled',()=>{instEv=null;if(!$('#hp').hidden)help(hpStep
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const IC={share:'<svg class="ic" width="17" height="20" viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 26V3M10 10.5 18 3l8 7.5"/><path d="M11 17H6.5A2.5 2.5 0 0 0 4 19.500v17A2.5 2.5 0 0 0 6.500 39h23a2.500 2.500 0 0 0 2.500-2.500v-17a2.500 2.500 0 0 0-2.500-2.500H25"/></svg>',
   gps:'<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  say:'<svg class="ic" width="19" height="19" viewBox="0 0 24 24"><path d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-4.1H3.5z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   rot:'<svg class="ic" width="54" height="40" viewBox="0 0 54 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="17" height="30" rx="3" opacity=".45"/><rect x="24" y="19" width="28" height="17" rx="3"/><path d="M26 6c7 0 12 3 13 9M39 15l-4-2M39 15l2.500-4"/></svg>'};
 function instHTML(){
   const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua),sam=/SamsungBrowser/.test(ua),ffx=/Firefox|FxiOS/.test(ua);
@@ -1739,7 +2176,7 @@ const HP=[
   <p>Oben den <b>Ort</b> eintippen – oder mit ${IC.gps} deinen Standort nehmen.</p>
   <p>Darunter wählst du, was du sehen willst:</p>
   <ul><li><b>Heute · Morgen · Übermorgen</b> – Stunde für Stunde</li><li><b>Live</b> – Karte mit Regen, Wind, Sonne, Nebel: von der Weltkugel bis in deinen Ort</li><li><b>16 Tage</b> – der Überblick</li><li><b>Tag/Nacht</b> – wann es hell und dunkel wird, Sonnenwenden und Jahreszeiten</li></ul>
-  <p>Ein Tipp auf die Sonne oben links führt immer zurück zu „Heute“.</p>`,
+  <p>Ein Tipp auf die Sonne oben links führt immer zurück zu „Heute“.${NEU?` Unten unter ${IC.say} <b>Wetterbericht</b> liest dir die App das Wetter vor – heute, die nächsten Tage und die Woche danach, auch bei gesperrtem Bildschirm. Vorlesen können eine Sprecherin, ein Sprecher oder zum Spaß der Wetterfrosch, ein Roboter oder der Brummbär.`:''}</p>`,
  ()=>`<h2 id="hpt">So liest du das Diagramm</h2>
   <div class="lgd"><i style="background:var(--max)"></i><span>Temperatur (bei 16 Tagen: Höchstwert)</span><i style="background:var(--min)"></i><span>Tiefstwert</span><i style="background:var(--max);opacity:.3;height:14px"></i><span>Schatten: so sicher ist die Vorhersage – je breiter, desto unsicherer</span>
    <i style="background:var(--rain);width:10px;height:20px;justify-self:center"></i><span>Regen</span><i style="background:var(--sun);width:10px;height:20px;justify-self:center"></i><span>Sonnenschein</span><i style="background:var(--snow);width:10px;height:20px;justify-self:center"></i><span>Schnee</span><i style="background:repeating-linear-gradient(-45deg,var(--ice) 0 2px,transparent 2px 5px);height:14px"></i><span>Glätte-Gefahr (rötlich: Hitze)</span><i style="background:repeating-linear-gradient(0deg,var(--fogc) 0 2px,transparent 2px 5px);height:14px;opacity:.8"></i><span>Nebel (waagrecht gestreift)</span><span style="text-align:center">➤</span><span>oben: Wind und Böen</span></div>
@@ -1777,7 +2214,11 @@ Kontakt per E-Mail: <button class="lnk" id="dsm" type="button">Adresse zeigen</b
 <h3>Auf deinem Gerät</h3>
 <p>Die App speichert im Browser (lokaler Speicher, Offline-Speicher): gewählten Ort, gemerkte Orte, Ansicht und Einstellungen sowie die zuletzt geladenen Wetterdaten für den Offline-Start. Das ist technisch nötig, damit die App so funktioniert, wie du sie eingestellt hast (§ 25 Abs. 2 TDDDG). Löschen: Browserdaten dieser Seite löschen.</p>
 <h3>Standort</h3>
-<p>Nur wenn du auf das Zielkreuz tippst, fragt der Browser nach deinem Standort. Die Koordinaten werden nur genutzt, um das Wetter dafür abzurufen und den Ortsnamen zu finden.</p>
+<p>Nur wenn du auf das Zielkreuz tippst, fragt der Browser nach deinem Standort. Die Koordinaten werden nur genutzt, um das Wetter dafür abzurufen und den Ortsnamen zu finden. Ist „Mein Standort“ gewählt und hast du die Freigabe schon erteilt, frischt der Wetterbericht die Position vor dem Vorlesen auf.</p>
+<h3>Vorlesen</h3>
+<p>Den Wetterbericht stellt die App auf deinem Gerät aus den Wetterdaten zusammen. Auch die Stimmen (Sprecherin, Sprecher, Wetterfrosch, Roboter, Brummbär) rechnet dein Gerät: Beim ersten Mal lädt die App dafür einmalig die Sprachmodelle (etwa 58 MB) von nebelloch.de und legt sie im Speicher des Browsers ab – der Text verlässt dein Gerät dabei nicht. Löschen kannst du sie über die Website-Daten deines Browsers.
+Wählst du die „Gerätestimme“, liest die Sprachausgabe deines Geräts oder Browsers vor. Am Handy bleibt dabei alles auf dem Gerät; manche Browser am PC (etwa Chrome mit „Google“-Stimmen oder Edge mit „Online“-Stimmen) schicken den Text dafür an ihren Anbieter.</p>
+<p style="font-size:12.5px;color:var(--mut)">Sprachmodelle: apptor-tiny-tts (Apache-2.0, apptor.at, auf Basis von tiny-voca) und Vocos (MIT), ausgeführt mit ONNX Runtime Web (MIT) – <a href="tts/LIZENZEN.txt" target="_blank" rel="noopener">Lizenzen</a>.</p>
 <h3>Dienste, die die App abruft</h3>
 <p>Damit Wetter, Radar und Karten angezeigt werden können, lädt dein Gerät sie direkt bei diesen Diensten. Dabei sehen sie zwangsläufig deine IP-Adresse; die Koordinaten des Ortes gehen nur an die Wetterdienste. Grundlage ist das berechtigte Interesse, dir die gewünschten Wetterdaten anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO).</p>
 <ul class="dsl">${DS.map(([n,t,u])=>`<li><b>${n}</b> – ${t} <a href="${u}" target="_blank" rel="noopener">Datenschutz</a></li>`).join('')}</ul>
@@ -1795,6 +2236,9 @@ $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose()
   // Kontaktadresse steht nirgends als Text in der Seite – erst ein Tipp setzt sie zusammen (gegen Adressensammler)
   if(e.target.closest('#dsm')){const m=[120,102,117,117,102,115,65,111,102,99,102,109,109,112,100,105,47,101,102].map(c=>String.fromCharCode(c-1)).join(''),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('#dsm').replaceWith(a);a.focus();return}
   if(e.target.closest('#hpi')){if(instEv){const ev=instEv;instEv=null;ev.prompt();(ev.userChoice||Promise.resolve()).then(()=>{if(!$('#hp').hidden)help(hpStep)},()=>{})}return}
+  const sf=e.target.closest('[data-sf]');if(sf){const k=sf.dataset.sf;helpClose();const i=say.L.findIndex(x=>x.k===k);if(eng==='say'&&say.on&&!say.wait&&i>=0)sayGo(i);else berichtStart(k);return}
+  const sw=e.target.closest('[data-spr]');if(sw){const k=sw.dataset.spr,cur=eng==='nv'&&nv.on?(nvCur()!=null?nv.L[nvCur()][0]:null):say.on&&say.L[say.i]?say.L[say.i].k:null;
+    spr=k;sv('spr',k);helpClose();berichtStop();berichtStart(cur&&cur!=='intro'&&cur!=='outro'?cur:undefined);return}
   const b=e.target.closest('[data-h]');if(b)b.dataset.h==='x'?helpClose():help(+b.dataset.h)});
 document.addEventListener('keydown',e=>{if(!$('#mn').hidden&&e.key==='Escape'){menu(false);$('#hb').focus();return}
   if($('#hp').hidden)return;if(e.key==='Escape')helpClose();else if(hpMode==='help'&&e.key==='ArrowRight')help(hpStep+1);else if(hpMode==='help'&&e.key==='ArrowLeft')help(hpStep-1)});
