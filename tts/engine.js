@@ -31,15 +31,17 @@ const KURZ = [['km/h', 'Kilometer pro Stunde'], ['z. B.', 'zum Beispiel'], ['z.B
 /* Text so umschreiben, dass das Laut-Modell nur Buchstaben sieht */
 export function sprechbar(t) {
   t = t.normalize('NFKC');
+  t = t.replace(/nebelloch\.de/gi, 'Nebelloch Punkt D E');
   for (const [a, b] of KURZ) t = t.split(a).join(b);
   t = t.replace(/\s+/g, ' ');
   t = t.replace(/[‘’‚‛`´]/g, "'").replace(/[“”„‟«»]/g, '"').replace(/[–―]|\s-\s|-{2,}/g, ' — ').replace(/\.{3,}/g, '…');
+  t = t.replace(/\b(\d{1,2}):(\d{2}) Uhr\b/g, (_, h, m) => (+h === 1 ? 'ein' : zahl(+h)) + ' Uhr' + (+m ? ' ' + zahl(+m) : ''));
   t = t.replace(/\b(\d{1,2}) Uhr(?: (\d{1,2}))?\b/g, (_, h, m) => (+h === 1 ? 'ein' : zahl(+h)) + ' Uhr' + (m && +m ? ' ' + zahl(+m) : ''));
   t = t.replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => (+h === 1 ? 'ein' : zahl(+h)) + ' Uhr' + (+m ? ' ' + zahl(+m) : ''));
   t = t.replace(new RegExp(`\\b(am|vom|zum|bis zum|ab dem|seit dem|dem|den) (\\d{1,2})\\. (${MON})\\b`, 'gi'), (_, p, d, m) => `${p} ${ordnung(+d)}n ${m}`);
   t = t.replace(new RegExp(`\\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), (\\d{1,2})\\. (${MON})\\b`, 'g'), (_, w, d, m) => `${w}, der ${ordnung(+d)} ${m}`);
   t = t.replace(new RegExp(`\\b(\\d{1,2})\\. (${MON})\\b`, 'g'), (_, d, m) => `${ordnung(+d)} ${m}`);
-  t = t.replace(/(^|[^\p{L}\p{N}])-(\d)/gu, '$1minus $2');
+  t = t.replace(/(^|[^\p{L}\p{N}])-(\d)/gu, '$1minus $2').replace(/(^|[^\p{L}\p{N}])\+(\d)/gu, '$1plus $2');
   t = t.replace(/(\d+),(\d+)/g, (_, a, b) => zahl(+a) + ' Komma ' + [...b].map(c => zahl(+c)).join(' '));
   // „1 Grad“ heißt „ein Grad“, „1 Stunde“ „eine Stunde“
   t = t.replace(/(^|[^\d])1 (Grad|Liter|Millimeter|Zentimeter|Meter|Kilometer|Prozent|Tag|Monat)\b/g, '$1ein $2');

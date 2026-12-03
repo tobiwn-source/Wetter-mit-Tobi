@@ -1788,11 +1788,11 @@ const WTAG=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Sam
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // Zahlen und Zeiten so geschrieben, wie sie gesprochen werden sollen
 const sp={
-  n:v=>{const r=Math.round(v);return r<0?'minus '+(-r):String(r)},
+  n:v=>{const r=Math.round(v);return r<0?'-'+(-r):String(r)},
   g:v=>sp.n(v)+' Grad',
-  zw:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):'zwischen '+sp.n(lo)+' und '+(lo<0&&hi>0?'plus ':'')+sp.g(hi)},
-  bis:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):sp.n(lo)+' bis '+(lo<0&&hi>0?'plus ':'')+sp.g(hi)},
-  uhr:h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}H=(H%24+24)%24;return!H&&!M?'Mitternacht':M?`${H} Uhr ${M}`:`${H} Uhr`},
+  zw:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):'zwischen '+sp.n(lo)+' und '+(lo<0&&hi>0?'+':'')+sp.g(hi)},
+  bis:(a,b)=>{const lo=Math.round(Math.min(a,b)),hi=Math.round(Math.max(a,b));return lo===hi?'um '+sp.g(lo):sp.n(lo)+' bis '+(lo<0&&hi>0?'+':'')+sp.g(hi)},
+  uhr:h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}H=(H%24+24)%24;return!H&&!M?'Mitternacht':M?`${H}:${String(M).padStart(2,'0')} Uhr`:`${H} Uhr`},
   mm:v=>(Math.round(v)<=1?'etwa einen Liter':`etwa ${Math.round(v)} Liter`)+' pro Quadratmeter',
   cm:v=>Math.round(v)<=1?'etwa einen Zentimeter':`etwa ${Math.round(v)} Zentimeter`,
   dir:d=>d==null?'':' aus '+RICHT[Math.round((d%360+360)%360/45)%8],
@@ -1830,12 +1830,13 @@ function rPhases(hs,from){const P=[];
 // Zeitraum innerhalb einer Gruppe, in dem f zutrifft („bis etwa 10 Uhr“, „ab etwa 15 Uhr“, „zwischen 6 und 9 Uhr“; ganz: '')
 function rSpan(G,f){const I=G.filter(f);if(!I.length||!G.length)return null;const a=I[0].h,b=I[I.length-1].h+1,s=G[0].h,e=G[G.length-1].h+1;
   return a<=s&&b>=e?'':a<=s?`bis etwa ${sp.uhr(b)}`:b>=e?`ab etwa ${sp.uhr(a)}`:`zwischen ${a?a:'Mitternacht'} und ${sp.uhr(b)}`}
-function rRain(G){const g=rGrp(G);if(g.pr<.1)return'Es bleibt trocken.';const{snowy,mixed}=rKind(g);
+function rRain(G,from){const g=rGrp(G);if(g.pr<.1)return'Es bleibt trocken.';const{snowy,mixed}=rKind(g);
   if(g.pr<.3)return snowy?'Höchstens ein paar Schneeflocken.':'Höchstens ein paar Tropfen.';
   const W=G.filter(h=>(h.p||0)>=.1),sc=W.length<=(W[W.length-1].h-W[0].h+1)*.5,th=Math.max(0,...W.map(h=>h.ts||0))>=.3,
     w=th?'Schauer und Gewitter':snowy?(sc?'Schneeschauer':'Schnee'):mixed?'Schneeregen':(sc?'Schauer':'Regen'),
     amt=snowy?`${sp.cm(g.sn)} Neuschnee`:g.pr<1?'weniger als ein Liter pro Quadratmeter':sp.mm(g.pr),few=!snowy&&g.pr<1;
-  if(W.length>=G.length*.75)return`Insgesamt ${amt}.`;   // dass es durchgehend regnet oder schneit, sagt schon der Tagesverlauf
+  const Gd=G.filter(h=>h.h>=(from||0)),Wd=Gd.filter(h=>(h.p||0)>=.1);
+  if(Wd.length>=Gd.length*.75)return`Insgesamt ${amt}.`;   // dass es durchgehend regnet oder schneit, sagt schon der Tagesverlauf (der ab 6 Uhr zählt)
   const sp2=rSpan(G,h=>(h.p||0)>=.1);return`${few?'Etwas '+w:w} ${sp2||'immer wieder'}, ${few?'':'insgesamt '}${amt}.`}
 function rWind(G){const W=G.filter(h=>h.w!=null);if(!W.length)return'';const w=Math.max(...W.map(h=>h.w)),g=Math.max(...W.map(h=>h.g??h.w)),d=cmean(W.map(h=>h.d),W.map(h=>(h.w||0)+.1));
   if(g>=50)return`${cap(windW(w))}${sp.dir(d)}, ${boeW(g)} bis ${Math.round(g/5)*5} Kilometer pro Stunde.`;
@@ -1854,9 +1855,10 @@ function rAq(date){const a=aqDay(date);if(!a)return[];const S=[];
     S.push(`${st.length?'Starker':'Mäßiger'} Pollenflug: ${L.length>1?L.slice(0,-1).join(', ')+' und '+L[L.length-1]:L[0]}.`)}
   if(a.o3!=null&&a.o3>=180)S.push('Am Nachmittag hohe Ozonwerte.');else if(a.aqi!=null&&a.aqi>=60)S.push(`Die Luft ist ${a.aqi>=80?'deutlich':'mäßig'} belastet.`);
   return S}
-function rTemp(hs){const M=hs.filter(h=>h.h>=5&&h.h<=9&&h.t!=null),X=hs.filter(h=>h.h>=10&&h.h<=18&&h.t!=null);if(!M.length||!X.length)return'';
+function rTemp(hs,alt){const M=hs.filter(h=>h.h>=5&&h.h<=9&&h.t!=null),X=hs.filter(h=>h.h>=10&&h.h<=18&&h.t!=null);if(!M.length||!X.length)return'';
   const lo=Math.min(...M.map(h=>h.t)),hi=Math.max(...X.map(h=>h.t));
-  return Math.round(hi)-Math.round(lo)>=2?`Die Temperatur steigt von ${sp.g(lo)} am Morgen auf ${sp.g(hi)}.`:`Die Temperatur bleibt ${sp.zw(lo,hi)}.`}
+  const H=(Math.round(lo)<0&&Math.round(hi)>0?'+':'')+sp.g(hi);
+  return Math.round(hi)-Math.round(lo)>=2?(alt?`Morgens ${sp.g(lo)}, später bis ${H}.`:`Die Temperatur steigt von ${sp.g(lo)} am Morgen auf ${H}.`):`Die Temperatur bleibt ${sp.zw(lo,hi)}.`}
 function rFrost(t){const r=Math.round(t);return r<=-10?'strenger Frost bis '+sp.g(t):r<0?'Frost bis '+sp.g(t):r===0?'leichter Frost um null Grad':r>=20?'Tropennacht, nicht unter '+sp.g(t):'Tiefstwert '+sp.g(t)}
 // spätere Tage aus den Tageswerten
 function rDsky(d){const pr=d.pr||0,sn=d.sn||0,snowy=sn/.7>=pr*.6,mixed=!snowy&&sn/.7>=pr*.25,F=dF(d);
@@ -1874,11 +1876,19 @@ function rDays(D){const M=[];for(const d of D){if(d.tmin==null||d.tmax==null)con
     return`${when} ${m.k} bei ${sp.bis(lo,hi)}${ex.length?', '+ex.join(', '):''}.`})}
 function rWeek(W,ref){if(W.length<3)return null;const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,tx=W.map(d=>d.tmax),tn=W.map(d=>d.tmin),df=mean(tx)-ref,S=[];
   const wm=ref>=15,tr=df>=3?'deutlich '+(wm?'wärmer':'milder'):df>=1.5?'etwas '+(wm?'wärmer':'milder'):df<=-3?'deutlich '+(wm?'kühler':'kälter'):df<=-1.5?'etwas '+(wm?'kühler':'kälter'):null,wet=W.filter(d=>(d.pr||0)>=1).length,snow=W.filter(d=>(d.sn||0)>=1).length;
-  S.push(`${tr?'Nach heutigem Stand wird es '+tr+', die':'Nach heutigem Stand ändert sich bei den Temperaturen wenig, die'} Höchstwerte liegen meist ${sp.zw(Math.min(...tx),Math.max(...tx))}.`);
+  S.push(`${tr?'Es wird '+tr:'Bei den Temperaturen ändert sich wenig'}, Höchstwerte meist ${sp.zw(Math.min(...tx),Math.max(...tx))}.`);
   S.push(snow>=2?'Dabei sind mehrere Tage mit Schnee möglich.':wet>=5?'Es wird oft nass.':wet>=3?'Es bleibt wechselhaft mit einigen Regentagen.':wet>=1?'Es bleibt überwiegend trocken.':'Es sieht trocken aus.');
   if(tn.filter(t=>t<=0).length>=3)S.push('Nachts gibt es oft Frost.');
   S.push(mean(W.map(d=>(d.tmaxHi??d.tmax)-(d.tmaxLo??d.tmax)))>=6?'Die Wettermodelle sind sich dabei noch ziemlich uneinig.':'Das ist noch eine grobe Tendenz.');
   return S}
+/* Schlusssatz: Gruß von nebelloch.de passend zu Tageszeit und Wochentag, tagsüber dazu ein kurzer Tipp zum Wetter der nächsten Stunden */
+function rGruss(ich){const nl=new Date(Date.now()+utcOff*1000),h=nl.getUTCHours(),wd=nl.getUTCDay(),tag=h>=5&&h<21,
+    t=wd===5&&h>=13||wd===6&&h<17?'ein schönes Wochenende':wd===0&&tag&&h<17?'einen schönen Sonntag':!tag?'eine gute Nacht':h<10?'einen guten Start in den Tag':h<13?'einen schönen Tag':h<17?'einen schönen Nachmittag':'einen schönen Abend';
+  const now=nl.toISOString().slice(0,13)+':00',G=hours.filter(x=>x.time>=now).slice(0,12),T=G.filter(x=>x.t!=null).map(x=>x.t);
+  const ice=Math.max(0,...G.map(x=>x.ice||0)),sn=G.reduce((a,x)=>a+(x.sn||0),0),pr=G.reduce((a,x)=>a+(x.p||0),0),ts=Math.max(0,...G.map(x=>x.ts||0)),
+    sun=G.filter(x=>x.h<16).reduce((a,x)=>a+(x.s||0),0)/60,z=!tag||!G.length?'':ice>=2?'Vorsicht, es kann glatt werden!':ts>=.5?'Achte auf Gewitter!':sn>=1?'Zieh warme Schuhe an!':pr>=1?'Denk an den Schirm!'
+      :T.length&&Math.min(...T)<=-8?'Zieh dich warm an!':T.length&&Math.max(...T)>=30?'Such dir ein schattiges Plätzchen!':sun>=3?'Genieß die Sonne!':'';
+  return`${ich?'Ich wünsche':'nebelloch.de wünscht'} dir ${t}!${z?' '+z:''}`}
 function rWhen(iso){const d=new Date(iso),t0=new Date();t0.setHours(0,0,0,0);const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5);
   return(dd===0?'heute':dd===1?'morgen':WTAG[d.getDay()])+' '+sp.uhr(d.getHours()+d.getMinutes()/60)}
 // Wiederholungen beim Zuhören vermeiden: ein Satz, der schon kam, wird anders gesagt – oder entfällt
@@ -1924,7 +1934,7 @@ function report(){const t0=today();if(!t0||utcOff==null||!hours.length)return nu
   sec.push({k:'heute',t:'Heute',h:nowH<18?'Das Wetter heute':nowH<22?'Heute Abend und in der Nacht':'Die Nacht',s});
   // morgen und übermorgen: Stunde für Stunde gerechnet
   [t1,t2].forEach((d,j)=>{if(!d)return;const hs=byD(d);if(hs.length<18)return;const s=[],p=rPhases(hs,6);if(p)s.push(p);
-    const t=rTemp(hs);if(t)s.push(t);s.push(rRain(hs));if(hday[d]&&hday[d].sun!=null)s.push(cap(sp.sonne(hday[d].sun))+'.');
+    const t=rTemp(hs,j===1);if(t)s.push(t);s.push(rRain(hs,6));if(hday[d]&&hday[d].sun!=null)s.push(cap(sp.sonne(hday[d].sun))+'.');
     const w=rWind(hs.filter(h=>h.h>=6));if(w&&(!j||/Böen|stürmisch|starker/.test(w)))s.push(w);s.push(...rHaz(hs));if(!j)s.push(...rAq(d));
     sec.push({k:j?'d2':'d1',t:(j?'Übermorgen, ':'Morgen, ')+sp.tag(d),h:(j?'Übermorgen, ':'Morgen, ')+sp.tag(d),s})});
   // die Tage danach aus den Tageswerten, dann die Woche darauf als Tendenz
@@ -1935,8 +1945,8 @@ function report(){const t0=today();if(!t0||utcOff==null||!hours.length)return nu
   rVary(sec.filter(c=>c.k==='heute'||c.k==='d1'||c.k==='d2'));
   const la=loadedAt?new Date(+loadedAt+utcOff*1000):null;
   return{place,at:Date.now(),
-    intro:`Der Wetterbericht für ${place||'deinen Standort'}. ${sp.datum(t0)}, ${sp.uhr(nowF)}.`,
-    outro:`Das war das Wetter für ${place||'deinen Standort'}${la?`, gerechnet aus ${provN>1?provN+' Wettermodellen':'den Wettermodellen'}, Stand ${sp.uhr(la.getUTCHours()+la.getUTCMinutes()/60)}`:''}.`,sec}}
+    intro:`${nowH>=5&&nowH<11?'Guten Morgen':nowH<18&&nowH>=11?'Guten Tag':nowH>=18&&nowH<23?'Guten Abend':'Hallo'}! Das Wetter für ${place||'deinen Standort'}, ${sp.datum(t0)}, ${sp.uhr(nowF)}.`,
+    outro:`Das war das Wetter für ${place||'deinen Standort'}${la?`, gerechnet aus ${provN>1?provN+' Wettermodellen':'den Wettermodellen'}${Date.now()-loadedAt>20*60e3?`, Stand ${sp.uhr(la.getUTCHours()+la.getUTCMinutes()/60)}`:''}`:''}.`,sec}}   // die Uhrzeit sagt schon die Begrüßung – „Stand“ nur bei älteren Daten
 
 /* Sprechen: Satz für Satz (manche Browser brechen lange Texte ab), kurze Pausen nach Überschriften und zwischen den Abschnitten */
 let rep=null,sayV=null,sayVs=[],sayRate=+ld('rate',1)||1,geoPerm='';
@@ -1953,7 +1963,9 @@ const SIC={say:'<svg viewBox="0 0 24 24"><path d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-
   play:'<svg viewBox="0 0 24 24"><path d="M7.5 4.8v14.4L19 12z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg>',
   prev:'<svg viewBox="0 0 24 24"><path d="M5.5 5h2.4v14H5.5zM19.5 5.6v12.8L9.4 12z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M16.1 5h2.4v14h-2.4zM4.5 5.6v12.8L14.6 12z"/></svg>',
   x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
-function sayItems(R){const L=[{t:R.intro,k:'intro'}];R.sec.forEach(c=>{if(c.h)L.push({t:c.h+'.',k:c.k,head:1});c.s.forEach(t=>L.push({t,k:c.k}))});L.push({t:R.outro,k:'outro'});return L}
+function sayItems(R){const L=[{t:R.intro,k:'intro'}];R.sec.forEach(c=>{if(c.h)L.push({t:c.h+'.',k:c.k,head:1});c.s.forEach(t=>L.push({t,k:c.k}))});L.push({t:R.outro,k:'outro'},{t:rGruss(),k:'outro'});return L}
+// Gerätestimme: angezeigt wird „-1 Grad“, „7:05 Uhr“, gesprochen „minus 1 Grad“, „7 Uhr 5“
+const spT=t=>t.replace(/nebelloch\.de/gi,'Nebelloch Punkt D E').replace(/(\d{1,2}):(\d{2}) Uhr/g,(_,h,m)=>`${+h} Uhr${+m?' '+(+m):''}`).replace(/(^|[\s(])-(\d)/g,'$1minus $2').replace(/(^|[\s(])\+(\d)/g,'$1plus $2');
 const sayBtn=()=>{const b=$('#say'),on=say.on||nv.on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Wetterbericht beenden':'Wetterbericht anhören';b.setAttribute('aria-label',b.title)};
 function sayStart(from){
   if(!sayOk()){sayText(1);return}
@@ -1976,7 +1988,7 @@ function sayGps(){return new Promise(res=>{try{navigator.geolocation.getCurrentP
     if(gkm(loc.lat,loc.lon,lat,lon)>2)gpsSet(lat,lon);else{loc.at=Date.now();sv('loc',loc)}res()},()=>res(),{timeout:8000,maximumAge:5*60e3})}catch(e){res()}})}
 function sayStep(){const tok=say.tok;if(!say.on||say.paused)return;
   if(say.i>=say.L.length){if(say.wait){say.idle=true;say.u=null;plShow();return}sayDone();return}
-  const it=say.L[say.i],u=new SpeechSynthesisUtterance(it.t);u.lang=sayV?sayV.lang:'de-DE';if(sayV)u.voice=sayV;u.rate=sayRate;
+  const it=say.L[say.i],u=new SpeechSynthesisUtterance(spT(it.t));u.lang=sayV?sayV.lang:'de-DE';if(sayV)u.voice=sayV;u.rate=sayRate;
   let done=false;const next=()=>{if(done||tok!==say.tok)return;done=true;clearTimeout(say.wd);say.i++;const nx=say.L[say.i];
     setTimeout(()=>{if(tok===say.tok)sayStep()},!nx?0:nx.k!==it.k?500:it.head?250:80)};
   u.onend=next;
@@ -2024,7 +2036,7 @@ function sayText(why){const el=$('#hp');if(el.hidden)hpBack=document.activeEleme
   const note=why===1||!ok?'<p class="sn">Dieser Browser kann nicht vorlesen – hier ist der Bericht zum Lesen.</p>'
     :why===2||!sayVs.length?'<p class="sn">Auf diesem Gerät ist keine deutsche Stimme eingerichtet. Am Handy: <b>Einstellungen → Sprachausgabe</b> (Text-in-Sprache) → Sprachdaten <b>Deutsch</b> installieren.</p>':'';
   el.innerHTML=`<div class="hpb sayt"><h2 id="hpt">Wetterbericht${R?' · '+esc(R.place||'Mein Standort'):''}</h2>${note}`
-    +(R?`<p>${esc(R.intro)}</p>`+R.sec.map(c=>`<h3>${ok?`<button class="lnk sm" data-sf="${c.k}" aria-label="Ab hier vorlesen: ${esc(c.t)}">▶</button> `:''}${esc(c.t)}</h3><p>${c.s.map(esc).join(' ')}</p>`).join('')+`<p>${esc(R.outro)}</p>`:'<p>Gerade sind keine Wetterdaten da.</p>')
+    +(R?`<p>${esc(R.intro)}</p>`+R.sec.map(c=>`<h3>${ok?`<button class="lnk sm" data-sf="${c.k}" aria-label="Ab hier vorlesen: ${esc(c.t)}">▶</button> `:''}${esc(c.t)}</h3><p>${c.s.map(esc).join(' ')}</p>`).join('')+`<p>${esc(R.outro)} ${esc(rGruss())}</p>`:'<p>Gerade sind keine Wetterdaten da.</p>')
     +(ok&&sayVs.length&&eng==='say'?`<div class="sset"><label>Stimme <select id="svo">${sayVs.map(v=>`<option${sayV&&v.name===sayV.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`
       +`<label>Tempo <select id="srt">${[[.9,'ruhig'],[1,'normal'],[1.15,'zügig']].map(([v,t])=>`<option value="${v}"${Math.abs(sayRate-v)<.01?' selected':''}>${t}</option>`).join('')}</select></label></div>`:'')
     +`<div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
@@ -2065,7 +2077,9 @@ function nvSkript(R,p){const ort=R.place||'deinen Standort',L=[],t0=today(),H=ho
     :p==='robo'?[`Wetterdaten für ${ort} empfangen. Beginne mit der Ausgabe.`]:p==='baer'?[`Brumm. Na, dann schauen wir mal, was das Wetter in ${ort} so vorhat.`]:[R.intro];
   I.forEach(t=>L.push(['intro',t]));
   R.sec.forEach(c=>{if(c.h)L.push([c.k,c.h+'.',1]);c.s.forEach(t=>L.push([c.k,t]))});
-  L.push(['outro',p==='frosch'?'Quak, quak! Bis zum nächsten Mal.':p==='robo'?'Ausgabe beendet. Auf Wiederhören.':p==='baer'?'So, und jetzt halte ich ein Nickerchen. Brumm.':R.outro]);
+  const O=p==='frosch'?['Das war dein Wetterfrosch von nebelloch.de.',rGruss(1),'Quak, quak!']:p==='robo'?['Ausgabe beendet.',rGruss()]
+    :p==='baer'?['Das war der Brummbär von nebelloch.de.',rGruss(1),'Brumm.']:[R.outro,rGruss()];
+  O.forEach(t=>L.push(['outro',t]));
   return L}
 function nvOpt(){const p=SPR[spr];return{stimme:p.st,tempo:(p.tempo||1)*sayRate,hoehe:p.hoehe||0,melodie:p.melodie??1}}
 function nvStart(from){const w=nvWorker();if(!w){nvFail();return}
