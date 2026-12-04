@@ -578,7 +578,7 @@ function tabs(){
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
   if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='<details><summary>© '+(rLay==='rain'?'RainViewer · DWD':rLay==='warn'?'DWD':rLay==='cloud'?'EUMETSAT '+new Date().getFullYear():'Open-Meteo')+' · EOX · OpenStreetMap</summary> '
-    +(rLay==='cloud'?'Wolken: Satellitenbild Meteosat (dritte Generation, „GeoColour“: tagsüber Echtfarben, nachts Infrarot mit Stadtlichtern) © <a href="https://view.eumetsat.int">EUMETSAT</a> '+new Date().getFullYear()+', alle 20 min der letzten 2 Stunden, etwa 20–30 min alt · außerhalb: Wolken des <a href="https://www.dwd.de">Deutschen Wetterdienstes</a> (Infrarot, alle 3 h)':rLay==='warn'?'Amtliche Warnungen (Gemeinden, wenn der Dienst hakt Landkreise; nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich')
+    +(rLay==='cloud'?'Wolken: Satellitenbild Meteosat (dritte Generation, „GeoColour“: tagsüber Echtfarben, nachts Infrarot mit Stadtlichtern) © <a href="https://view.eumetsat.int">EUMETSAT</a> '+new Date().getFullYear()+', alle 20 min der letzten 2 Stunden, etwa 20–30 min alt · außerhalb: Wolken des <a href="https://www.dwd.de">Deutschen Wetterdienstes</a> (Infrarot, alle 3 h)':rLay==='warn'?'Amtliche Warnungen (Gemeinden, wenn der Dienst hakt Landkreise; nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich'+(NEU?' · Wassertemperatur: Meer aus der Seegangs-Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, Seen aus dem Seemodell Simstrat von <a href="https://www.alplakes.eawag.ch">Alplakes (Eawag)</a>, 1 m unter der Oberfläche':''))
     +' · Satellitenbild: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> von <a href="https://eox.at">EOX IT Services GmbH</a> (enthält veränderte Copernicus-Sentinel-Daten 2025) · Ortsnamen und Straßenkarte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, Darstellung © <a href="https://maps.eox.at">EOX</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a></details>';return}
   if(view==='sun'){$('#lg').innerHTML='';$('#cr').innerHTML='Sonnenzeiten berechnet (auf etwa eine Minute genau), Uhrzeiten in Ortszeit';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
@@ -1460,6 +1460,7 @@ function rainGrid(){const el=map.getContainer(),W=el.clientWidth,H=el.clientHeig
 async function valSet(){const src=map&&map.getSource('val');if(!src)return;const g=++valG,F=[];
   if(view==='radar'&&map.getZoom()>=Z_FAR){   // weit draußen tragen die Ortsschilder die Werte
     if(rLay!=='rain'){if(fx&&!fxBusy){const k=fk,wt=NEU&&rLay==='temp';if(wt&&fx.sea===undefined)seaLoad();
+      if(wt){seenLoad();const T=+fx.t[k],b=mb(.05);(seen.L||[]).forEach((x,i)=>{if(!inB(b,{lat:x.la,lng:x.lo}))return;const v=seeAt(x,T);if(v!=null)F.push(vFeat(x.lo,x.la,{t:r0(v)+'°',bg:WTC,ic:'swim'},i-3000))})}
       fx.la.forEach((la,p)=>{const i=p%fx.nx,j=(p/fx.nx)|0,S=wt&&fx.sea&&fx.sea[p];
         if(S){const v=S.sea_surface_temperature[hK(S,+fx.t[k])];if(v!=null){F.push(vFeat(fx.lo[p],la,{t:r0(v)+'°',bg:WTC,ic:'swim'},p-1000));return}}
         const L=vLbl(rLay,vAt(fx.P[p],k));if(!L)return;F.push(vFeat(fx.lo[p],la,L,((i+j)%2)*1000+p))})}}
@@ -1468,6 +1469,16 @@ async function valSet(){const src=map&&map.getSource('val');if(!src)return;const
 const valLater=(ms=300)=>{clearTimeout(valTm);valTm=setTimeout(valSet,ms)};
 /* Wassertemperatur (Testseite): Meer und große Gewässer aus der Seegangs-Vorhersage von Open-Meteo, je Gitterpunkt der Karte (an Land leer) */
 const WTC='#0a6c99',MAR='https://marine-api.open-meteo.com/v1/marine';
+/* Seen (Testseite): Wassertemperatur aus dem Seemodell von Alplakes (Eawag), zweimal am Tag von der GitHub Action „Seetemperaturen“ geholt */
+const SEEN='https://raw.githubusercontent.com/tobiwn-source/Wetter-mit-Tobi/daten/seen.json';
+let seen={L:null,at:0,busy:false};
+async function seenLoad(){if(seen.busy||Date.now()-seen.at<30*60e3)return;seen.busy=true;
+  try{const d=await getJSON(SEEN,10000);seen.L=(d.seen||[]).map(x=>({...x,t:Date.parse(x.t0)})).filter(x=>!isNaN(x.t)&&x.v&&x.v.length>1);seen.at=Date.now()}
+  catch(e){seen.at=Date.now()-25*60e3}   // in 5 min noch einmal
+  seen.busy=false;if(rLay==='temp'&&view==='radar'){valLater(0);if(gPick)pickCard()}}
+// Wert zur Zeit T (Modell alle 3 h, dazwischen geradlinig)
+function seeAt(x,T){const q=(T-x.t)/(x.dt*36e5),i=Math.floor(q),V=x.v;if(q<0||q>V.length-1)return null;const a=V[i],b=V[Math.min(i+1,V.length-1)];return a==null?b:b==null?a:a+(b-a)*(q-i)}
+const seeNear=(la,lo)=>{let best=null,bd=8;(seen.L||[]).forEach(x=>{const d=gkm(la,lo,x.la,x.lo);if(d<bd){bd=d;best=x}});return best};   // See im Umkreis von 8 km
 async function seaLoad(){const F=fx;if(!F||F.sea!==undefined)return;F.sea=null;
   try{const J=await getJSON(`${MAR}?latitude=${F.la.join(',')}&longitude=${F.lo.map(x=>+(((x+540)%360+360)%360-180).toFixed(3)).join(',')}&hourly=sea_surface_temperature&forecast_hours=13&timezone=GMT`,12000),A=Array.isArray(J)?J:[J];
     F.sea=A.length===F.la.length?A.map(o=>o&&o.hourly&&(o.hourly.sea_surface_temperature||[]).some(v=>v!=null)?o.hourly:null):[]}
@@ -1790,7 +1801,8 @@ function pickVal(){const p=gPick,L=rLay;
     return(p.rv<0?`Schnee <b>${snCls(-p.rv)}</b>`:p.rv<.05?'<b>kein Regen</b>':`Regen <b>${rainCls(p.rv)}</b> · ${mmTxt(p.rv)} mm/h`)+` <small>${src}</small>`+gwTxt(p)}
   if(!p.H)return p.err?'keine Daten':'…';
   if(L==='cloud'){const a=vAt(p.H,Math.max(0,hK(p.H,Date.now())));return a&&a.cc!=null?`<span>Laut Vorhersage jetzt <b>${r0(a.cc)} %</b> bewölkt</span>`:'–'}
-  if(L==='temp'&&NEU){pickSea(p);const w=p.sea&&p.sea[hK(p.seaH,selT())];if(w!=null)return(fxTxt(L,vAt(p.H,hK(p.H,selT())),0)||'')+`<span>· Wasser <b>${r0(w)} °C</b></span>`}
+  if(L==='temp'&&NEU){seenLoad();const sl=seeNear(p.lat,p.lon),w=sl?seeAt(sl,selT()):(pickSea(p),p.sea&&p.sea[hK(p.seaH,selT())]);
+    if(w!=null&&w!==false)return(fxTxt(L,vAt(p.H,hK(p.H,selT())),0)||'')+`<span>· Wasser <b>${r0(w)} °C</b>${sl?' ('+esc(sl.n)+')':''}</span>`}
   return fxTxt(L,vAt(p.H,hK(p.H,selT())),0)||'–'}
 function pickSea(p){if(p.sea!==undefined)return;p.sea=null;const id=pickId;
   getJSON(`${MAR}?latitude=${p.lat}&longitude=${p.lon}&hourly=sea_surface_temperature&forecast_hours=13&timezone=GMT`,8000).then(j=>{const o=Array.isArray(j)?j[0]:j;if(o&&o.hourly){p.seaH=o.hourly;p.sea=o.hourly.sea_surface_temperature;if(id===pickId)pickCard()}},()=>{})}
@@ -1802,7 +1814,7 @@ function pinTxt(){const p=gPick,L=rLay;if(!p)return'';
   if(L==='cloud'){const c=vAt(p.H,Math.max(0,hK(p.H,Date.now())));return c&&c.cc!=null?'☁ '+r0(c.cc)+' %':'–'}
   const a=vAt(p.H,hK(p.H,selT()));if(!a)return'–';
   if(L==='wind')return a.w==null?'–':`${r0(a.w)} km/h · Böen ${r0(a.g??a.w)}`;
-  if(L==='temp'){const w=NEU&&p.sea&&p.sea[hK(p.seaH,selT())];return(a.t==null?'–':`${r0(a.t)} °C`)+(w!=null&&w!==false?` · Wasser ${r0(w)} °C`:'')}
+  if(L==='temp'){const sl=NEU&&seeNear(p.lat,p.lon),w=sl?seeAt(sl,selT()):NEU&&p.sea&&p.sea[hK(p.seaH,selT())];return(a.t==null?'–':`${r0(a.t)} °C`)+(w!=null&&w!==false?` · Wasser ${r0(w)} °C`:'')}
   if(L==='sun'){if(a.cc==null)return'–';const v=sunV(a);return a.day?(v>=.75?'☀ sonnig':v>=.4?'⛅ teils sonnig':'☁ bewölkt'):(v>=.75?'☾ klar':'☁ bewölkt')}
   if(L==='fog')return a.vis==null?'–':a.vis>=10000?'Sicht über 10 km':'Sicht '+visTxt(a.vis);
   return''}
