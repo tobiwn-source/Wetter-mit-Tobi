@@ -1,0 +1,44 @@
+# Wassertemperatur der Seen für die Wetter-App (Reiter Live → Temp., nah heran)
+# Holt zweimal am Tag die Werte aus dem Seemodell von Alplakes (Eawag) und legt sie als seen.json
+# in den Zweig „daten“ (immer nur ein Stand, keine Geschichte). Die App liest sie über raw.githubusercontent.com.
+name: Seetemperaturen
+
+on:
+  schedule:
+    - cron: '23 4,16 * * *'   # 4:23 und 16:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/seen/**', '.github/workflows/seen.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seen
+  cancel-in-progress: false
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/seen
+
+      - name: Seetemperaturen holen (Alplakes, Eawag)
+        run: python3 .github/seen/seen.py .github/seen/liste.json "$RUNNER_TEMP/seen.json"
+
+      - name: In den Zweig „daten“ legen
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          d="$RUNNER_TEMP/daten" && mkdir -p "$d" && cd "$d"
+          git init -q -b daten
+          cp "$RUNNER_TEMP/seen.json" .
+          printf 'Wassertemperatur der Seen für nebelloch.de – wird automatisch erneuert.\nQuelle: Alplakes (Eawag), https://www.alplakes.eawag.ch\n' > README.md
+          git add seen.json README.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Seetemperaturen $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" daten
