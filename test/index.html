@@ -231,7 +231,6 @@ button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 
 @media (max-height:500px){#say{order:-2}#pls{min-height:2.8em;font-size:14px;margin:4px 0}}
 .plm{align-items:center;flex-wrap:wrap;gap:2px 8px}#plv,#plk,#plo{white-space:nowrap}
 .tonh ol{margin:8px 0;padding-left:22px;line-height:1.45}.tonh li{margin:6px 0}.tonh .tt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
-html:not(.neu) #say{display:none}
 html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:3000;background:#e4002b;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 9px 4px;border-radius:0 0 7px 7px;pointer-events:none}
 /* Sprecher wählen */
 .spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
@@ -317,7 +316,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <script>
 // eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
 if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
-// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – zurzeit nur der Wetterbericht
+// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – zurzeit nichts
 const TESTP=/^\/test(\/|$)/.test(location.pathname),NEU=TESTP||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TT=TESTP?'TEST · ':'';
 document.documentElement.classList.toggle('neu',NEU);document.documentElement.classList.toggle('tp',TESTP);
 {
@@ -2278,7 +2277,7 @@ const HP=[
   <p>Oben den <b>Ort</b> eintippen – oder mit ${IC.gps} deinen Standort nehmen.</p>
   <p>Darunter wählst du, was du sehen willst:</p>
   <ul><li><b>Heute · Morgen · Übermorgen</b> – Stunde für Stunde</li><li><b>Live</b> – Karte mit Regen, Wind, Sonne, Nebel: von der Weltkugel bis in deinen Ort</li><li><b>16 Tage</b> – der Überblick</li><li><b>Tag/Nacht</b> – wann es hell und dunkel wird, Sonnenwenden und Jahreszeiten</li></ul>
-  <p>Ein Tipp auf die Sonne oben links führt immer zurück zu „Heute“.${NEU?` Unten unter ${IC.say} <b>Wetterbericht</b> liest dir die App das Wetter vor – heute, die nächsten Tage und die Woche danach, auch bei gesperrtem Bildschirm. Vorlesen können eine Sprecherin, ein Sprecher oder zum Spaß der Wetterfrosch, ein Roboter oder der Brummbär.`:''}</p>`,
+  <p>Ein Tipp auf die Sonne oben links führt immer zurück zu „Heute“. Unten unter ${IC.say} <b>Wetterbericht</b> liest dir die App das Wetter vor – heute, die nächsten Tage und die Woche danach, auch bei gesperrtem Bildschirm. Vorlesen können eine Sprecherin, ein Sprecher oder zum Spaß der Wetterfrosch, ein Roboter oder der Brummbär.</p>`,
  ()=>`<h2 id="hpt">So liest du das Diagramm</h2>
   <div class="lgd"><i style="background:var(--max)"></i><span>Temperatur (bei 16 Tagen: Höchstwert)</span><i style="background:var(--min)"></i><span>Tiefstwert</span><i style="background:var(--max);opacity:.3;height:14px"></i><span>Schatten: so sicher ist die Vorhersage – je breiter, desto unsicherer</span>
    <i style="background:var(--rain);width:10px;height:20px;justify-self:center"></i><span>Regen</span><i style="background:var(--sun);width:10px;height:20px;justify-self:center"></i><span>Sonnenschein</span><i style="background:var(--snow);width:10px;height:20px;justify-self:center"></i><span>Schnee</span><i style="background:repeating-linear-gradient(-45deg,var(--ice) 0 2px,transparent 2px 5px);height:14px"></i><span>Glätte-Gefahr (rötlich: Hitze)</span><i style="background:repeating-linear-gradient(0deg,var(--fogc) 0 2px,transparent 2px 5px);height:14px;opacity:.8"></i><span>Nebel (waagrecht gestreift)</span><span style="text-align:center">➤</span><span>oben: Wind und Böen</span></div>
