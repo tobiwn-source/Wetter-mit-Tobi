@@ -61,7 +61,11 @@ def pruefe_ort(browser, url, ort, route=None, einfach=einfach_holen):
         else:
             try:
                 pg.wait_for_function(FERTIG, timeout=75000)
-                pg.wait_for_timeout(7000)          # Messwerte und Gewichte kommen kurz danach
+                try:                               # Messwerte und Gewichte kommen danach (vier weitere Abfragen): bis zu 30 s darauf warten
+                    pg.wait_for_function("window.__wx().skill && window.__wx().skill.e", timeout=30000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(3000)
             except Exception:
                 pass
             x = pg.evaluate(LESEN)
