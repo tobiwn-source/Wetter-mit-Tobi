@@ -365,7 +365,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <script>
 // eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
 if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
-// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – seit 7.12.2026 ist alles Bisherige auch auf der Hauptseite
+// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – seit 7.12.2026 ist alles Bisherige auch auf der Hauptseite (zuletzt: Reiter „News“, Tag/Nacht am Rechner)
 const TESTP=/^\/test(\/|$)/.test(location.pathname),NEU=TESTP||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TT=TESTP?'TEST · ':'';
 document.documentElement.classList.toggle('neu',NEU);document.documentElement.classList.toggle('tp',TESTP);
 const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.02;   // Seite mit zwei Fingern vergrößert?
@@ -420,7 +420,7 @@ const r0=v=>v==null?'–':String(Math.round(v)).replace('-0','0');
 const sunT=h=>h==null?'–':h<.995?r0(h*60)+' min':f1(h)+' h';   // Sonnenschein: unter einer Stunde in Minuten, sonst in Stunden
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const lkey=l=>(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);
-const INFO=NEU;   // Reiter „News“ (Neues in der App, dazu der Hinweis für Verbesserungen): erst auf der Testseite
+const INFO=true;   // Reiter „News“ (Neues in der App, dazu der Hinweis für Verbesserungen) – seit 7.12.2026 auch auf der Hauptseite
 const VIEWS=['h0','h1','h2','radar','d16','sun'].concat(INFO?['news']:[]);
 
 /* Gespeichertes kann beschädigt sein (anderer Stand, von Hand geändert) – dann gilt der Ausgangswert */
@@ -936,8 +936,8 @@ function drawSun(){
   else{const n=evX.i-siD,dx=new Date(Date.UTC(sy,0,1+evX.i,12));sea=`${SEAS[evC.s]} · ${evN(evX)} ${n===1?'morgen':'in '+n+' Tagen'} <span class="nw">(${dx.getUTCDate()}.${dx.getUTCMonth()+1}.)</span>`}
   const dU=new Date(Date.UTC(sy,sm,sdd,12)),wd=dU.toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'}),dm=dU.toLocaleDateString('de-DE',Object.assign({day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'})),dTxt=wd+', '+dm;
   // „jetzt“ in der Legende behält seinen Platz auch dann, wenn es nicht zu sehen ist – sonst spränge die Höhe
-  // am Rechner (breites, hohes Fenster; erst auf der Testseite): Tag oben über die ganze Breite, das Jahresbild füllt die übrige Höhe und wird in seiner wahren Größe gezeichnet
-  const desk=NEU&&el.clientWidth>=1000&&el.clientHeight>=600;
+  // am Rechner (breites, hohes Fenster): Tag oben über die ganze Breite, das Jahresbild füllt die übrige Höhe und wird in seiner wahren Größe gezeichnet
+  const desk=el.clientWidth>=1000&&el.clientHeight>=600;
   let h=`<div class="sdl"><div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
     +`<p class="sm" aria-live="polite">${msg}</p><p class="sea"><i style="background:${SCOL[evC.s]}"></i><span>${sea}</span></p>`;
   const wide=el.clientWidth>=470;

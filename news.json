@@ -1,8 +1,8 @@
 {
   "hinweis": "Neues in der App – neueste Meldung zuerst. d = Tag, t = Überschrift, x = Text; \"test\": 1 = erst auf der Testseite zu sehen.",
   "neu": [
-    {"d": "2026-12-07", "test": 1, "t": "News und Verbesserungen", "x": "Neuer Reiter „News“: Hier steht, was sich an der App geändert hat. Fehlt dir etwas oder stimmt etwas nicht? Im selben Reiter steht, wie du mich per E-Mail erreichst."},
-    {"d": "2026-12-07", "test": 1, "t": "Tag/Nacht am Rechner größer", "x": "Im breiten Fenster steht der Tag jetzt oben über die ganze Breite, das Jahresbild darunter füllt den Rest des Bildschirms."},
+    {"d": "2026-12-07", "t": "News und Verbesserungen", "x": "Neuer Reiter „News“: Hier steht, was sich an der App geändert hat. Fehlt dir etwas oder stimmt etwas nicht? Im selben Reiter steht, wie du mich per E-Mail erreichst."},
+    {"d": "2026-12-07", "t": "Tag/Nacht am Rechner größer", "x": "Im breiten Fenster steht der Tag jetzt oben über die ganze Breite, das Jahresbild darunter füllt den Rest des Bildschirms."},
     {"d": "2026-12-07", "t": "Sonnenstunden treffsicherer", "x": "Die Sonnenstunden richten sich jetzt nach den Messwerten der letzten 14 Tage und nach dem, was heute schon gemessen wurde. Bei Hochnebel zeigt die App damit nicht mehr zu viel Sonne. Liegt dein Ort deutlich tiefer als die Wetterstation, zählt außerdem die Sichtweite einer Station im Tal: Nebelstunden gelten nicht als Sonne."},
     {"d": "2026-12-07", "t": "Mit zwei Fingern zoomen", "x": "Die Diagramme lassen sich am Handy mit zwei Fingern vergrößern. Die Seite kannst du dabei weiter verschieben."},
     {"d": "2026-12-07", "t": "Vorlesestimmen klingen natürlicher", "x": "Die Stimmen des Wetterberichts brechen am Satzende nicht mehr ab. Neu in der Sprecherwahl ist „Hohe Qualität“: eine deutlich natürlichere Stimme, die einmalig etwa 60 MB lädt und ein schnelles Handy braucht."},

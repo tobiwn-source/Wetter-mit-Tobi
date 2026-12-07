@@ -28,7 +28,7 @@ Wetter-App als einzelne Webseite: https://nebelloch.de (früher https://tobiwn-s
 - sparsam: die Karte wird nur für die vorbereitet, die sie nutzen; im Hintergrund lädt und rechnet nichts
 - Gewichtung der Modelle nach gemessener Treffsicherheit an der nächsten DWD-Station (nur Deutschland)
 - startet offline mit den zuletzt geladenen Daten
-- **News** (vorerst nur auf der Testseite): ein Reiter mit den Meldungen aus `news.json` (neueste zuerst; `"test": 1` = nur Testseite)
+- **News**: ein Reiter mit den Meldungen aus `news.json` (neueste zuerst; `"test": 1` = nur Testseite)
   und dem Hinweis „Verbesserungen“ – Kontakt per E-Mail, die Adresse erscheint erst nach Antippen
 
 Datenschutz: keine Cookies, kein Tracking; alles Nötige steht in der App unter „⋯ Mehr → Datenschutz & Kontakt“.
