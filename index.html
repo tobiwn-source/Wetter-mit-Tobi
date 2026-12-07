@@ -428,8 +428,10 @@ async function fetchHourly(l,reg){
    Nur Deutschland – anderswo wird nichts abgerufen. */
 async function loadSkill(l){
   const key=lkey(l),c=ld('skill',null);
-  if(c&&c.key===key&&Date.now()-c.ts<24*3600e3){const ch=!skill||skill.ts!==c.ts;skill=c;return ch}
-  const res={key,ts:Date.now()};
+  // gespeichert gilt es einen Tag – mit der Sonne (Testseite) aber nur bis kurz nach Mitternacht Weltzeit, damit der gestrige Tag gleich morgens mitzählt
+  const n0=new Date(),cut=Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth(),n0.getUTCDate(),1,30);
+  if(c&&c.key===key&&Date.now()-c.ts<24*3600e3&&(!SUNFIX||c.sun!==undefined&&!(c.ts<cut&&Date.now()>=cut))){const ch=!skill||skill.ts!==c.ts;skill=c;return ch}
+  const res={key,ts:Date.now()},stN=nm=>{nm=String(nm||'');return nm===nm.toUpperCase()?nm.toLowerCase().replace(/(^|[\s\-\/(])\p{L}/gu,c=>c.toUpperCase()):nm};
   if(inDE(l))try{
     const d1=new Date(),iso=d=>d.toISOString().slice(0,10);
     const b=await getJSON(`https://api.brightsky.dev/weather?lat=${l.lat}&lon=${l.lon}&max_dist=30000&date=${iso(new Date(d1-14*864e5))}&last_date=${iso(d1)}T23:00&tz=Etc/UTC`,15000);
@@ -440,10 +442,34 @@ async function loadSkill(l){
       for(const id of ids){e[id]={};for(const n of LEADS){const a=j.hourly['temperature_2m_previous_day'+n+(ids.length>1?'_'+id:'')];if(!a)continue;
         const d=[];T.forEach((t,i)=>{const o=obs.get(t.slice(0,13));if(o!=null&&a[i]!=null)d.push(a[i]-o)});
         if(d.length<100)continue;const bias=d.reduce((x,y)=>x+y,0)/d.length;e[id][n]=+(d.reduce((x,y)=>x+Math.abs(y-bias),0)/d.length).toFixed(3)}}
-      const s=(b.sources||[]).find(s=>s.observation_type!=='forecast')||(b.sources||[])[0]||{},nm=String(s.station_name||'');
-      res.e=e;res.st=nm===nm.toUpperCase()?nm.toLowerCase().replace(/(^|[\s\-\/(])\p{L}/gu,c=>c.toUpperCase()):nm;res.km=s.distance!=null?Math.round(s.distance/1000):null}
+      const s=(b.sources||[]).find(s=>s.observation_type!=='forecast')||(b.sources||[])[0]||{};
+      res.e=e;res.st=stN(s.station_name);res.km=s.distance!=null?Math.round(s.distance/1000):null;
+      /* Sonne: gemessene Sonnenstunden je Tag (Tage in Weltzeit – in Deutschland liegt der helle Tag ganz darin) und was die Modelle dafür
+         vorhergesagt hatten: im neuesten Lauf (0) und 1/3/5/7 Tage im Voraus. Geht dabei etwas schief, bleibt es bei der Temperatur. */
+      if(SUNFIX)try{res.sun=null;
+        const fcs=new Set((b.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),so={},sc={};let sid=null;
+        for(const w of b.weather||[]){if(w.sunshine==null||fcs.has(w.source_id))continue;const d=w.timestamp.slice(0,10);so[d]=(so[d]||0)+w.sunshine/60;sc[d]=(sc[d]||0)+1;
+          if(sid==null)sid=w.fallback_source_ids&&w.fallback_source_ids.sunshine||w.source_id}
+        const sd=Object.keys(so).filter(d=>sc[d]>=22).sort(),ss=(b.sources||[]).find(s=>s.id===sid)||{};
+        if(sd.length>=4&&!(ss.distance>30000)){
+          const SL=[0,...LEADS],vn=n=>'sunshine_duration'+(n?'_previous_day'+n:''),m={};
+          const js=await retry(()=>getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&timezone=GMT&hourly=${SL.map(vn).join(',')}&past_days=14&forecast_days=1&models=${ids.join(',')}`,15000)),Ts=js.hourly.time;
+          for(const id of ids){m[id]={};for(const n of SL){const a=js.hourly[vn(n)+(ids.length>1?'_'+id:'')];if(!a)continue;
+            const sm={},cn={};Ts.forEach((t,i)=>{if(a[i]==null)return;const d=t.slice(0,10);sm[d]=(sm[d]||0)+a[i]/3600;cn[d]=(cn[d]||0)+1});
+            const r=sd.map(d=>cn[d]>=22?+sm[d].toFixed(2):null);if(r.some(x=>x!=null))m[id][n]=r}}
+          res.sun={d:sd,o:sd.map(d=>+so[d].toFixed(2)),m,st:stN(ss.station_name),km:ss.distance!=null?Math.round(ss.distance/1000):null}}
+      }catch(err){}}
   }catch(err){if(!err.api||err.tmp)return false}
   sv('skill',res);if(lkey(loc)!==key)return false;skill=res;return!!res.e}
+/* Heute gemessen: Sonnenscheindauer je Stunde von der nächsten DWD-Station (nur Deutschland). Schlüssel: Ende der Stunde als ms seit 1970, Wert: Minuten Sonne. */
+let obs=ld('obs',null);if(!obs||typeof obs.h!=='object'||!obs.key)obs=null;
+async function loadObs(l){
+  if(!SUNFIX||!inDE(l))return false;const key=lkey(l),now=Date.now(),isoM=t=>new Date(t).toISOString().slice(0,16);
+  try{const b=await getJSON(`https://api.brightsky.dev/weather?lat=${l.lat}&lon=${l.lon}&max_dist=30000&date=${isoM(now-26*3600e3)}&last_date=${isoM(now)}&tz=Etc/UTC`,12000);
+    const fcs=new Set((b.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),h={};let last=0;
+    for(const w of b.weather||[]){if(w.sunshine==null||fcs.has(w.source_id))continue;const t=Date.parse(w.timestamp);if(isNaN(t)||t>now)continue;h[t]=w.sunshine;if(t>last)last=t}
+    const o={key,ts:now,h,last};sv('obs',o);if(lkey(loc)!==key)return false;const ch=!obs||obs.key!==key||obs.last!==last;obs=o;return ch}
+  catch(e){return false}}
 
 async function refresh(){
   if(busy)return;const id=++reqId,l=loc;busy=true;status();
@@ -458,7 +484,7 @@ async function refresh(){
   if(fail){backoff=Math.min(15,(backoff||1)*2);nextTry=Date.now()+backoff*(tmp?30e3:60e3)}
   else{backoff=0;nextTry=0;loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,raw,H})}
   part();
-  if(!fail)loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}},()=>{});
+  if(!fail){loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}},()=>{});loadObs(l).then(ch=>{if(ch&&id===reqId){compute();render()}},()=>{})}
 }
 let hidAt=0,updAt=0;
 function wake(){
@@ -491,6 +517,31 @@ function facs(ids,lead){const E=skill&&skill.e;if(!E)return{};
   const med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2,o={};
   for(const id of ids){const c=er(id);if(c)o[id]=Math.min(2,Math.max(.5,(med/c)**2))}return o}
 const inUK=()=>loc.lat>49.5&&loc.lat<61&&loc.lon>-11&&loc.lon<2.5;
+/* ---------- Sonne an der Messung ausrichten (Testseite; nur wo eine DWD-Station in der Nähe die Sonnenscheindauer misst) ----------
+   Anlass: tagelang Hochnebel, die App zeigte trotzdem viel Sonne – die meisten Modelle sehen Hochnebel nicht, und alle zählten nach festen Gewichten.
+   1. Jedes Modell wird daran gemessen, wie gut seine Sonnenstunden je Tag in den letzten 14 Tagen zur Messung passten (neuere Tage zählen stärker,
+      Halbwertszeit SUNHL Tage). Für Sonne und Bewölkung zählt es danach mit ((mittlerer Fehler+SUNE)/(eigener Fehler+SUNE))^SUNP,
+      höchstens SUNCAP-fach – damit nie ein einzelnes Modell allein bestimmt.
+   2. Morgen und die Tage danach: Die Mischung wird zusätzlich mit dem Verhältnis gemessen/vorhergesagt der letzten Tage nachgeführt (0,5 … 1,2).
+   3. Heute: Für vergangene Stunden steht die gemessene Sonne da; Modelle, die heute schon daneben lagen, zählen für den Rest des Tages weniger.
+   Nachgerechnet an fünf Stationen in Süddeutschland (23.11.–6.12.2026): mittlerer Fehler der Tagessonne „heute“ 2,1 → 0,8 h, „morgen“ 3,2 → 1,7 h. */
+const SUNFIX=NEU,SUNP=4,SUNE=.25,SUNCAP=30,SUNHL=3,SUNTAU=30;
+let sunNf=1;   // Nachführung (Punkt 2), von computeH für computeD
+const med=a=>{const v=[...a].sort((x,y)=>x-y),n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};
+/* Mittlerer Betragsfehler der Tagessonne je Modell und Vorlauf (0 = neuester Lauf, sonst Tage im Voraus) in Stunden.
+   Fehlt einem Modell ein Vorlauf (keine älteren Läufe gespeichert), gilt der Fehler des nächstkürzeren Vorlaufs mal dem bei den anderen üblichen
+   Verhältnis (mindestens 1). .q: diese Verhältnisse */
+function sunErr(){const S=skill&&skill.sun;if(!SUNFIX||!S||!S.d||S.d.length<4||!S.m)return null;
+  const n=S.d.length,t1=Date.parse(S.d[n-1]),g=S.d.map(d=>.5**((t1-Date.parse(d))/864e5/SUNHL)),E={},q={};
+  for(const id in S.m){E[id]={};for(const L in S.m[id]){const a=S.m[id][L];let s=0,w=0;
+    for(let i=0;i<n;i++)if(a[i]!=null&&S.o[i]!=null){s+=Math.abs(a[i]-S.o[i])*g[i];w+=g[i]}
+    if(w>=1.5)E[id][L]=s/w}}
+  let pv=0;for(const L of LEADS){const r=[];for(const id in E)if(E[id][L]!=null&&E[id][pv]>.05)r.push(E[id][L]/E[id][pv]);
+    q[L]=r.length?Math.max(1,med(r)):1;for(const id in E)if(E[id][L]==null&&E[id][pv]!=null)E[id][L]=E[id][pv]*q[L];pv=L}
+  E.q=q;return E}
+/* Gewichtsfaktor je Modell (höchstens SUNCAP): reps = die Modelle, die mitmischen; eOf(id) = ihr Fehler. Weniger als 3 mit Erfahrung: keine Umgewichtung (null). Modelle ohne Erfahrung zählen wie ein mittleres. */
+function sunFac(reps,eOf){const kn=reps.map(eOf).filter(x=>x!=null);if(kn.length<3)return null;const ref=med(kn);
+  return id=>{const e=eOf(id);return e==null?1:Math.min(SUNCAP,((ref+SUNE)/(e+SUNE))**SUNP)}}
 function computeH(){
   hours=[];hday={};astro={};provN=0;fine=[];
   if(!H||!H.m)return;
@@ -498,23 +549,46 @@ function computeH(){
   (H.dt||[]).forEach((d,i)=>{const sr=hf(H.sr[i],d),ss=hf((H.ss||[])[i],d);astro[d]=sr==null||ss==null?{}:{sr,ss}});
   const P=PROV.map(p=>p.c.filter(c=>H.m[c.id]&&!H.m[c.id].err)).filter(c=>c.length);if(!P.length)return;
   const T=H.m[P[0][0].id].time,n=T.length,F=facs(P.flat().map(c=>c.id),1);
-  const wOf=c=>(c.id==='ukmo_uk_deterministic_2km'&&inUK()?3:c.w)*(F[c.id]??1);
-  // je Wetterdienst eine durchgehende Reihe aus seiner Kette
-  const S=P.map(ch=>{const s={w:new Array(n).fill(0),wm:new Array(n).fill(null)};for(const k of HK)s[k]=new Array(n).fill(null);
-    for(let i=0;i<n;i++){const c=ch.find(c=>H.m[c.id].t[i]!=null);if(!c)continue;s.w[i]=wOf(c);
-      for(const k of HK){let v=(H.m[c.id][k]||[])[i],src=c.id;if(v==null)for(const c2 of ch){v=(H.m[c2.id][k]||[])[i];if(v!=null){src=c2.id;break}}s[k][i]=v??null;if(k==='wc'&&v!=null)s.wm[i]=src}
+  const w0=c=>c.id==='ukmo_uk_deterministic_2km'&&inUK()?3:c.w,wOf=c=>w0(c)*(F[c.id]??1);
+  // Sonne und Bewölkung: Gewicht nach der gemessenen Sonne (Stundenansichten: Mittel aus neuestem Lauf und 1 Tag im Voraus)
+  const SE=sunErr(),eH=id=>{const e=SE&&SE[id];if(!e||e[1]==null)return null;return((e[0]??e[1]/SE.q[1])+e[1])/2},
+    sf=SE?sunFac(P.map(ch=>ch.find(c=>(H.m[c.id].s||[]).some(v=>v!=null))).filter(Boolean).map(c=>c.id),eH):null,wSun=c=>sf?w0(c)*sf(c.id):wOf(c);
+  /* je Wetterdienst eine durchgehende Reihe aus seiner Kette. Gewichte: gw = des Wetterdienstes (feinstes Modell mit Daten), W je Größe – liefert das
+     feinste Modell einen Wert nicht (AROME 1,3 km z. B. keine Sonne), zählt er mit dem Gewicht des Modells, von dem er stammt; Ws/Wc/Wf: Sonne, Bewölkung, Nebel.
+     Die Gewichte dürfen nicht wie eine Größe aus HK heißen: Bis 7.12.2026 hieß das Gewicht „w“ wie die Windgeschwindigkeit und wurde von ihr überschrieben –
+     gemischt wurde dadurch nach dem Wind statt nach der Güte der Modelle (windigere Modelle, die Nebel eher auflösen, zählten mehr). */
+  const S=P.map(ch=>{const s={gw:new Array(n).fill(0),wm:new Array(n).fill(null),W:{},Ws:new Array(n).fill(0),Wc:new Array(n).fill(0),Wf:new Array(n).fill(0)};
+    for(const k of HK){s[k]=new Array(n).fill(null);s.W[k]=new Array(n).fill(0)}
+    for(let i=0;i<n;i++){const c=ch.find(c=>H.m[c.id].t[i]!=null);if(!c)continue;s.gw[i]=wOf(c);
+      for(const k of HK){let v=(H.m[c.id][k]||[])[i],src=c;if(v==null)for(const c2 of ch){v=(H.m[c2.id][k]||[])[i];if(v!=null){src=c2;break}}s[k][i]=v??null;if(k==='wc'&&v!=null)s.wm[i]=src.id;
+        if(v!=null){s.W[k][i]=wOf(src);if(k==='s')s.Ws[i]=wSun(src);else if(k==='c')s.Wc[i]=wSun(src);else if(k==='wc')s.Wf[i]=wSun(src)}}
       // Modelle ohne Schneeangabe: Anteil aus der Temperatur schätzen (7 cm Schnee ≈ 10 mm Wasser)
-      if(s.sn[i]==null&&s.p[i]!=null&&s.t[i]!=null)s.sn[i]=s.p[i]*.7*Math.max(0,Math.min(1,(1.5-s.t[i])/2.5))}
+      if(s.sn[i]==null&&s.p[i]!=null&&s.t[i]!=null){s.sn[i]=s.p[i]*.7*Math.max(0,Math.min(1,(1.5-s.t[i])/2.5));s.W.sn[i]=s.W.p[i]}}
     return s});
+  // heute gemessene Sonne je Stunde; Modelle, die heute schon daneben lagen, zählen für den Rest des Tages weniger (Faktor IT je Wetterdienst)
+  const tday=today(),OB=SUNFIX&&obs&&obs.key===lkey(loc)&&utcOff!=null?obs.h:null,om=new Array(n).fill(null);
+  if(OB&&tday)for(let i=0;i<n;i++)if(T[i].slice(0,10)===tday){const v=OB[Date.parse(T[i]+':00Z')-utcOff*1000];if(v!=null)om[i]=v}
+  const IT=S.map(s=>{let d=0,c=0;for(let i=0;i<n;i++)if(om[i]!=null&&s.s[i]!=null){d+=s.s[i]-om[i];c++}return c?Math.exp(-Math.abs(d)/SUNTAU):1});
+  // Nachführung für morgen und danach: gemessen/vorhergesagt der letzten Tage (Vorhersagen 1 Tag im Voraus, mit den heutigen Gewichten gemischt)
+  sunNf=1;const SK=skill&&skill.sun;
+  if(sf&&SK){let a=0,b=0;const n2=SK.d.length,t1=Date.parse(SK.d[n2-1]);
+    for(let x=0;x<n2;x++){const V=[],W=[];for(const ch of P){const c=ch.find(c=>SK.m[c.id]&&SK.m[c.id][1]&&SK.m[c.id][1][x]!=null);if(c){V.push(SK.m[c.id][1][x]);W.push(wSun(c))}}
+      const v=wmean(V,W)[0];if(v==null||SK.o[x]==null)continue;const g=.5**((t1-Date.parse(SK.d[x]))/864e5/SUNHL);a+=SK.o[x]*g;b+=v*g}
+    if(a>0||b>0)sunNf=Math.min(1.2,Math.max(.5,(a+.5)/(b+.5)))}
+  const dOf=d=>tday?Math.round((Date.parse(d)-Date.parse(tday))/864e5):0;
   provN=S.length;fine=P.flat().filter(c=>c.r).sort((a,b)=>a.km-b.km);
-  for(let i=0;i<n;i++){const t=T[i],o={time:t,date:t.slice(0,10),h:+t.slice(11,13)},ws=S.map(s=>s.w[i]);
-    for(const k of['t','p','s','c','g','w','a','sn','td','sd']){const[v,lo,hi]=wmean(S.map(s=>s[k][i]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
-    o.d=cmean(S.map(s=>s.d[i]),ws);o.n=ws.filter(w=>w>0).length;
+  for(let i=0;i<n;i++){const t=T[i],o={time:t,date:t.slice(0,10),h:+t.slice(11,13)},ws=S.map(s=>s.gw[i]),dd=dOf(o.date),it=dd===0&&om[i]==null;
+    for(const k of['t','p','s','c','g','w','a','sn','td','sd']){const W=k==='s'?S.map((s,j)=>s.Ws[i]*(it?IT[j]:1)):k==='c'?S.map((s,j)=>s.Wc[i]*(it?IT[j]:1)):S.map(s=>s.W[k][i]);
+      const[v,lo,hi]=wmean(S.map(s=>s[k][i]),W);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
+    if(o.s!=null){
+      if(om[i]!=null){o.sF=o.s;o.s=om[i];o.sM=1}   // gemessen (sF: was vorhergesagt war)
+      else if(dd>=1&&sunNf!==1)o.s*=1-(1-sunNf)*(dd===1?1:.75)}
+    o.d=cmean(S.map(s=>s.d[i]),S.map(s=>s.W.d[i]));o.n=ws.filter(w=>w>0).length;
     // Wettercodes: welcher Anteil der Wetterdienste (gewichtet) Gewitter bzw. gefrierenden Regen erwartet
     const share=f=>{let a=0,b=0;S.forEach((q,j)=>{const v=q.wc[i];if(v==null||!ws[j])return;b+=ws[j];if(f(v))a+=ws[j]});return b?a/b:0};
     o.ts=share(v=>v>=95);o.fz=share(v=>v===56||v===57||v===66||v===67);
     // Nebel: Anteil der Wetterdienste, die Nebel überhaupt melden können; Sicht als Mittelwert (Median) derer, die Nebel erwarten
-    let fa=0,fb=0,fr=0;const fv=[];S.forEach((q,j)=>{const v=q.wc[i];if(v==null||!ws[j]||!FOGM.has(q.wm[i]))return;fb+=ws[j];if(v===45||v===48){fa+=ws[j];if(v===48)fr+=ws[j];if(q.vi[i]!=null)fv.push(q.vi[i])}});
+    let fa=0,fb=0,fr=0;const fv=[];S.forEach((q,j)=>{const v=q.wc[i],w=q.Wf[i]*(it?IT[j]:1);if(v==null||!w||!FOGM.has(q.wm[i]))return;fb+=w;if(v===45||v===48){fa+=w;if(v===48)fr+=w;if(q.vi[i]!=null)fv.push(q.vi[i])}});
     o.fg=fb?fa/fb:0;o.fgr=fa?fr/fa:0;fv.sort((a,b)=>a-b);o.vi=fv.length?fv[fv.length>>1]:null;
     o.sf=o.p!=null&&o.p>=.05?Math.max(0,Math.min(1,(o.sn||0)/.7/o.p)):0;hours.push(o)}
   hazards(hours);
@@ -522,12 +596,15 @@ function computeH(){
   const by={};hours.forEach((h,i)=>(by[h.date]=by[h.date]||[]).push(i));
   const nn=a=>a.filter(v=>v!=null),sum=a=>nn(a).length?nn(a).reduce((x,y)=>x+y,0):null,mx=a=>nn(a).length?Math.max(...nn(a)):null;
   for(const d in by){const I=by[d];if(I.length<24)continue;
-    const per=S.map(s=>{if(I.some(i=>!s.w[i]||s.t[i]==null))return null;const col=k=>I.map(i=>s[k][i]),sn=sum(col('s'));
-      return{w:I.reduce((a,i)=>a+s.w[i],0)/I.length,tmax:Math.max(...col('t')),tmin:Math.min(...col('t')),pr:sum(col('p')),sun:sn==null?null:sn/60,ws:mx(col('w')),wg:mx(col('g')),sn:sum(col('sn')),amax:mx(col('a'))}}).filter(Boolean);
+    const per=S.map(s=>{if(I.some(i=>!s.gw[i]||s.t[i]==null))return null;const col=k=>I.map(i=>s[k][i]),sn=sum(col('s'));
+      return{w:I.reduce((a,i)=>a+s.gw[i],0)/I.length,tmax:Math.max(...col('t')),tmin:Math.min(...col('t')),pr:sum(col('p')),sun:sn==null?null:sn/60,ws:mx(col('w')),wg:mx(col('g')),sn:sum(col('sn')),amax:mx(col('a'))}}).filter(Boolean);
     if(!per.length)continue;
     const o={t:d,n:per.length,hr:true},ws=per.map(p=>p.w);
     o.ice=Math.max(...I.map(i=>hours[i].ice));o.sd=Math.max(0,...I.map(i=>hours[i].sd||0));o.heat=Math.max(...I.map(i=>hours[i].heat));o.ts=Math.max(...I.map(i=>hours[i].ts));
     for(const k of['tmax','tmin','pr','sun','ws','wg','sn','amax']){const[v,lo,hi]=wmean(per.map(p=>p[k]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
+    // Tagessonne = Summe der Stunden, also der Balken im Diagramm (dort stecken auch Messung, Gewichte nach der Sonne und Nachführung drin)
+    if(I.some(i=>hours[i].s!=null)){o.sun=I.reduce((a,i)=>a+(hours[i].s||0),0)/60;o.sunLo=Math.min(o.sunLo??o.sun,o.sun);o.sunHi=Math.max(o.sunHi??o.sun,o.sun);
+      const M=I.filter(i=>hours[i].sM);if(M.length)o.sunM=hours[M[M.length-1]].h}
     o.wd=cmean(I.map(i=>hours[i].d),I.map(i=>(hours[i].w||0)+.1));hday[d]=o}
 }
 /* Nebel siehe unten. Glätte (0 keine · 1 Reif möglich · 2 Schneeglätte oder überfrierende Nässe · 3 Glatteis durch gefrierenden Regen)
@@ -549,11 +626,16 @@ function computeD(){
   days=[];const ok=MODELS.filter(m=>raw[m.id]&&!raw[m.id].err&&raw[m.id].time),ids=MODELS.map(m=>m.id),F={};
   for(const L of LEADS)F[L]=facs(ids,L);
   const time=ok.length?raw[ok[0].id].time:Object.keys(hday).sort(),act=ok.filter(m=>on.has(m.id));
+  // Sonne: Gewichte nach der gemessenen Sonne je Vorlauf; Nachführung klingt bis Tag 5 aus
+  const SE=weighted?sunErr():null,sfL={},t0=today();
+  if(SE)for(const L of LEADS)sfL[L]=sunFac(act.filter(m=>(raw[m.id].sun||[]).some(v=>v!=null)).map(m=>m.id),id=>SE[id]&&SE[id][L]!=null?SE[id][L]:null);
   time.forEach((t,i)=>{
     if(hday[t]){days.push(hday[t]);return}
     if(!act.length)return;
     const lead=i<=1?1:i<=3?3:i<=5?5:7,ws=act.map(m=>weighted?m.w*(F[lead][m.id]??1):1),o={t};
-    for(const k of['tmax','tmin','pr','sun','ws','wg','sn','amax']){const[v,lo,hi]=wmean(act.map(m=>(raw[m.id][k]||[])[i]),ws);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
+    for(const k of['tmax','tmin','pr','sun','ws','wg','sn','amax']){const W=k==='sun'&&sfL[lead]?act.map(m=>m.w*sfL[lead](m.id)):ws;
+      const[v,lo,hi]=wmean(act.map(m=>(raw[m.id][k]||[])[i]),W);o[k]=v;o[k+'Lo']=lo;o[k+'Hi']=hi}
+    if(SUNFIX&&weighted&&o.sun!=null&&sunNf!==1&&t0){const dd=Math.round((Date.parse(t)-Date.parse(t0))/864e5),dm=dd<=0?0:dd===1?1:dd===2?.75:dd===3?.5:dd===4?.25:0;o.sun*=1-(1-sunNf)*dm}
     const share=f=>{let a=0,b=0;act.forEach((m,j)=>{const v=(raw[m.id].wc||[])[i];if(v==null||!ws[j])return;b+=ws[j];if(f(v))a+=ws[j]});return b?a/b:0};
     o.ts=share(v=>v>=95);o.fz=share(v=>v===56||v===57||v===66||v===67);
     o.wd=cmean(act.map(m=>raw[m.id].wd[i]),ws);o.n=act.filter(m=>raw[m.id].tmax[i]!=null).length;
@@ -599,7 +681,8 @@ function status(){
   let s='',tip='';
   if(view!=='radar'&&view!=='sun'){
     const km=fine.length?`, bis ${f1(fine[0].km)} km fein`:'',full=!small()||(showMods&&view==='d16'),n=MODELS.filter(m=>raw[m.id]&&!raw[m.id].err).length;
-    const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`:'');
+    const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:''):'')
+      +(view==='h0'&&hday[today()]&&hday[today()].sunM!=null?` · Sonne bis ${hday[today()].sunM} Uhr gemessen`:'');
     if(loadedAt)s='Stand '+hm(loadedAt)+' · ';
     s+=full?det:`${provN||n||'–'} Modelle`;
     if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':' · ⚠ keine Verbindung';
@@ -1005,7 +1088,7 @@ function drawH(k){
       const top=`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+sxB()+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')
         +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`):'')
         +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))+sdKv(h.sd)
-        +(h.s!=null&&(isDay(h)||h.s>=1)?sunKv(r0(h.s)+' min'):'')
+        +(h.s!=null&&(isDay(h)||h.s>=1)?(h.sM?kv('Sonne gemessen',`<b style="color:var(--sunt)">${r0(h.s)} min</b>`,'Sonne gem.'):sunKv(r0(h.s)+' min')):'')
         +(h.ice>=2||sumX&&h.ice?kv('Glätte',`<b style="color:var(--ice)">${iceTxt(h)}</b>`):'')+(h.heat?kv('Hitze',`<b style="color:var(--heat)">${h.heat>1?'extreme':'starke'} Wärmebelastung</b>`):'')
         +(h.ts>=.3?kv('Gewitter',`<b>${h.ts>=.6?'wahrscheinlich':'möglich'}</b>`):'')
         +(h.fog>=2||sumX&&h.fog?kv('Nebel',`<b style="color:var(--fogt)">${fogTxt(h)}</b>`)+(h.vi!=null&&h.vi<200?kv('Sicht','<b>unter 200 m</b>'):''):'');
@@ -1018,7 +1101,7 @@ function drawH(k){
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
       +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
-      +(sunD!=null?sunKv(sunT(sunD)):'')
+      +(sunD!=null?sunKv(sunT(sunD))+(sumX&&d&&d.sunM!=null?kv('davon gemessen',`<b>bis ${d.sunM} Uhr</b>`,'gemessen'):''):'')
       +(mi>=2||sumX&&mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
       +(mh?kv('Hitze',`<b style="color:var(--heat)">${mh>1?'extrem':'stark'}</b> ${hzRng(hs,h=>h.heat>=1)}`):'')
       +(mt>=.3?kv('Gewitter',`<b>${mt>=.6?'wahrscheinlich':'möglich'}</b> ${hzRng(hs,h=>h.ts>=.3)}`):'')
@@ -1091,9 +1174,9 @@ function drawH(k){
   // Platz suchen: zuerst über der Mitte der Sonnenzeit, dann seitlich versetzt; jeweils knapp über den Balken oder etwas höher
   {const J=hs.map((h,i)=>h.s>=1?i:-1).filter(i=>i>=0),tot=J.reduce((a,i)=>a+hs[i].s,0);
    if(sunD!=null&&sunD>=.1&&tot>0){const ic=J.reduce((a,i)=>a+i*hs[i].s,0)/tot,t=sunT(sunD),w=tw(t,10.5)+15;
-    found:for(const d of[0,-2,2,-4,4,-6,6,-8,8]){const c=Math.round(ic+d);if(c<J[0]||c>J[J.length-1])continue;
+    found:for(const d of[0,-2,2,-4,4,-6,6,-8,8,-1,1,-3,3,-5,5]){const c=Math.round(ic+d);if(c<J[0]||c>J[J.length-1])continue;
       const nb=[c-1,c,c+1].filter(j=>hs[j]&&hs[j].s>=1),top=nb.length?Math.min(...nb.map(j=>sy(hs[j].s))):y1-6,xx=Math.max(x0+w/2,Math.min(x1-w/2,cx(c)));
-      for(const dy of[5,17,29]){const y=top-dy;if(y<tTop+12||LB.hit(xx,y,w,12))continue;LB.add(xx,y,w,12);
+      for(const dy of[5,17,29,41,53]){const y=top-dy;if(y<tTop+12||LB.hit(xx,y,w,12))continue;LB.add(xx,y,w,12);
         sunL=`<g class="sunl">${icoSun(xx-w/2+6,y-4,2.7)}<text class="o" x="${xx-w/2+14}" y="${y}" font-size="10.5" font-weight="700" style="fill:var(--sunt)">${t}</text></g>`;break found}}}}
   // Wettersymbole je 3 Stunden
   const sr=Math.min(low?11:16,cw*3*.28);
@@ -2298,6 +2381,7 @@ function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAss
 function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
+window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:sunErr()});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
    daher eine kurze Anleitung und ein Testton zum Ausprobieren */
 function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
@@ -2448,7 +2532,7 @@ async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return
  if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0}
    catch(e){raw={};H=null;days=[];hours=[];hday={};loadedAt=null;skill=null}   // gespeicherte Daten unbrauchbar: neu laden
  chips();render();
- if(!loadedAt||Date.now()-loadedAt>10*60e3)refresh();else loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});
+ if(!loadedAt||Date.now()-loadedAt>10*60e3)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
  preLater(2500);
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
 try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
