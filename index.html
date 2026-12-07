@@ -517,7 +517,7 @@ function facs(ids,lead){const E=skill&&skill.e;if(!E)return{};
   const med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2,o={};
   for(const id of ids){const c=er(id);if(c)o[id]=Math.min(2,Math.max(.5,(med/c)**2))}return o}
 const inUK=()=>loc.lat>49.5&&loc.lat<61&&loc.lon>-11&&loc.lon<2.5;
-/* ---------- Sonne an der Messung ausrichten (Testseite; nur wo eine DWD-Station in der Nähe die Sonnenscheindauer misst) ----------
+/* ---------- Sonne an der Messung ausrichten (seit 7.12.2026 auch auf der Hauptseite; nur wo eine DWD-Station in der Nähe die Sonnenscheindauer misst) ----------
    Anlass: tagelang Hochnebel, die App zeigte trotzdem viel Sonne – die meisten Modelle sehen Hochnebel nicht, und alle zählten nach festen Gewichten.
    1. Jedes Modell wird daran gemessen, wie gut seine Sonnenstunden je Tag in den letzten 14 Tagen zur Messung passten (neuere Tage zählen stärker,
       Halbwertszeit SUNHL Tage). Für Sonne und Bewölkung zählt es danach mit ((mittlerer Fehler+SUNE)/(eigener Fehler+SUNE))^SUNP,
@@ -525,7 +525,7 @@ const inUK=()=>loc.lat>49.5&&loc.lat<61&&loc.lon>-11&&loc.lon<2.5;
    2. Morgen und die Tage danach: Die Mischung wird zusätzlich mit dem Verhältnis gemessen/vorhergesagt der letzten Tage nachgeführt (0,5 … 1,2).
    3. Heute: Für vergangene Stunden steht die gemessene Sonne da; Modelle, die heute schon daneben lagen, zählen für den Rest des Tages weniger.
    Nachgerechnet an fünf Stationen in Süddeutschland (23.11.–6.12.2026): mittlerer Fehler der Tagessonne „heute“ 2,1 → 0,8 h, „morgen“ 3,2 → 1,7 h. */
-const SUNFIX=NEU,SUNP=4,SUNE=.25,SUNCAP=30,SUNHL=3,SUNTAU=30;
+const SUNFIX=true,SUNP=4,SUNE=.25,SUNCAP=30,SUNHL=3,SUNTAU=30;
 let sunNf=1;   // Nachführung (Punkt 2), von computeH für computeD
 const med=a=>{const v=[...a].sort((x,y)=>x-y),n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};
 /* Mittlerer Betragsfehler der Tagessonne je Modell und Vorlauf (0 = neuester Lauf, sonst Tage im Voraus) in Stunden.
