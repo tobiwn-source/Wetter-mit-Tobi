@@ -28,6 +28,8 @@ Wetter-App als einzelne Webseite: https://nebelloch.de (früher https://tobiwn-s
 - sparsam: die Karte wird nur für die vorbereitet, die sie nutzen; im Hintergrund lädt und rechnet nichts
 - Gewichtung der Modelle nach gemessener Treffsicherheit an der nächsten DWD-Station (nur Deutschland)
 - startet offline mit den zuletzt geladenen Daten
+- **News** und **Verbesserungen** (vorerst nur auf der Testseite): „News“ zeigt die Meldungen aus `news.json` (neueste zuerst; `"test": 1` = nur Testseite),
+  „Verbesserungen“ reicht Vorschläge als öffentlichen Eintrag bei GitHub ein und listet eigene sowie mit Etikett versehene Einträge
 
 Datenschutz: keine Cookies, kein Tracking; alles Nötige steht in der App unter „⋯ Mehr → Datenschutz & Kontakt“.
 Die Kartensoftware MapLibre GL (BSD-3-Lizenz, siehe `lib/`) liegt im Projekt selbst und wird nicht von fremden Servern geladen.

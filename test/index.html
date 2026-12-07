@@ -174,6 +174,32 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 @media (max-height:500px) and (min-width:940px){.rc{grid-template-columns:auto minmax(250px,1.2fr) minmax(190px,1fr) auto}.rleg{display:flex;grid-column:auto}}
 
 /* Sonne: Tag und Nacht */
+/* acht Reiter (mit News und Verbesserungen): Breite nach Inhalt; reicht der Platz nicht, lässt sich die Leiste seitlich schieben */
+.tabs.t8{flex:3 1 560px;max-width:940px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.tabs.t8::-webkit-scrollbar{display:none}
+.tabs.t8 .tab{flex:1 0 auto}
+.tabs.t8.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tabs.t8.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.tabs.t8.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+@media (max-width:1500px){.tabs.t8 .tab .l{display:none}.tabs.t8 .tab .s{display:inline}}
+@media (max-width:480px){.tabs.t8 .tab{padding:0 4px}}
+@media (max-height:500px){.tabs.t8{flex:3 1 380px}}   /* Handy quer: Leiste bleibt neben dem Suchfeld in einer Zeile */
+.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5c6c;margin-left:3px;vertical-align:top}
+/* News und Verbesserungen */
+#info{position:absolute;inset:0;overflow-y:auto;padding:10px 12px 18px;-webkit-user-select:text;user-select:text}
+.iw{max-width:760px;margin:0 auto;display:grid;gap:10px}.iw[hidden]{display:none}
+.iw>h2{font-size:18px;margin:4px 2px 0}
+.nw h3{font-size:16px;margin:3px 0 4px}.nw p{margin:0;font-size:14.5px;line-height:1.45}
+.nd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12.5px;color:var(--mut)}.nd b{background:#e4002b;color:#fff;border-radius:9px;padding:1px 8px;font-size:11px}.nd span{border:1px solid currentColor;border-radius:9px;padding:0 7px;font-size:11px}
+.it{font-size:14.5px;line-height:1.45;margin:0 0 4px}.in{font-size:13px;line-height:1.45;color:var(--mut);margin:10px 0 0}
+.il{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}.il span{font-weight:400;color:var(--mut)}
+#vt,#vx{display:block;width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1.5px solid rgba(128,142,158,.45);background:var(--bg);color:var(--ink)}#vx{resize:vertical;min-height:110px;line-height:1.4}
+#vt:focus,#vx:focus{outline:2px solid var(--min);outline-offset:1px}
+.ia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+a.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;background:#2a6db5;color:#fff;font-weight:600;text-decoration:none;font-size:15px}
+#vh{font-size:13px;line-height:1.35}#vh.err{color:#d6453d;font-weight:600}
+.vi{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid rgba(128,142,158,.3);text-decoration:none;font-size:14.5px;line-height:1.35}.vi:first-child{border-top:0;padding-top:2px}
+.vi .vs{flex:none;font-size:11.5px;border-radius:9px;padding:1px 8px;background:#2e9e7a;color:#fff}.vi .vs.zu{background:var(--mut)}
+.vi .vtt{flex:1;overflow-wrap:anywhere}.vi small{flex:none;color:var(--mut);font-size:12px}
 #sun{position:absolute;inset:0;overflow-y:auto;padding:8px 10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 .sc{background:var(--chip);border-radius:12px;padding:10px 12px;min-width:0}
 .sc h2{font-size:15px;margin:0 0 8px;font-weight:700}
@@ -192,6 +218,22 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .snav h2 span:first-child{font-size:13px;font-weight:400;color:var(--mut)}.snav h2 span+span{font-size:17px}.snav button{flex:none;min-height:40px;min-width:44px;padding:0 12px}
 .syh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.syh h2{margin:0}.syh button{flex:none;min-height:30px;padding:0 12px;font-size:13px}
 @media (max-width:860px){.sy{margin-top:12px}}
+/* Tag/Nacht am Rechner (breites Fenster): der Tag oben über die ganze Breite, das Jahresbild darunter füllt die übrige Höhe */
+.sbar>em{display:none}
+#sun.dk{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content minmax(max-content,1fr);gap:12px;padding:12px 16px 16px}
+#sun.dk .sc{padding:14px 20px}#sun.dk .sc h2{font-size:17px}
+#sun.dk #sday{display:grid;grid-template-columns:minmax(430px,30%) minmax(0,1fr);gap:0 48px;align-items:center}
+#sun.dk .sdl{display:contents}#sun.dk .snav,#sun.dk .sm,#sun.dk .sea{grid-column:1}#sun.dk .sdr{grid-column:2;grid-row:1/4;min-width:0}
+#sun.dk .snav h2 span:first-child{font-size:14px}#sun.dk .snav h2 span+span{font-size:21px}
+#sun.dk .sm{font-size:16px}#sun.dk .sea{font-size:14px;margin-bottom:0}
+#sun.dk .sv{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));font-size:15px;gap:6px 24px;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(128,142,158,.3)}#sun.dk .sv b{font-size:21px}#sun.dk .sn2{font-size:14px}
+@media (min-width:1600px){#sun.dk .sv{grid-template-columns:repeat(8,auto);justify-content:space-between}}
+#sun.dk .sbar{height:48px;border-radius:10px;margin:26px 0 32px}#sun.dk .sbar>div:first-child{border-radius:10px 0 0 10px}
+#sun.dk .sbar>i{top:-6px;bottom:-6px;width:3px}#sun.dk .sbar>span{top:53px;font-size:14px}
+#sun.dk .sbar>em{display:block;position:absolute;top:-21px;transform:translateX(-50%);font-size:12.5px;font-style:normal;color:var(--mut);white-space:nowrap}#sun.dk .sbar>em:first-of-type{transform:none}#sun.dk .sbar>em:last-of-type{transform:translateX(-100%)}
+#sun.dk .slg{font-size:13.5px;gap:4px 18px}
+#sun.dk .sy{display:flex;flex-direction:column}
+#sun.dk #syr{flex:1 1 0;min-height:200px;width:100%}#sun.dk #syr text{font-size:13px}
 #syr{display:block;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;outline:none;-webkit-tap-highlight-color:transparent}#syr:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
 /* Karte: Ebenen-Auswahl, Hinweise */
 .rtop{position:absolute;left:10px;right:58px;top:10px;z-index:500;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.rtop>*{pointer-events:auto}
@@ -298,6 +340,22 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
   </div>
 </div>
 <div id="sun" hidden></div>
+<div id="info" hidden>
+  <div class="iw" id="inews" hidden></div>
+  <div class="iw" id="iidee" hidden>
+    <h2>Verbesserungen</h2>
+    <section class="sc">
+      <p class="it">Was fehlt, was stört, was wäre schön? Schreib es kurz auf – der Vorschlag wird bei GitHub eingetragen, wo die App entsteht.</p>
+      <label class="il" for="vt">Worum geht es?</label>
+      <input id="vt" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Regenmenge auch für die Nacht zeigen">
+      <label class="il" for="vx">Beschreibung <span>(freiwillig)</span></label>
+      <textarea id="vx" rows="5" maxlength="1500" placeholder="Was genau, und wo in der App?"></textarea>
+      <div class="ia"><a class="btn" id="vgo" target="_blank" rel="noopener" href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues/new">Weiter zu GitHub</a><span id="vh"></span></div>
+      <p class="in">Dafür brauchst du ein kostenloses GitHub-Konto; abgeschickt wird erst dort. Der Vorschlag ist öffentlich lesbar – bitte nichts Persönliches hineinschreiben. Die App selbst schickt dabei nichts mit, auch nicht deinen Ort.</p>
+    </section>
+    <section class="sc"><h2>Bisherige Vorschläge</h2><div id="vl"></div></section>
+  </div>
+</div>
 </main>
 <footer>
   <span id="lg" style="display:contents"></span>
@@ -375,13 +433,16 @@ const r0=v=>v==null?'–':String(Math.round(v)).replace('-0','0');
 const sunT=h=>h==null?'–':h<.995?r0(h*60)+' min':f1(h)+' h';   // Sonnenschein: unter einer Stunde in Minuten, sonst in Stunden
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const lkey=l=>(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);
-const VIEWS=['h0','h1','h2','radar','d16','sun'];
+const INFO=NEU,REPO='tobiwn-source/Wetter-mit-Tobi';   // Reiter „News“ und „Verbesserungen“: erst auf der Testseite
+const VIEWS=['h0','h1','h2','radar','d16','sun'].concat(INFO?['news','idee']:[]);
 
 /* Gespeichertes kann beschädigt sein (anderer Stand, von Hand geändert) – dann gilt der Ausgangswert */
 const okLoc=l=>l&&typeof l.name==='string'&&l.name&&typeof l.lat==='number'&&typeof l.lon==='number'&&Math.abs(l.lat)<=90&&Math.abs(l.lon)<=180;
 let loc=ld('loc',null);if(!okLoc(loc))loc={name:'Ulm',sub:'Baden-Württemberg',lat:48.3984,lon:9.9916};
 let on=ld('on',null);on=new Set(Array.isArray(on)?on:MODELS.map(m=>m.id));if(on.has('ecmwf_ifs025'))on.add('ecmwf_ifs');
 let weighted=ld('wt',true),view='h0';   // Start immer mit „Heute“
+const infoV=()=>view==='news'||view==='idee';
+let news=null,newsErr=false,newsBusy=false,newsK=-1,ideen=null,ideenAt=0,ideenErr=false,ideenBusy=false,ideeInit=false;
 const lbl=()=>loc.place?loc.name+' · '+loc.place:loc.name;   // Ortsname, wie er im Suchfeld steht
 let sumX=ld('sx',false)===true,lgX=ld('lgx',false)===true,showMods=ld('mods',false)===true,recent=ld('recent',[]);if(!Array.isArray(recent))recent=[];recent=recent.filter(okLoc);
 let raw={},H=null,days=[],hours=[],hday={},astro={},utcOff=null,loadedAt=null,skill=null,provN=0,fine=[];
@@ -742,14 +803,23 @@ function chips(){
 function tabs(){
   const ds=hDates(),sub=i=>{if(!ds[i])return'–';const d=new Date(ds[i]+'T12:00');return`<span class="l2">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}, </span>${d.getDate()}.${d.getMonth()+1}.`};
   const tb=(v,l,s,sm)=>`<button class="tab${view===v?' on':''}" data-v="${v}"${view===v?' aria-current="page"':''}>${s?`<span class="l">${l}</span><span class="s">${s}</span>`:l}<small>${sm}</small></button>`;
-  $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Tag/Nacht','','Sonne · Jahr');
+  $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Tag/Nacht','','Sonne · Jahr')
+    +(INFO?tb('news','News'+(view!=='news'&&newsNeu()?'<i class="dot" title="Neues"></i>':''),'','Neues')+tb('idee','Verbesserungen','','Vorschläge'):'');
+  if(INFO)tabsRoll()
 }
+/* Reiterleiste: gewählten Reiter in den Blick holen (nur beim Wechsel), Ränder ausblenden, wo es weitergeht */
+let tabsV='';
+function tabsMore(){const el=$('#tabs');el.classList.toggle('mr',el.scrollWidth-el.clientWidth-el.scrollLeft>6);el.classList.toggle('ml',el.scrollLeft>6)}
+function tabsRoll(){const el=$('#tabs');
+  if(tabsV!==view){tabsV=view;const o=el.querySelector('.on');if(o&&el.scrollWidth>el.clientWidth+2){const a=el.getBoundingClientRect(),b=o.getBoundingClientRect();if(b.left<a.left+24)el.scrollLeft-=a.left+24-b.left;else if(b.right>a.right-24)el.scrollLeft+=b.right-a.right+24}}
+  tabsMore()}
 function legend(){
   const L=(c,t,ex='')=>`<span class="lg"><i style="background:${c};${ex}"></i>${t}</span>`;
   if(view==='radar'){$('#lg').innerHTML='';$('#cr').innerHTML='<details><summary>© '+(rLay==='rain'?'RainViewer · DWD':rLay==='warn'?'DWD':rLay==='cloud'?'EUMETSAT '+new Date().getFullYear():'Open-Meteo')+' · EOX · OpenStreetMap</summary> '
     +(rLay==='cloud'?'Wolken: Satellitenbild Meteosat (dritte Generation, „GeoColour“: tagsüber Echtfarben, nachts Infrarot mit Stadtlichtern) © <a href="https://view.eumetsat.int">EUMETSAT</a> '+new Date().getFullYear()+', alle 20 min der letzten 2 Stunden, etwa 20–30 min alt · außerhalb: Wolken des <a href="https://www.dwd.de">Deutschen Wetterdienstes</a> (Infrarot, alle 3 h)':rLay==='warn'?'Amtliche Warnungen (Gemeinden, wenn der Dienst hakt Landkreise; nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich · Wassertemperatur: Meer aus der Seegangs-Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, Seen aus dem Seemodell Simstrat von <a href="https://www.alplakes.eawag.ch">Alplakes (Eawag)</a>, 1 m unter der Oberfläche')
     +' · Satellitenbild: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> von <a href="https://eox.at">EOX IT Services GmbH</a> (enthält veränderte Copernicus-Sentinel-Daten 2025) · Ortsnamen und Straßenkarte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, Darstellung © <a href="https://maps.eox.at">EOX</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a></details>';return}
   if(view==='sun'){$('#lg').innerHTML='';$('#cr').innerHTML='Sonnenzeiten berechnet (auf etwa eine Minute genau), Uhrzeiten in Ortszeit';return}
+  if(infoV()){$('#lg').innerHTML='';$('#cr').innerHTML=view==='idee'?'Vorschläge: öffentlich bei <a href="https://github.com/'+REPO+'/issues" target="_blank" rel="noopener">GitHub</a>':'';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
   // Zusatz nur, wenn es im gezeigten Zeitraum vorkommt: Schnee, Glätte, Hitze, Gewitter
   const t0=today(),X=view==='d16'?days.filter(d=>!t0||d.t>=t0):hours.filter(h=>h.date===hDates()[+view[1]]),XF=view==='d16'?X.map(dF):X;
@@ -766,7 +836,7 @@ function legend(){
 const small=()=>innerWidth<900||innerHeight<=500;
 function status(){
   let s='',tip='';
-  if(view!=='radar'&&view!=='sun'){
+  if(view!=='radar'&&view!=='sun'&&!infoV()){
     const km=fine.length?`, bis ${f1(fine[0].km)} km fein`:'',full=!small()||(showMods&&view==='d16'),n=MODELS.filter(m=>raw[m.id]&&!raw[m.id].err).length;
     const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:'')+(TALN&&skill.sun&&skill.sun.tal?` · Talnebel nach der Sicht in ${skill.sun.tal.st}`:''):'')
       +(view==='h0'&&hday[today()]&&hday[today()].sunM!=null?` · Sonne bis ${hday[today()].sunM} Uhr gemessen`:'');
@@ -782,17 +852,18 @@ function status(){
 }
 function render(){
   tabs();legend();status();
-  const r=view==='radar',u=view==='sun';
+  const r=view==='radar',u=view==='sun',x=infoV();
   $('#mods').hidden=!(view==='d16'&&showMods);$('#mb').hidden=view!=='d16';$('#mb').textContent=showMods?'Modelle ausblenden':'Modelle';
-  $('#rad').classList.toggle('off',!r);$('#sun').hidden=!u;$('#fig').hidden=r||u;$('#hint').hidden=r||u||ld('rotd',0)===1;
+  $('#rad').classList.toggle('off',!r);$('#sun').hidden=!u;$('#info').hidden=!x;$('#fig').hidden=r||u||x;$('#hint').hidden=r||u||x||ld('rotd',0)===1;
   if(!r)stop();
   warnShow();
-  if(r){$('#sum').hidden=true;radar()}else if(u){$('#sum').hidden=true;drawSun()}else draw();
-  warnLoad();if(!r&&!u)aqLoad()
+  if(r){$('#sum').hidden=true;radar()}else if(u){$('#sum').hidden=true;drawSun()}else if(x){$('#sum').hidden=true;drawInfo()}else draw();
+  warnLoad();if(!r&&!u&&!x)aqLoad()
 }
-function setView(v){if(!VIEWS.includes(v))return;if(v==='sun'&&view!=='sun')sunSel=null;view=v;selH=-1;render()}
+function setView(v){if(!VIEWS.includes(v))return;if(v==='sun'&&view!=='sun')sunSel=null;if(v==='news'&&view!=='news')newsK=-1;view=v;selH=-1;render()}
 $('#logo').onclick=()=>setView('h0');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('#tabs').addEventListener('scroll',()=>{if(INFO)tabsMore()},{passive:true});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;
   on.has(id)?on.delete(id):on.add(id);sv('on',[...on]);chips();compute();render()});
 $('#wt').onclick=()=>{weighted=!weighted;sv('wt',weighted);chips();compute();render()};
@@ -806,7 +877,7 @@ function band(rows,lo,hi,cx,ty,c){
   const a=rows.map((d,i)=>[cx(i),ty(d[hi])]).filter(p=>p[1]!=null),b=rows.map((d,i)=>[cx(i),ty(d[lo])]).filter(p=>p[1]!=null).reverse();
   if(!a.length)return'';return`<path d="${path(a)} L${b[0][0]},${b[0][1]} ${path(b).replace(/^M[^C]*/,'')} Z" fill="${c}" opacity=".16"/>`}
 const svg=$('#svg');let geo=null;
-function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}view==='d16'?draw16():drawH(+view[1])}
+function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}if(infoV())return;view==='d16'?draw16():drawH(+view[1])}
 function blank(W,Hh){geo=null;$('#sum').hidden=true;
   const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich'
     :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte':'Die Stundenwerte')+' ließen sich gerade nicht laden – neuer Versuch gleich'
@@ -878,39 +949,45 @@ function drawSun(){
   else{const n=evX.i-siD,dx=new Date(Date.UTC(sy,0,1+evX.i,12));sea=`${SEAS[evC.s]} · ${evN(evX)} ${n===1?'morgen':'in '+n+' Tagen'} <span class="nw">(${dx.getUTCDate()}.${dx.getUTCMonth()+1}.)</span>`}
   const dU=new Date(Date.UTC(sy,sm,sdd,12)),wd=dU.toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'}),dm=dU.toLocaleDateString('de-DE',Object.assign({day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'})),dTxt=wd+', '+dm;
   // „jetzt“ in der Legende behält seinen Platz auch dann, wenn es nicht zu sehen ist – sonst spränge die Höhe
-  let h=`<div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
+  // am Rechner (breites, hohes Fenster; erst auf der Testseite): Tag oben über die ganze Breite, das Jahresbild füllt die übrige Höhe und wird in seiner wahren Größe gezeichnet
+  const desk=NEU&&el.clientWidth>=1000&&el.clientHeight>=600;
+  let h=`<div class="sdl"><div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
     +`<p class="sm" aria-live="polite">${msg}</p><p class="sea"><i style="background:${SCOL[evC.s]}"></i><span>${sea}</span></p>`;
   const wide=el.clientWidth>=470;
   h+='<div class="sv">'+kv2(wide?'Sonnenaufgang':'Aufgang',arr(sun)?T(sun[0]):'–')+kv2(wide?'Sonnenuntergang':'Untergang',arr(sun)?T(sun[1]):'–')
     +kv2('Tageslänge',dur(len(t)))+`<span class="sn2">${dif(len(t)-len(yd))} min ${isT?'zu gestern':'zum Vortag'}</span>`
     +kv2('Hell ab',arr(civ)?T(civ[0]):'–')+kv2('Dunkel ab',arr(civ)?T(civ[1]):'–')
-    +kv2('Höchststand',T(t.noon))+kv2('Sonnenhöhe',r0(Math.max(t.alt,-90))+'°')+'</div>';
+    +kv2('Höchststand',T(t.noon))+kv2('Sonnenhöhe',r0(Math.max(t.alt,-90))+'°')+'</div></div><div class="sdr">';
   // Tagesbalken: Nacht – Dämmerung – Tag, heute mit „jetzt“
   const bar=(p,c)=>{const sp=span(p);return sp?`<div style="left:${sp[0]/24*100}%;width:${(sp[1]-sp[0])/24*100}%;background:${c}"></div>`:''};
   h+='<div class="sbar" role="img" aria-label="Tagesverlauf: Nacht, Dämmerung, Tag">'+bar(t.nau,'#2b4a86')+bar(civ,'#6d93cf')+bar(sun,'#ffd24a')+(isT?`<i style="left:${fr(now)/24*100}%"></i>`:'')
-    +(arr(sun)?`<span style="left:${Math.max(6,fr(sun[0])/24*100)}%">↑ ${T(sun[0])}</span><span style="left:${Math.min(94,fr(sun[1])/24*100)}%">↓ ${T(sun[1])}</span>`:'')+'</div>';
-  h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung (hell genug für draußen)</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+`<span${isT?'':' style="visibility:hidden"'}><i style="background:#e4002b;width:3px"></i>jetzt</span></div>`;
+    +(arr(sun)?`<span style="left:${Math.max(6,fr(sun[0])/24*100)}%">↑ ${T(sun[0])}</span><span style="left:${Math.min(94,fr(sun[1])/24*100)}%">↓ ${T(sun[1])}</span>`:'')+(desk?(el.clientWidth>=1150?[0,3,6,9,12,15,18,21,24]:[0,6,12,18,24]).map(v=>`<em style="left:${v/24*100}%">${v} Uhr</em>`).join(''):'')+'</div>';
+  h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung'+(desk&&el.clientWidth<1200?'':' (hell genug für draußen)')+'</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+`<span${isT?'':' style="visibility:hidden"'}><i style="background:#e4002b;width:3px"></i>jetzt</span></div></div>`;
   // --- Jahresbild mit Schieber: der rote Schieber wählt den Tag ---
-  const W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=218,x0=26,x1=W-6,y0=14,y1=182,N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
-  const si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
+  let W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=218;
+  const N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,desk?el.clientWidth+'x'+el.clientHeight:W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
   // nur der Tag hat gewechselt: Karte des Tages neu füllen und den Schieber versetzen (das Jahresbild bleibt stehen – so lässt sich der Schieber flüssig ziehen)
-  if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${xx(si).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
+  if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${(sunG.x0+(si+.5)/N*(sunG.x1-sunG.x0)).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
+  el.classList.toggle('dk',desk);
+  const frame=g=>`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" ${desk?'preserveAspectRatio="none"':`viewBox="0 0 ${W} ${Hh}" width="100%"`} tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
+    +'<div class="slg"><span>'+(desk?'gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder klicken · gestrichelt = heute · farbige Linien = Beginn der Jahreszeiten (Sonnenwenden, Tagundnachtgleichen)':'senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten')+'</span></div></section>';
+  if(desk){el.innerHTML=frame('');const r=$('#syr').getBoundingClientRect();W=Math.max(600,Math.round(r.width));Hh=Math.max(200,Math.round(r.height))}
+  const x0=desk?54:26,x1=W-(desk?14:6),y0=desk?26:14,y1=desk?Hh-60:182,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
   const rows=[];for(let i=0;i<N;i++){const s=sd(sy,0,1+i),n=fr(s.noon);rows.push([s.nau,s.civ,s.sun].map(p=>span(p)||[n,n]))}
   const poly=(k,c)=>`<path d="M${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][0]).toFixed(1)).join(' L')} L${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][1]).toFixed(1)).reverse().join(' L')} Z" fill="${c}"/>`;
   let g=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="#0f1c3a"/>`+poly(0,'#2b4a86')+poly(1,'#6d93cf')+poly(2,'#ffd24a');
-  [0,6,12,18,24].forEach(v=>{g+=`<line x1="${x0}" x2="${x1}" y1="${yy(v)}" y2="${yy(v)}" stroke="#fff" stroke-opacity=".22"/><text x="${x0-4}" y="${yy(v)+4}" text-anchor="end">${v}</text>`});
+  (desk&&y1-y0>=250?[0,3,6,9,12,15,18,21,24]:[0,6,12,18,24]).forEach(v=>{g+=`<line x1="${x0}" x2="${x1}" y1="${yy(v)}" y2="${yy(v)}" stroke="#fff" stroke-opacity="${desk&&v%6?.1:.22}"/><text x="${x0-(desk?8:4)}" y="${yy(v)+(desk?4.5:4)}" text-anchor="end">${v}${desk?' Uhr':''}</text>`});
   for(let m=0;m<12;m++){const i=(Date.UTC(sy,m,1)-Date.UTC(sy,0,1))/864e5,x=x0+i/N*(x1-x0);if(m)g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-opacity=".18"/>`;
-    g+=`<text x="${x+(x1-x0)/24}" y="${y1+13}" text-anchor="middle">${W<420?MON[m][0]:MON[m].slice(0,3)}</text>`}
+    g+=`<text x="${x+(x1-x0)/24}" y="${y1+(desk?19:13)}" text-anchor="middle">${W<420?MON[m][0]:desk?MON[m]:MON[m].slice(0,3)}</text>`}
   // Jahreszeiten als Band unter den Monaten, Sonnenwenden und Tagundnachtgleichen als Linien
-  const bx=i=>x0+Math.max(0,Math.min(N,i))/N*(x1-x0),b0=y1+18,b1=y1+32;
+  const bx=i=>x0+Math.max(0,Math.min(N,i))/N*(x1-x0),b0=y1+(desk?30:18),b1=y1+(desk?52:32);
   evs.forEach((e,j)=>{const n=evs[j+1],xa=bx(e.i),xb=n?bx(n.i):x1;if(xb-xa<.5)return;
     g+=`<rect x="${xa.toFixed(1)}" y="${b0}" width="${(xb-xa).toFixed(1)}" height="${b1-b0}" fill="${SCOL[e.s]}"/>`;
-    if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+10.5}" text-anchor="middle" style="fill:#0f1c3a;font-size:10px;font-weight:700">${SEAS[e.s]}</text>`});
-  evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${b1}" stroke="${SCOL[e.s]}" stroke-width="2"/>`}});
+    if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+(desk?15.5:10.5)}" text-anchor="middle" style="fill:#0f1c3a;font-size:${desk?13.5:10}px;font-weight:700">${SEAS[e.s]}</text>`});
+  evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${desk?y1:b1}" stroke="${SCOL[e.s]}" stroke-width="2"/>`}});
   if(sy===Y){const tx=xx((Date.UTC(Y,M,D)-Date.UTC(Y,0,1))/864e5);g+=`<line x1="${tx}" x2="${tx}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`}
-  g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-6}" y2="${y1}" stroke="#e4002b" stroke-width="3" stroke-linecap="round"/><circle cy="${y0-5}" r="7.5" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
-  el.innerHTML=`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" viewBox="0 0 ${W} ${Hh}" width="100%" tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
-    +'<div class="slg"><span>senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten</span></div></section>';
+  g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-(desk?9:6)}" y2="${y1}" stroke="#e4002b" stroke-width="${desk?3.5:3}" stroke-linecap="round"/><circle cy="${y0-(desk?8:5)}" r="${desk?9.5:7.5}" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
+  if(desk){const s_=$('#syr');s_.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s_.innerHTML=g}else el.innerHTML=frame(g);
   sunG={key,W,x0,x1,N,sy,h:$('#sday').getBoundingClientRect().height};
 }
 /* Tag wählen: Schieber im Jahresbild ziehen oder antippen, Knöpfe ‹ › für einzelne Tage, „Heute“ springt zurück */
@@ -925,6 +1002,49 @@ $('#sun').addEventListener('pointercancel',()=>{sunDn=null});
 $('#sun').addEventListener('touchmove',e=>{if(e.touches.length>1){sunDn=null;return}if(sunDn&&sunDn.go&&e.cancelable)e.preventDefault()},{passive:false});   // während des Ziehens rollt die Seite nicht mit
 $('#sun').addEventListener('keydown',e=>{if(!e.target.closest('#syr'))return;const n={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-30,PageUp:30}[e.key];
   if(n){e.preventDefault();sunStep(n)}else if(e.key==='Home'){e.preventDefault();sunSel=null;drawSun()}});
+/* ---------- News und Verbesserungen ----------
+   News: Datei news.json im Projekt (neueste Meldung zuerst; "test":1 = erst auf der Testseite zu sehen). Ein Punkt am Reiter zeigt Ungelesenes.
+   Verbesserungen: Vorschläge laufen über GitHub (öffentliche Einträge im Projekt). Die App füllt dort nur Überschrift und Text vor – abgeschickt wird bei GitHub.
+   Die Liste zeigt eigene Einträge und solche, denen dort ein Etikett gegeben wurde (so erscheint nichts Fremdes ungeprüft in der App); Störungsmeldungen des Wächters bleiben draußen. */
+const newsId=n=>n.d+'|'+n.t,newsVis=()=>(news||[]).filter(n=>NEU||!n.test);
+function newsNeu(){const L=newsVis(),k=ld('newsS',''),i=L.findIndex(n=>newsId(n)===k);return i<0?L.length:i}
+async function newsLoad(){if(newsBusy||news)return;if(location.protocol==='file:'){newsErr=true;return}newsBusy=true;
+  try{const j=await getJSON(new URL('news.json',document.baseURI).href,8000);
+    news=(j&&Array.isArray(j.neu)?j.neu:[]).filter(n=>n&&/^\d{4}-\d\d-\d\d$/.test(n.d)&&typeof n.t==='string'&&n.t).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);newsErr=false}
+  catch(e){newsErr=true}
+  newsBusy=false;if(!INFO)return;tabs();if(view==='news')drawInfo()}
+function drawInfo(){
+  $('#inews').hidden=view!=='news';$('#iidee').hidden=view!=='idee';
+  if(view==='idee'){ideeDraw();return}
+  if(!news&&!newsBusy)newsLoad();
+  const L=newsVis(),dt=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+  if(news&&newsK<0)newsK=newsNeu();
+  $('#inews').innerHTML='<h2>Neues in der App</h2>'+(!news?`<p class="in">${newsErr?'Die Meldungen ließen sich gerade nicht laden – später noch einmal versuchen.':'Lade …'}</p>`
+    :!L.length?'<p class="in">Noch keine Meldungen.</p>'
+    :L.map((n,i)=>`<section class="sc nw"><div class="nd">${esc(dt(n.d))}${i<newsK?'<b>neu</b>':''}${n.test?'<span>erst auf der Testseite</span>':''}</div><h3>${esc(n.t)}</h3><p>${esc(n.x||'')}</p></section>`).join(''));
+  if(news&&L.length)sv('newsS',newsId(L[0]))}
+const ideeUrl=()=>{const t=$('#vt').value.trim(),x=$('#vx').value.trim();
+  return`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Vorschlag: '+t)}&body=${encodeURIComponent((x?x+'\n\n':'')+'(eingereicht über die App – '+(TESTP?'Testseite':'Hauptseite')+', '+(small()?'Handy':'Rechner')+')')}`};
+function ideeDraw(){
+  if(!ideeInit){ideeInit=true;const d=ld('idee',null),vt=$('#vt'),vx=$('#vx'),go=$('#vgo'),vh=$('#vh');
+    if(d&&typeof d.t==='string')vt.value=d.t.slice(0,80);if(d&&typeof d.x==='string')vx.value=d.x.slice(0,1500);
+    const up=()=>{sv('idee',{t:vt.value,x:vx.value});go.href=ideeUrl();if(vt.value.trim()&&vh.classList.contains('err')){vh.textContent='';vh.classList.remove('err')}};
+    vt.addEventListener('input',up);vx.addEventListener('input',up);go.href=ideeUrl();
+    go.addEventListener('click',e=>{if(!vt.value.trim()){e.preventDefault();vh.className='err';vh.textContent='Bitte erst kurz schreiben, worum es geht.';vt.focus();return}
+      go.href=ideeUrl();vh.className='';vh.innerHTML='GitHub ist in einem neuen Fenster offen. Abgeschickt? <button type="button" class="lnk" id="vclr">Eingabe leeren</button>'});
+    $('#iidee').addEventListener('click',e=>{if(e.target.id==='vclr'){vt.value='';vx.value='';sv('idee',{t:'',x:''});go.href=ideeUrl();vh.textContent='';ideenAt=0;ideenLoad()}})}
+  ideenShow();ideenLoad()}
+function ideenShow(){const el=$('#vl');if(!el)return;
+  el.innerHTML=!ideen?`<p class="in" style="margin:0">${ideenErr?'Die Liste ließ sich gerade nicht laden.':'Lade …'}</p>`
+    :!ideen.length?'<p class="in" style="margin:0">Noch keine Vorschläge – mach den Anfang.</p>'
+    :ideen.map(i=>`<a class="vi" href="https://github.com/${REPO}/issues/${i.n}" target="_blank" rel="noopener"><span class="vs${i.o?'':' zu'}">${i.o?'offen':i.r==='not_planned'?'nicht geplant':'erledigt'}</span><span class="vtt">${esc(i.t)}</span><small>${esc(i.d)}</small></a>`).join('')}
+async function ideenLoad(){if(ideenBusy||(ideen&&Date.now()-ideenAt<10*60e3))return;ideenBusy=true;
+  try{const A=await getJSON(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=50&sort=created&direction=desc`,10000);
+    ideen=(Array.isArray(A)?A:[]).filter(i=>i&&Number.isInteger(i.number)&&!i.pull_request&&!(i.labels||[]).some(l=>l&&l.name==='stoerung')&&(/^(OWNER|MEMBER|COLLABORATOR)$/.test(i.author_association)||(i.labels||[]).length))
+      .map(i=>({n:i.number,t:String(i.title||'').replace(/^Vorschlag:\s*/i,'').slice(0,140),o:i.state==='open',r:i.state_reason,d:new Date(i.created_at).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'})}));
+    ideenAt=Date.now();ideenErr=false}
+  catch(e){ideenErr=true}
+  ideenBusy=false;if(view==='idee')ideenShow()}
 /* Wind: Pfeil zeigt, wohin der Wind weht; Farbe nach Stärke */
 const wcol=v=>v>=75?'#e4002b':v>=50?'#f26a00':v>=30?'var(--ink)':'var(--mut)';
 const dirN=d=>d==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round((d%360)/45)%8];
@@ -1835,7 +1955,7 @@ function warnShow(redraw){const A=wNow(),el=$('#wb'),ch=$('#rwb'),top=A[0];const
     el.innerHTML=`<b>⚠</b><span>${act?'Warnung':'Vorwarnung'}: <b>${esc(wEv(top))}</b> · ${esc(wPer(top))}${A.length>1?` · +${A.length-1}`:''}</span><i>›</i>`;
     el.setAttribute('aria-label',`${A.length} Wetterwarnung${A.length>1?'en':''} des DWD – Details zeigen`);
     ch.innerHTML=`⚠ ${esc(wEv(top))}${A.length>1?` +${A.length-1}`:''}`;ch.setAttribute('aria-label',el.getAttribute('aria-label'))}
-  el.hidden=!top||view==='radar'||view==='sun';ch.hidden=!top||view!=='radar'||rLay==='warn';
+  el.hidden=!top||view==='radar'||view==='sun'||infoV();ch.hidden=!top||view!=='radar'||rLay==='warn';
   if(redraw&&el.hidden!==was&&view!=='radar'&&view!=='sun')draw();
   if(view==='radar'&&rLay==='warn')windNow()}
 function wOpen(){const A=wNow(),el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='warn';
@@ -2486,7 +2606,7 @@ function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl'
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,hqHas,nvSr,spr,eng});   // für die Tests
 window.__chk=()=>{chkAt=0;chkPoll()};   // für die Tests: Auskunft des stündlichen Checks sofort neu holen
-window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
+window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,news,newsK,ideen,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
    daher eine kurze Anleitung und ein Testton zum Ausprobieren */
 function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
@@ -2570,7 +2690,8 @@ const DS=[
  ['RainViewer','Regenradar für Europa und die Welt.','https://rainviewer.com/privacy.html'],
  ['EOX','Satellitenbild und Ortsnamen auf der Live-Karte (EOX IT Services, Österreich).','https://eox.at/'],
  ['OpenStreetMap','Straßenkarte beim Hineinzoomen und Ortsname zu einem Kartenpunkt (OpenStreetMap Foundation, Großbritannien).','https://osmfoundation.org/wiki/Privacy_Policy'],
- ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']];
+ ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']]
+ .concat(INFO?[['GitHub (Reiter „Verbesserungen“)','Beim Öffnen des Reiters holt die App die Liste der Vorschläge von api.github.com. „Weiter zu GitHub“ öffnet github.com mit deinem Text; was du dort abschickst, ist öffentlich.','https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement']]:[]);
 function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';
   el.innerHTML=`<div class="hpb ds"><h2 id="hpt">Datenschutz &amp; Kontakt</h2>
 <p><b>Wetter mit Tobi</b> ist ein privates, nicht-kommerzielles Hobbyprojekt von Tobi – ohne Werbung, ohne Einnahmen, ohne Anmeldung.
@@ -2648,6 +2769,7 @@ if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
+if(INFO){$('#tabs').classList.add('t8');setTimeout(newsLoad,2500)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
