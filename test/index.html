@@ -174,32 +174,26 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 @media (max-height:500px) and (min-width:940px){.rc{grid-template-columns:auto minmax(250px,1.2fr) minmax(190px,1fr) auto}.rleg{display:flex;grid-column:auto}}
 
 /* Sonne: Tag und Nacht */
-/* acht Reiter (mit News und Verbesserungen): Breite nach Inhalt; reicht der Platz nicht, lässt sich die Leiste seitlich schieben */
-.tabs.t8{flex:3 1 560px;max-width:940px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.tabs.t8::-webkit-scrollbar{display:none}
-.tabs.t8 .tab{flex:1 0 auto}
-.tabs.t8.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.tabs.t8.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
-.tabs.t8.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-@media (max-width:1500px){.tabs.t8 .tab .l{display:none}.tabs.t8 .tab .s{display:inline}}
-@media (max-width:480px){.tabs.t8 .tab{padding:0 4px}}
-@media (max-height:500px){.tabs.t8{flex:3 1 380px}}   /* Handy quer: Leiste bleibt neben dem Suchfeld in einer Zeile */
-.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5c6c;margin-left:3px;vertical-align:top}
-/* News und Verbesserungen */
+/* sieben Reiter (mit News): Breite nach Inhalt; reicht der Platz nicht, lässt sich die Leiste seitlich schieben */
+.tabs.t7{flex:2 1 470px;max-width:800px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.tabs.t7::-webkit-scrollbar{display:none}
+.tabs.t7 .tab{flex:1 0 auto}
+.tabs.t7.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tabs.t7.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.tabs.t7.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+@media (max-height:500px){.tabs.t7{flex:3 1 380px}}   /* Handy quer: Leiste bleibt neben dem Suchfeld in einer Zeile */
+.tab small .sbn{display:none}@media (max-width:480px){.tab small .sbw{display:none}.tab small .sbn{display:inline}}   /* am Handy kurze Unterzeile, damit alle Reiter nebeneinander passen */
+@media (max-width:400px){.tabs.t7{gap:1px}.tabs.t7 .tab{padding:0 1px}}
+@media (max-width:380px){.tabs.t7 .tab{font-size:12px}.tabs.t7 .tab small{font-size:9px}}
+.tab .dl{position:relative}.tab .dot{position:absolute;top:0;right:-8px;width:6px;height:6px;border-radius:50%;background:#ff5c6c}@media (max-width:480px){.tab .dot{top:-3px;right:-4px}}   /* Punkt für Ungelesenes: hängt am Wort, braucht keinen Platz */
+/* News und Verbesserungen: am Handy der Hinweis oben, die Meldungen darunter; im breiten Fenster nebeneinander */
 #info{position:absolute;inset:0;overflow-y:auto;padding:10px 12px 18px;-webkit-user-select:text;user-select:text}
-.iw{max-width:760px;margin:0 auto;display:grid;gap:10px}.iw[hidden]{display:none}
-.iw>h2{font-size:18px;margin:4px 2px 0}
+.iw{max-width:760px;margin:0 auto;display:grid;gap:10px}
+.inl{display:grid;gap:10px}.inl>h2{font-size:18px;margin:4px 2px 0}
+.ik h2{margin-bottom:4px}.ik .it{font-size:14.5px;line-height:1.5;margin:0}.ik a{font-weight:600;overflow-wrap:anywhere}
+@media (min-width:1000px){.iw{max-width:1120px;grid-template-columns:minmax(0,1fr) 330px;gap:10px 16px;align-items:start}.inl{grid-column:1;grid-row:1}.ik{grid-column:2;grid-row:1;position:sticky;top:0;margin-top:38px}}
 .nw h3{font-size:16px;margin:3px 0 4px}.nw p{margin:0;font-size:14.5px;line-height:1.45}
 .nd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12.5px;color:var(--mut)}.nd b{background:#e4002b;color:#fff;border-radius:9px;padding:1px 8px;font-size:11px}.nd span{border:1px solid currentColor;border-radius:9px;padding:0 7px;font-size:11px}
-.it{font-size:14.5px;line-height:1.45;margin:0 0 4px}.in{font-size:13px;line-height:1.45;color:var(--mut);margin:10px 0 0}
-.il{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}.il span{font-weight:400;color:var(--mut)}
-#vt,#vx{display:block;width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1.5px solid rgba(128,142,158,.45);background:var(--bg);color:var(--ink)}#vx{resize:vertical;min-height:110px;line-height:1.4}
-#vt:focus,#vx:focus{outline:2px solid var(--min);outline-offset:1px}
-.ia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
-a.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;background:#2a6db5;color:#fff;font-weight:600;text-decoration:none;font-size:15px}
-#vh{font-size:13px;line-height:1.35}#vh.err{color:#d6453d;font-weight:600}
-.vi{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid rgba(128,142,158,.3);text-decoration:none;font-size:14.5px;line-height:1.35}.vi:first-child{border-top:0;padding-top:2px}
-.vi .vs{flex:none;font-size:11.5px;border-radius:9px;padding:1px 8px;background:#2e9e7a;color:#fff}.vi .vs.zu{background:var(--mut)}
-.vi .vtt{flex:1;overflow-wrap:anywhere}.vi small{flex:none;color:var(--mut);font-size:12px}
+.in{font-size:13px;line-height:1.45;color:var(--mut);margin:10px 0 0}
 #sun{position:absolute;inset:0;overflow-y:auto;padding:8px 10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 .sc{background:var(--chip);border-radius:12px;padding:10px 12px;min-width:0}
 .sc h2{font-size:15px;margin:0 0 8px;font-weight:700}
@@ -341,19 +335,12 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 </div>
 <div id="sun" hidden></div>
 <div id="info" hidden>
-  <div class="iw" id="inews" hidden></div>
-  <div class="iw" id="iidee" hidden>
-    <h2>Verbesserungen</h2>
-    <section class="sc">
-      <p class="it">Was fehlt, was stört, was wäre schön? Schreib es kurz auf – der Vorschlag wird bei GitHub eingetragen, wo die App entsteht.</p>
-      <label class="il" for="vt">Worum geht es?</label>
-      <input id="vt" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Regenmenge auch für die Nacht zeigen">
-      <label class="il" for="vx">Beschreibung <span>(freiwillig)</span></label>
-      <textarea id="vx" rows="5" maxlength="1500" placeholder="Was genau, und wo in der App?"></textarea>
-      <div class="ia"><a class="btn" id="vgo" target="_blank" rel="noopener" href="https://github.com/tobiwn-source/Wetter-mit-Tobi/issues/new">Weiter zu GitHub</a><span id="vh"></span></div>
-      <p class="in">Dafür brauchst du ein kostenloses GitHub-Konto; abgeschickt wird erst dort. Der Vorschlag ist öffentlich lesbar – bitte nichts Persönliches hineinschreiben. Die App selbst schickt dabei nichts mit, auch nicht deinen Ort.</p>
+  <div class="iw">
+    <section class="sc ik" id="ikon">
+      <h2>Verbesserungen</h2>
+      <p class="it">Dir fehlt etwas, etwas stört oder stimmt nicht? Schreib mir eine E-Mail: <button class="lnk" id="ikm" type="button">Adresse zeigen</button></p>
     </section>
-    <section class="sc"><h2>Bisherige Vorschläge</h2><div id="vl"></div></section>
+    <div class="inl" id="inews"></div>
   </div>
 </div>
 </main>
@@ -433,16 +420,16 @@ const r0=v=>v==null?'–':String(Math.round(v)).replace('-0','0');
 const sunT=h=>h==null?'–':h<.995?r0(h*60)+' min':f1(h)+' h';   // Sonnenschein: unter einer Stunde in Minuten, sonst in Stunden
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const lkey=l=>(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);
-const INFO=NEU,REPO='tobiwn-source/Wetter-mit-Tobi';   // Reiter „News“ und „Verbesserungen“: erst auf der Testseite
-const VIEWS=['h0','h1','h2','radar','d16','sun'].concat(INFO?['news','idee']:[]);
+const INFO=NEU;   // Reiter „News“ (Neues in der App, dazu der Hinweis für Verbesserungen): erst auf der Testseite
+const VIEWS=['h0','h1','h2','radar','d16','sun'].concat(INFO?['news']:[]);
 
 /* Gespeichertes kann beschädigt sein (anderer Stand, von Hand geändert) – dann gilt der Ausgangswert */
 const okLoc=l=>l&&typeof l.name==='string'&&l.name&&typeof l.lat==='number'&&typeof l.lon==='number'&&Math.abs(l.lat)<=90&&Math.abs(l.lon)<=180;
 let loc=ld('loc',null);if(!okLoc(loc))loc={name:'Ulm',sub:'Baden-Württemberg',lat:48.3984,lon:9.9916};
 let on=ld('on',null);on=new Set(Array.isArray(on)?on:MODELS.map(m=>m.id));if(on.has('ecmwf_ifs025'))on.add('ecmwf_ifs');
 let weighted=ld('wt',true),view='h0';   // Start immer mit „Heute“
-const infoV=()=>view==='news'||view==='idee';
-let news=null,newsErr=false,newsBusy=false,newsK=-1,ideen=null,ideenAt=0,ideenErr=false,ideenBusy=false,ideeInit=false;
+const infoV=()=>view==='news';
+let news=null,newsErr=false,newsBusy=false,newsK=-1;
 const lbl=()=>loc.place?loc.name+' · '+loc.place:loc.name;   // Ortsname, wie er im Suchfeld steht
 let sumX=ld('sx',false)===true,lgX=ld('lgx',false)===true,showMods=ld('mods',false)===true,recent=ld('recent',[]);if(!Array.isArray(recent))recent=[];recent=recent.filter(okLoc);
 let raw={},H=null,days=[],hours=[],hday={},astro={},utcOff=null,loadedAt=null,skill=null,provN=0,fine=[];
@@ -804,7 +791,7 @@ function tabs(){
   const ds=hDates(),sub=i=>{if(!ds[i])return'–';const d=new Date(ds[i]+'T12:00');return`<span class="l2">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}, </span>${d.getDate()}.${d.getMonth()+1}.`};
   const tb=(v,l,s,sm)=>`<button class="tab${view===v?' on':''}" data-v="${v}"${view===v?' aria-current="page"':''}>${s?`<span class="l">${l}</span><span class="s">${s}</span>`:l}<small>${sm}</small></button>`;
   $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Tag/Nacht','','Sonne · Jahr')
-    +(INFO?tb('news','News'+(view!=='news'&&newsNeu()?'<i class="dot" title="Neues"></i>':''),'','Neues')+tb('idee','Verbesserungen','','Vorschläge'):'');
+    +(INFO?tb('news',view!=='news'&&newsNeu()?'<span class="dl">News<i class="dot" title="Neues"></i></span>':'News','','<span class="sbw">Verbesserungen</span><span class="sbn">Ideen</span>'):'');
   if(INFO)tabsRoll()
 }
 /* Reiterleiste: gewählten Reiter in den Blick holen (nur beim Wechsel), Ränder ausblenden, wo es weitergeht */
@@ -819,7 +806,7 @@ function legend(){
     +(rLay==='cloud'?'Wolken: Satellitenbild Meteosat (dritte Generation, „GeoColour“: tagsüber Echtfarben, nachts Infrarot mit Stadtlichtern) © <a href="https://view.eumetsat.int">EUMETSAT</a> '+new Date().getFullYear()+', alle 20 min der letzten 2 Stunden, etwa 20–30 min alt · außerhalb: Wolken des <a href="https://www.dwd.de">Deutschen Wetterdienstes</a> (Infrarot, alle 3 h)':rLay==='warn'?'Amtliche Warnungen (Gemeinden, wenn der Dienst hakt Landkreise; nur Deutschland): <a href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html">Deutscher Wetterdienst</a>':rLay==='rain'?'Regen: <a href="https://www.rainviewer.com/">RainViewer</a> · 2-h-Vorhersage (nur Deutschland): <a href="https://www.dwd.de">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev">Bright Sky</a> · Gewitterzellen und Blitzdichte: <a href="https://www.dwd.de">Deutscher Wetterdienst</a> · Wolken (Satellit, alle 3 h): <a href="https://www.dwd.de">Deutscher Wetterdienst</a>':'Wind, Sonne, Nebel, Temperatur: Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, stündlich · Wassertemperatur: Meer aus der Seegangs-Vorhersage von <a href="https://open-meteo.com">Open-Meteo</a>, Seen aus dem Seemodell Simstrat von <a href="https://www.alplakes.eawag.ch">Alplakes (Eawag)</a>, 1 m unter der Oberfläche')
     +' · Satellitenbild: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> von <a href="https://eox.at">EOX IT Services GmbH</a> (enthält veränderte Copernicus-Sentinel-Daten 2025) · Ortsnamen und Straßenkarte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, Darstellung © <a href="https://maps.eox.at">EOX</a> · Ortswerte: <a href="https://open-meteo.com">Open-Meteo</a></details>';return}
   if(view==='sun'){$('#lg').innerHTML='';$('#cr').innerHTML='Sonnenzeiten berechnet (auf etwa eine Minute genau), Uhrzeiten in Ortszeit';return}
-  if(infoV()){$('#lg').innerHTML='';$('#cr').innerHTML=view==='idee'?'Vorschläge: öffentlich bei <a href="https://github.com/'+REPO+'/issues" target="_blank" rel="noopener">GitHub</a>':'';return}
+  if(infoV()){$('#lg').innerHTML='';$('#cr').innerHTML='';return}
   $('#cr').innerHTML='Daten: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0)';
   // Zusatz nur, wenn es im gezeigten Zeitraum vorkommt: Schnee, Glätte, Hitze, Gewitter
   const t0=today(),X=view==='d16'?days.filter(d=>!t0||d.t>=t0):hours.filter(h=>h.date===hDates()[+view[1]]),XF=view==='d16'?X.map(dF):X;
@@ -1003,9 +990,9 @@ $('#sun').addEventListener('touchmove',e=>{if(e.touches.length>1){sunDn=null;ret
 $('#sun').addEventListener('keydown',e=>{if(!e.target.closest('#syr'))return;const n={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-30,PageUp:30}[e.key];
   if(n){e.preventDefault();sunStep(n)}else if(e.key==='Home'){e.preventDefault();sunSel=null;drawSun()}});
 /* ---------- News und Verbesserungen ----------
-   News: Datei news.json im Projekt (neueste Meldung zuerst; "test":1 = erst auf der Testseite zu sehen). Ein Punkt am Reiter zeigt Ungelesenes.
-   Verbesserungen: Vorschläge laufen über GitHub (öffentliche Einträge im Projekt). Die App füllt dort nur Überschrift und Text vor – abgeschickt wird bei GitHub.
-   Die Liste zeigt eigene Einträge und solche, denen dort ein Etikett gegeben wurde (so erscheint nichts Fremdes ungeprüft in der App); Störungsmeldungen des Wächters bleiben draußen. */
+   Ein Reiter: Meldungen aus der Datei news.json im Projekt (neueste zuerst; "test":1 = erst auf der Testseite zu sehen), ein Punkt am Reiter zeigt Ungelesenes.
+   Verbesserungen: kein Formular, keine fremden Dienste – nur der Hinweis mit der E-Mail-Adresse. Die Adresse steht nicht im Seitentext, sie entsteht erst beim Antippen (Schutz vor Adresssammlern). */
+const mailAdr=()=>[120,102,117,117,102,115,65,111,102,99,102,109,109,112,100,105,47,101,102].map(c=>String.fromCharCode(c-1)).join('');
 const newsId=n=>n.d+'|'+n.t,newsVis=()=>(news||[]).filter(n=>NEU||!n.test);
 function newsNeu(){const L=newsVis(),k=ld('newsS',''),i=L.findIndex(n=>newsId(n)===k);return i<0?L.length:i}
 async function newsLoad(){if(newsBusy||news)return;if(location.protocol==='file:'){newsErr=true;return}newsBusy=true;
@@ -1014,8 +1001,6 @@ async function newsLoad(){if(newsBusy||news)return;if(location.protocol==='file:
   catch(e){newsErr=true}
   newsBusy=false;if(!INFO)return;tabs();if(view==='news')drawInfo()}
 function drawInfo(){
-  $('#inews').hidden=view!=='news';$('#iidee').hidden=view!=='idee';
-  if(view==='idee'){ideeDraw();return}
   if(!news&&!newsBusy)newsLoad();
   const L=newsVis(),dt=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
   if(news&&newsK<0)newsK=newsNeu();
@@ -1023,28 +1008,7 @@ function drawInfo(){
     :!L.length?'<p class="in">Noch keine Meldungen.</p>'
     :L.map((n,i)=>`<section class="sc nw"><div class="nd">${esc(dt(n.d))}${i<newsK?'<b>neu</b>':''}${n.test?'<span>erst auf der Testseite</span>':''}</div><h3>${esc(n.t)}</h3><p>${esc(n.x||'')}</p></section>`).join(''));
   if(news&&L.length)sv('newsS',newsId(L[0]))}
-const ideeUrl=()=>{const t=$('#vt').value.trim(),x=$('#vx').value.trim();
-  return`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Vorschlag: '+t)}&body=${encodeURIComponent((x?x+'\n\n':'')+'(eingereicht über die App – '+(TESTP?'Testseite':'Hauptseite')+', '+(small()?'Handy':'Rechner')+')')}`};
-function ideeDraw(){
-  if(!ideeInit){ideeInit=true;const d=ld('idee',null),vt=$('#vt'),vx=$('#vx'),go=$('#vgo'),vh=$('#vh');
-    if(d&&typeof d.t==='string')vt.value=d.t.slice(0,80);if(d&&typeof d.x==='string')vx.value=d.x.slice(0,1500);
-    const up=()=>{sv('idee',{t:vt.value,x:vx.value});go.href=ideeUrl();if(vt.value.trim()&&vh.classList.contains('err')){vh.textContent='';vh.classList.remove('err')}};
-    vt.addEventListener('input',up);vx.addEventListener('input',up);go.href=ideeUrl();
-    go.addEventListener('click',e=>{if(!vt.value.trim()){e.preventDefault();vh.className='err';vh.textContent='Bitte erst kurz schreiben, worum es geht.';vt.focus();return}
-      go.href=ideeUrl();vh.className='';vh.innerHTML='GitHub ist in einem neuen Fenster offen. Abgeschickt? <button type="button" class="lnk" id="vclr">Eingabe leeren</button>'});
-    $('#iidee').addEventListener('click',e=>{if(e.target.id==='vclr'){vt.value='';vx.value='';sv('idee',{t:'',x:''});go.href=ideeUrl();vh.textContent='';ideenAt=0;ideenLoad()}})}
-  ideenShow();ideenLoad()}
-function ideenShow(){const el=$('#vl');if(!el)return;
-  el.innerHTML=!ideen?`<p class="in" style="margin:0">${ideenErr?'Die Liste ließ sich gerade nicht laden.':'Lade …'}</p>`
-    :!ideen.length?'<p class="in" style="margin:0">Noch keine Vorschläge – mach den Anfang.</p>'
-    :ideen.map(i=>`<a class="vi" href="https://github.com/${REPO}/issues/${i.n}" target="_blank" rel="noopener"><span class="vs${i.o?'':' zu'}">${i.o?'offen':i.r==='not_planned'?'nicht geplant':'erledigt'}</span><span class="vtt">${esc(i.t)}</span><small>${esc(i.d)}</small></a>`).join('')}
-async function ideenLoad(){if(ideenBusy||(ideen&&Date.now()-ideenAt<10*60e3))return;ideenBusy=true;
-  try{const A=await getJSON(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=50&sort=created&direction=desc`,10000);
-    ideen=(Array.isArray(A)?A:[]).filter(i=>i&&Number.isInteger(i.number)&&!i.pull_request&&!(i.labels||[]).some(l=>l&&l.name==='stoerung')&&(/^(OWNER|MEMBER|COLLABORATOR)$/.test(i.author_association)||(i.labels||[]).length))
-      .map(i=>({n:i.number,t:String(i.title||'').replace(/^Vorschlag:\s*/i,'').slice(0,140),o:i.state==='open',r:i.state_reason,d:new Date(i.created_at).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'})}));
-    ideenAt=Date.now();ideenErr=false}
-  catch(e){ideenErr=true}
-  ideenBusy=false;if(view==='idee')ideenShow()}
+$('#info').addEventListener('click',e=>{if(!e.target.closest('#ikm'))return;const m=mailAdr(),a=document.createElement('a');a.href='mailto:'+m+'?subject='+encodeURIComponent('Wetter mit Tobi – Verbesserung');a.textContent=m;$('#ikm').replaceWith(a);a.focus()});
 /* Wind: Pfeil zeigt, wohin der Wind weht; Farbe nach Stärke */
 const wcol=v=>v>=75?'#e4002b':v>=50?'#f26a00':v>=30?'var(--ink)':'var(--mut)';
 const dirN=d=>d==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round((d%360)/45)%8];
@@ -2606,7 +2570,7 @@ function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl'
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,hqHas,nvSr,spr,eng});   // für die Tests
 window.__chk=()=>{chkAt=0;chkPoll()};   // für die Tests: Auskunft des stündlichen Checks sofort neu holen
-window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,news,newsK,ideen,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
+window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,news,newsK,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
    daher eine kurze Anleitung und ein Testton zum Ausprobieren */
 function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
@@ -2690,8 +2654,7 @@ const DS=[
  ['RainViewer','Regenradar für Europa und die Welt.','https://rainviewer.com/privacy.html'],
  ['EOX','Satellitenbild und Ortsnamen auf der Live-Karte (EOX IT Services, Österreich).','https://eox.at/'],
  ['OpenStreetMap','Straßenkarte beim Hineinzoomen und Ortsname zu einem Kartenpunkt (OpenStreetMap Foundation, Großbritannien).','https://osmfoundation.org/wiki/Privacy_Policy'],
- ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']]
- .concat(INFO?[['GitHub (Reiter „Verbesserungen“)','Beim Öffnen des Reiters holt die App die Liste der Vorschläge von api.github.com. „Weiter zu GitHub“ öffnet github.com mit deinem Text; was du dort abschickst, ist öffentlich.','https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement']]:[]);
+ ['Aufrufzähler Abacus','Zählt einmal pro Besuch, wie oft die App geöffnet wurde (abacus.jasoncameron.dev). Ohne Cookies, ohne Profil.','https://github.com/JasonLovesDoggo/abacus']];
 function dsOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ds';
   el.innerHTML=`<div class="hpb ds"><h2 id="hpt">Datenschutz &amp; Kontakt</h2>
 <p><b>Wetter mit Tobi</b> ist ein privates, nicht-kommerzielles Hobbyprojekt von Tobi – ohne Werbung, ohne Einnahmen, ohne Anmeldung.
@@ -2721,7 +2684,7 @@ function helpClose(){$('#hp').hidden=true;sv('tut',1);if(hpBack&&hpBack.focus)hp
 $('#hp').addEventListener('click',e=>{if(e.target===e.currentTarget){helpClose();return}
   if(e.target.closest('#shc')){const b=$('#shc'),done=()=>{b.textContent='Kopiert ✓'};(navigator.clipboard?navigator.clipboard.writeText(APPURL):Promise.reject()).then(done,()=>{const u=$('#shu');u.select();try{document.execCommand('copy');done()}catch(er){}});return}
   // Kontaktadresse steht nirgends als Text in der Seite – erst ein Tipp setzt sie zusammen (gegen Adressensammler)
-  if(e.target.closest('#dsm')){const m=[120,102,117,117,102,115,65,111,102,99,102,109,109,112,100,105,47,101,102].map(c=>String.fromCharCode(c-1)).join(''),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('#dsm').replaceWith(a);a.focus();return}
+  if(e.target.closest('#dsm')){const m=mailAdr(),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('#dsm').replaceWith(a);a.focus();return}
   if(e.target.closest('#hpi')){if(instEv){const ev=instEv;instEv=null;ev.prompt();(ev.userChoice||Promise.resolve()).then(()=>{if(!$('#hp').hidden)help(hpStep)},()=>{})}return}
   const sf=e.target.closest('[data-sf]');if(sf){const k=sf.dataset.sf;helpClose();const i=say.L.findIndex(x=>x.k===k);if(eng==='say'&&say.on&&!say.wait&&i>=0)sayGo(i);else berichtStart(k);return}
   if(e.target.closest('#ttb')){tonTest();return}
@@ -2769,7 +2732,7 @@ if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
-if(INFO){$('#tabs').classList.add('t8');setTimeout(newsLoad,2500)}
+if(INFO){$('#tabs').classList.add('t7');setTimeout(newsLoad,2500);try{localStorage.removeItem('w16_idee')}catch(e){}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
