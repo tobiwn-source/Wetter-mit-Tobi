@@ -68,18 +68,31 @@ function vocosKerne(ort, N = 1024) {
   return {a_real: new ort.Tensor('float32', re, [K, 1, N]), a_imag: new ort.Tensor('float32', im, [K, 1, N]), synth: new ort.Tensor('float32', sy, [2 * K, 1, N])};
 }
 
-/* Nachhall nach dem letzten Laut abschneiden (letzter 10-ms-Block innerhalb 30 dB unter dem lautesten), 40 ms ausblenden */
-export function ende(a, sr) {
+/* Nachhall nach dem letzten Laut abschneiden (letzter 10-ms-Block innerhalb 30 dB unter dem lautesten), 40 ms ausblenden.
+   grenze: Anteil der lautesten Blockenergie, ab dem ein Block noch als Laut zählt (1e-3 = 30 dB, 1e-4 = 40 dB: leise Schlusslaute bleiben) */
+export function ende(a, sr, grenze = 1e-3) {
   const hop = Math.round(sr / 100), e = [];
   for (let s = 0; s + hop <= a.length; s += hop) { let x = 0; for (let n = 0; n < hop; n++) x += a[s + n] * a[s + n]; e.push(x); }
   let pk = 0; for (const x of e) pk = Math.max(pk, x);
   if (!pk) return a;
-  let last = e.length - 1; while (last > 0 && e[last] < pk * 1e-3) last--;
+  let last = e.length - 1; while (last > 0 && e[last] < pk * grenze) last--;
   const fade = Math.round(0.04 * sr), end = Math.min(a.length, (last + 1) * hop + fade);
   if (end >= a.length) return a;
   const o = a.slice(0, end);
   for (let i = 0; i < fade; i++) o[end - fade + i] *= 0.5 + 0.5 * Math.cos(Math.PI * (i + 1) / fade);
   return o;
+}
+
+/* Endet der Ton noch laut (die letzten 20 ms weniger als 40 dB unter dem lautesten Block), 30 ms weich ausblenden – sonst klingt das Satzende abgehackt */
+export function ausblenden(a, sr) {
+  const hop = Math.round(sr / 100), n = a.length;
+  if (n < 6 * hop) return a;
+  let pk = 0; for (let s = 0; s + hop <= n; s += hop) { let x = 0; for (let i = 0; i < hop; i++) x += a[s + i] * a[s + i]; pk = Math.max(pk, x); }
+  let x = 0; for (let i = n - 2 * hop; i < n; i++) x += a[i] * a[i];
+  if (!pk || x / 2 < pk * 1e-4) return a;
+  const f = Math.round(.03 * sr);
+  for (let i = 0; i < f; i++) a[n - f + i] *= 0.5 + 0.5 * Math.cos(Math.PI * (i + 1) / f);
+  return a;
 }
 
 export class Sprecher {
@@ -159,10 +172,13 @@ export class Sprecher {
     if (p.length === 1) { const w = satz.split(' '), h = w.length >> 1; p = [w.slice(0, h).join(' '), w.slice(h).join(' ')]; }
     const o = []; for (const x of p) o.push(...await this.stuecke(x)); return o;
   }
-  /* ein Satz -> Float32Array (sr Hz). stimme: Index in ttsMeta.voices; tempo 1 = normal; hoehe/melodie: Tonhöhe, Tonumfang */
-  async satz(text, {stimme = 0, tempo = 1, hoehe = 0, melodie = 1, filter = true} = {}) {
+  /* ein Satz -> Float32Array (sr Hz). stimme: Index in ttsMeta.voices; tempo 1 = normal; hoehe/melodie: Tonhöhe, Tonumfang.
+     ausklang: Das Modell beendet etwa jeden dritten Satz mitten im letzten Laut (das Schlusszeichen bekommt dann keine Dauer) – das klingt
+     abgehackt. Mit einem zweiten Schlusszeichen lässt es den letzten Laut fast immer ausklingen; was dann noch laut endet, wird weich ausgeblendet. */
+  async satz(text, {stimme = 0, tempo = 1, hoehe = 0, melodie = 1, filter = true, ausklang = false} = {}) {
     const T = this.ort.Tensor, f = v => new T('float32', Float32Array.of(v), [1]), teile = [];
-    for (const z of await this.stuecke(text)) {
+    for (let z of await this.stuecke(text)) {
+      if (ausklang && z.ids.length < this.ttsMeta.max_tokens) z = {ids: [...z.ids, z.ids[z.ids.length - 1]], str: [...z.str, 0]};
       const n = z.ids.length;
       let a = (await this.tts.run({tokens: new T('int64', BigInt64Array.from(z.ids.map(BigInt)), [1, n]), stress: new T('int64', BigInt64Array.from(z.str.map(BigInt)), [1, n]),
         voice: new T('int64', BigInt64Array.of(BigInt(stimme)), [1]), speed: f(tempo), pitch_shift: f(hoehe), pitch_range: f(melodie)})).audio.data;
@@ -171,7 +187,7 @@ export class Sprecher {
         const y = (await this.vocos.run({audio: new T('float32', a.slice(), [1, a.length]), a_real: c(k.a_real), a_imag: c(k.a_imag), synth: c(k.synth)})).output.data;
         a = y.slice(0, Math.min(y.length, a.length));
       }
-      teile.push(ende(a, this.sr));
+      teile.push(ausklang ? ausblenden(ende(a, this.sr, 1e-4), this.sr) : ende(a, this.sr));
     }
     let len = 0; for (const t of teile) len += t.length + Math.round(.08 * this.sr);
     const o = new Float32Array(Math.max(0, len - Math.round(.08 * this.sr)));
