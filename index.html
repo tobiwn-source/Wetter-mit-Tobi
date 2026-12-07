@@ -2321,8 +2321,8 @@ function plShow(){const p=$('#pl');if(!p||p.hidden)return;const pb=$('#plp'),N=e
   if(N){on=nv.on;run=on&&!nv.paused;const i=nvCur();
     if(nv.err){txt=nv.err;pr=0}
     else if(!on)txt='Ende des Wetterberichts.';
-    else if(!nvReady&&nv.total&&nv.got<nv.total){txt=`Die Stimme wird geladen: ${Math.floor(100*nv.got/nv.total)} % – nur beim ersten Mal.`;pr=nv.got/nv.total}
-    else if(i==null)txt=nv.L.length?'Einen Moment, der Wetterbericht wird gesprochen …':'Einen Moment, ich hole die neuesten Wetterdaten …';
+    else if(!nv.rdy&&nv.total&&nv.got<nv.total){txt=`Die Stimme wird geladen: ${Math.floor(100*nv.got/nv.total)} % – nur beim ersten Mal.`;pr=nv.got/nv.total}
+    else if(i==null)txt=nv.L.length?(nv.tA>4&&nv.tC>nv.tA*.95?'Dein Gerät rechnet diese Stimme langsamer, als sie spricht – gleich geht es weiter …':'Einen Moment, der Wetterbericht wird gesprochen …'):'Einen Moment, ich hole die neuesten Wetterdaten …';
     else txt=nv.L[i][1];
     if(pr==null)pr=on?(i==null?Math.max(0,nv.ci)/Math.max(1,nv.C.length+3)*.1:i/Math.max(1,nv.L.length)):1}
   else{const it=say.L[say.i],n=say.L.length;on=say.on;run=on&&!say.paused;txt=on?(it?it.t:'Der Wetterbericht wird erstellt …'):'Ende des Wetterberichts.';pr=on?say.i/Math.max(1,say.wait?n+25:n):1}
@@ -2351,12 +2351,17 @@ const SPR={frau:{n:'Sprecherin',ic:'👩',d:'klar und ruhig',st:0},mann:{n:'Spre
   frosch:{n:'Wetterfrosch',ic:'🐸',d:'quakt dir das Wetter',st:1,hoehe:.3,melodie:1.5,tempo:.93,rate:1.12},
   robo:{n:'Roboter',ic:'🤖',d:'piept und rechnet',st:1,melodie:0,tempo:.96,fx:1},
   baer:{n:'Brummbär',ic:'🐻',d:'tief und schlecht gelaunt',st:1,hoehe:-.32,melodie:.5,tempo:.95,rate:.9,fx:2},
-  geraet:{n:'Gerätestimme',ic:'📱',d:'ohne Download, nur bei eingeschaltetem Bildschirm'}};
+  geraet:{n:'Gerätestimme',ic:'📱',d:'ohne Download, nur bei eingeschaltetem Bildschirm'},
+  /* Testseite: Zusatzknopf „Hohe Qualität“ – größeres Sprachmodell (Piper „Thorsten“, tts/hq/, einmalig 63 MB), klingt natürlicher, rechnet aber
+     etwa halb so schnell wie die einfache Stimme. Standard bleiben die einfachen Stimmen. */
+  hq:{n:'Hohe Qualität',ic:'🎙️',d:'natürlichere Stimme · lädt einmalig etwa 60 MB zusätzlich · braucht ein schnelles Handy',st:1,hq:1}};
 const NVMB=45,NVC='wmt-tts-1';   // einmaliger Download in MB (komprimiert übertragen; ausgepackt 58 MB); Name des Gerätespeichers (wie in tts/worker.js)
-let spr=SPR[ld('spr','')]?ld('spr',''):'',nvW=null,nvReady=false,nvHas=false,nvSr=24000,nvSil=null,eng='say';
+let spr=SPR[ld('spr','')]?ld('spr',''):'',nvW=null,nvReady=false,nvHas=false,hqHas=false,nvSr=24000,nvSil=null,eng='say';
+if(spr==='hq'&&!NEU)spr='mann';   // „Hohe Qualität“ gibt es vorerst nur auf der Testseite (die Wahl ist für beide Seiten gespeichert)
 // liegt die Stimme schon im Gerätespeicher? (nur nachsehen, nichts laden)
 try{caches.open(NVC).then(c=>c.match(new URL('tts/apptor-tiny-tts-de.onnx',document.baseURI).href)).then(r=>{nvHas=!!r},()=>{})}catch(e){}
-const TTSV=3;   // bei Änderungen an tts/*.js hochzählen
+try{caches.open(NVC).then(c=>c.match(new URL('tts/hq/de_DE-thorsten-medium.onnx',document.baseURI).href)).then(r=>{hqHas=!!r},()=>{})}catch(e){}
+const TTSV=4;   // bei Änderungen an tts/*.js hochzählen
 function nvWorker(){if(nvW)return nvW;try{nvW=new Worker('tts/worker.js?v='+TTSV,{type:'module'});nvW.onmessage=nvMsg;nvW.onerror=()=>nvFail()}catch(e){nvW=null}return nvW}
 /* Tonspur als WAV (16 Bit, mono); die Abtastrate im Kopf bestimmt Tempo und Tonhöhe beim Abspielen */
 function wavB(parts,n,sr){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
@@ -2394,12 +2399,12 @@ function bOutro(){const g=rGrussT(),Z={glatt:'Und fall nicht hin, es ist glatt.'
   return['So. Das war der Brummbär von nebelloch.de.',`${cap(g.t)} soll ich dir auch noch wünschen. Hiermit erledigt.`,...(g.z?[Z[g.z]]:[]),
     `Und jetzt lass mich in Ruhe, ich halte ${g.mon>=10||g.mon<=1?'Winterschlaf':g.tag?'Mittagsschlaf':'Nachtruhe'}. Brumm.`]}
 /* Testseite: Sätze klingen aus statt hart zu enden (tts/engine.js, ausklang); der Sprecher redet eine Spur ruhiger (er war mit 13 Lauten je Sekunde schneller als die Sprecherin mit 11) */
-function nvOpt(){const p=SPR[spr];return{stimme:p.st,tempo:(p.tempo||(NEU&&spr==='mann'?.94:1))*sayRate,hoehe:p.hoehe||0,melodie:p.melodie??1,ausklang:NEU}}
+function nvOpt(){const p=SPR[spr];return{stimme:p.st,tempo:(p.tempo||(NEU&&spr==='mann'?.94:1))*sayRate,hoehe:p.hoehe||0,melodie:p.melodie??1,ausklang:NEU,hq:!!p.hq}}
 function nvStart(from){const w=nvWorker();if(!w){nvFail();return}
-  nvHalt();eng='nv';const id=++nv.id;Object.assign(nv,{on:true,L:[],C:[],ci:0,pend:[],S:[],idle:true,paused:false,done:false,from,sw:0,err:''});
+  nvHalt();eng='nv';const id=++nv.id;Object.assign(nv,{on:true,L:[],C:[],ci:0,pend:[],S:[],idle:true,paused:false,done:false,from,sw:0,err:'',rdy:false,tA:0,tC:0});
   // im Tipp: Tonspur freischalten (iPhone) und mit Stille offen halten, bis der erste Satz fertig ist
   nvSrc(nvStill(),true);
-  nvMeta();nvMs();sayBtn();plOpen();w.postMessage({t:'init'});nvPrep(id)}
+  nvMeta();nvMs();sayBtn();plOpen();w.postMessage({t:'init',hq:!!SPR[spr].hq});nvPrep(id)}
 async function nvPrep(id){
   const stale=!hours.length||!loadedAt||Date.now()-loadedAt>30*60e3||busy,gpsOld=!!(loc.gps&&geoPerm==='granted'&&navigator.geolocation&&Date.now()-(loc.at||0)>10*60e3);
   if(stale||gpsOld){try{if(gpsOld)await sayGps();if(!busy&&(!loadedAt||Date.now()-loadedAt>30*60e3))refresh();const t=Date.now();await sleep(30);while(busy&&Date.now()-t<25000)await sleep(200);
@@ -2410,10 +2415,10 @@ async function nvPrep(id){
   nv.L=L;nvMeta();plShow();nvW.postMessage({t:'say',id,s:L,o:nvOpt()})}
 function nvMsg(e){const m=e.data;
   if(m.t==='prog'){nv.got=m.got;nv.total=m.total;if(nv.on)plShow();return}
-  if(m.t==='ready'){nvReady=nvHas=true;nvSr=m.sr||24000;if(nv.on)plShow();return}
+  if(m.t==='ready'){nvReady=nv.rdy=true;if(m.hq)hqHas=true;else nvHas=true;nvSr=m.sr||24000;if(nv.on)plShow();return}
   if(m.t==='err'){if(m.id==null||m.id===nv.id)nvFail(m.m);return}
   if(m.id!==nv.id||!nv.on)return;
-  if(m.t==='pcm'){nv.pend.push([m.i,m.a]);if(m.s)nv.S[m.i]=m.s;nvCut()}else if(m.t==='done'){nv.done=true;nvCut()}}
+  if(m.t==='pcm'){if(m.sr)nvSr=m.sr;nv.tA+=m.a.length/nvSr;nv.tC+=(m.ms||0)/1000;nv.pend.push([m.i,m.a]);if(m.s)nv.S[m.i]=m.s;nvCut()}else if(m.t==='done'){nv.done=true;nvCut()}}
 /* fertige Sätze zu Stücken bündeln: am Ende jedes Abschnitts, oder sofort, wenn die Wiedergabe wartet – aber nie kürzer als 5,5 s */
 function nvCut(){const P=nv.pend;if(!P.length)return;const sr=nvSr,last=P[P.length-1][0],L=nv.L,end=last+1>=L.length,sec=end||L[last+1][0]!==L[last][0];
   let d=0;for(const x of P)d+=x[1].length/sr+.3;
@@ -2433,13 +2438,14 @@ function nvKnurr(s,sr){const n=Math.round(s*sr),a=new Float32Array(n);let y=0,z=
   let pk=0;for(const v of a)pk=Math.max(pk,Math.abs(v));if(pk>0)for(let i=0;i<n;i++)a[i]*=.5/pk;return a}
 function nvChunk(P){const p=SPR[spr],sr=nvSr,R=Math.round(sr*(p.rate||1)),L=nv.L,parts=[],T=[];let n=0;
   const put=a=>{parts.push(a);n+=a.length},gap=s=>put(new Float32Array(Math.round(s*sr)));
-  P.forEach(([i,a],j)=>{if(j)gap(L[i-1][0]!==L[i][0]?.7:L[i-1][2]?(NEU?.36:.42):NEU?.26:.32);
+  const G=p.hq?[.5,.18,.08]:[.7,NEU?.36:.42,NEU?.26:.32];   // Pause zwischen Abschnitten, nach der Überschrift, zwischen Sätzen
+  P.forEach(([i,a],j)=>{if(j)gap(L[i-1][0]!==L[i][0]?G[0]:L[i-1][2]?G[1]:G[2]);
     if(p.fx===1&&i===0){put(nvTon(1180,.09,sr));gap(.06);put(nvTon(1480,.09,sr));gap(.3)}
     if(p.fx===2&&i===0){put(nvKnurr(.9,sr));gap(.25)}
     T.push([n/R,i]);if(p.fx===1)nvRobo(a,sr);else if(p.fx===2)nvBaer(a,sr);put(a);
     if(p.fx===1&&i===L.length-1){gap(.3);put(nvTon(1480,.09,sr));gap(.06);put(nvTon(1180,.12,sr))}
     if(p.fx===2&&i===L.length-1){gap(.3);put(nvKnurr(1.1,sr))}});
-  const last=P[P.length-1][0];if(last+1>=L.length||L[last+1][0]!==L[last][0])gap(.7);
+  const last=P[P.length-1][0];if(last+1>=L.length||L[last+1][0]!==L[last][0])gap(G[0]);
   nv.C.push({url:URL.createObjectURL(wavB(parts,n,R)),dur:n/R,T,k:L[last][0]});
   if(nv.idle&&nv.ci===nv.C.length-1)nvPlay(nv.ci);else plShow()}
 function nvSrc(url,loop){const au=nvAu();nv.sw=1;au.loop=loop;au.src=url;if(nv.paused){nv.sw=0;return}const q=au.play();if(q&&q.then)q.then(()=>{nv.sw=0},()=>{nv.sw=0});else nv.sw=0}
@@ -2478,7 +2484,7 @@ if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setAc
 function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAssembly)nvStart(from);else{nvHalt();eng='say';sayStart(from)}}
 function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
-window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
+window.__nv=()=>({nv,nvReady,nvHas,hqHas,nvSr,spr,eng});   // für die Tests
 window.__chk=()=>{chkAt=0;chkPoll()};   // für die Tests: Auskunft des stündlichen Checks sofort neu holen
 window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
@@ -2499,7 +2505,8 @@ function tonTest(){if(nv.on&&!nv.paused)nvPause();if(say.on&&!say.paused)sayPaus
 /* Sprecher wählen: beim ersten Tipp auf „Wetterbericht“ und über die Abspielleiste; die Wahl startet den Bericht gleich */
 function sprWahl(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='spr';
   el.innerHTML=`<div class="hpb spw"><h2 id="hpt">Wer liest dir das Wetter vor?</h2><div class="spg">`
-    +Object.entries(SPR).map(([k,p])=>`<button type="button" data-spr="${k}"${k===spr?' class="on" aria-pressed="true"':''}><span class="spi" aria-hidden="true">${p.ic}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')+'</div>'
+    +Object.entries(SPR).filter(([k,p])=>!p.hq).map(([k,p])=>`<button type="button" data-spr="${k}"${k===spr?' class="on" aria-pressed="true"':''}><span class="spi" aria-hidden="true">${p.ic}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')
+    +(NEU?`<button type="button" data-spr="hq" style="grid-column:1/-1"${spr==='hq'?' class="on" aria-pressed="true"':''}><span class="spi" aria-hidden="true">${SPR.hq.ic}</span><b>${SPR.hq.n}</b><small>${hqHas?'natürlichere Stimme · schon auf deinem Gerät':SPR.hq.d}</small></button>`:'')+'</div>'
     +(nvHas?'<p class="sn">Die Stimmen sind auf deinem Gerät. Das Vorlesen braucht keine Daten und läuft auch bei gesperrtem Bildschirm weiter, etwa im Auto.</p>'
       :`<p class="sn">Beim ersten Mal lädt die App die Stimmen: <b>einmalig etwa ${NVMB} MB</b>, am besten im WLAN. Danach rechnet sie alles auf deinem Gerät, braucht dafür keine Daten mehr und liest auch bei gesperrtem Bildschirm weiter, etwa im Auto.</p>`)
     +`<div class="sset"><label>Tempo <select id="srt">${[[.9,'ruhig'],[1,'normal'],[1.15,'zügig']].map(([v,t])=>`<option value="${v}"${Math.abs(sayRate-v)<.01?' selected':''}>${t}</option>`).join('')}</select></label></div>`
@@ -2577,7 +2584,7 @@ Kontakt per E-Mail: <button class="lnk" id="dsm" type="button">Adresse zeigen</b
 <h3>Vorlesen</h3>
 <p>Den Wetterbericht stellt die App auf deinem Gerät aus den Wetterdaten zusammen. Auch die Stimmen (Sprecherin, Sprecher, Wetterfrosch, Roboter, Brummbär) rechnet dein Gerät: Beim ersten Mal lädt die App dafür einmalig die Sprachmodelle (etwa 45 MB) von nebelloch.de und legt sie im Speicher des Browsers ab – der Text verlässt dein Gerät dabei nicht. Löschen kannst du sie über die Website-Daten deines Browsers.
 Wählst du die „Gerätestimme“, liest die Sprachausgabe deines Geräts oder Browsers vor. Am Handy bleibt dabei alles auf dem Gerät; manche Browser am PC (etwa Chrome mit „Google“-Stimmen oder Edge mit „Online“-Stimmen) schicken den Text dafür an ihren Anbieter.</p>
-<p style="font-size:12.5px;color:var(--mut)">Sprachmodelle: apptor-tiny-tts (Apache-2.0, apptor.at, auf Basis von tiny-voca) und Vocos (MIT), ausgeführt mit ONNX Runtime Web (MIT) – <a href="tts/LIZENZEN.txt" target="_blank" rel="noopener">Lizenzen</a>.</p>
+<p style="font-size:12.5px;color:var(--mut)">Sprachmodelle: apptor-tiny-tts (Apache-2.0, apptor.at, auf Basis von tiny-voca) und Vocos (MIT); hohe Qualität: Piper-Stimme „Thorsten“ (Datensatz Thorsten-Voice von Thorsten Müller, CC0; Piper, MIT); ausgeführt mit ONNX Runtime Web (MIT) – <a href="tts/LIZENZEN.txt" target="_blank" rel="noopener">Lizenzen</a>.</p>
 <h3>Dienste, die die App abruft</h3>
 <p>Damit Wetter, Radar und Karten angezeigt werden können, lädt dein Gerät sie direkt bei diesen Diensten. Dabei sehen sie zwangsläufig deine IP-Adresse; die Koordinaten des Ortes gehen nur an die Wetterdienste. Grundlage ist das berechtigte Interesse, dir die gewünschten Wetterdaten anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO).</p>
 <ul class="dsl">${DS.map(([n,t,u])=>`<li><b>${n}</b> – ${t} <a href="${u}" target="_blank" rel="noopener">Datenschutz</a></li>`).join('')}</ul>

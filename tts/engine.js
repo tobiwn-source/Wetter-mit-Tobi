@@ -109,6 +109,10 @@ export class Sprecher {
   static einheiten(s) {                    // „z oːˈ s ə“ -> [["z",0],["oː",1],["s",0],["ə",0]]
     return s.split(/\s+/).filter(Boolean).map(u => [u.replace(/[ˈˌ]/g, ''), u.includes('ˈ') ? 1 : u.includes('ˌ') ? 2 : 0]).filter(([u]) => u);
   }
+  /* einfache Stimme nachträglich einsetzen (der Sprecher kann zuerst nur mit dem Laut-Modell angelegt werden) */
+  mitStimme(tts, vocos) { this.tts = tts; this.vocos = vocos; this.kern = vocos ? vocosKerne(this.ort) : null; }
+  /* ein Wort -> Laute, wie das Laut-Modell sie liefert (ohne eigene Aussprachen) – für die Stimme in hoher Qualität */
+  async roh(w) { const e = this.eigen; this.eigen = {}; try { return await this.laute(w); } finally { this.eigen = e; } }
   /* ein Wort -> Laute (Laut-Modell, mit Zwischenspeicher) */
   async laute(w) {
     if (this.eigen[w]) return Sprecher.einheiten(this.eigen[w]);

@@ -1,3 +1,11 @@
+Stimme in hoher Qualität (Ordner hq/)
+=====================================
+de_DE-thorsten-medium.onnx und de_DE-thorsten-medium.onnx.json: Piper-Stimme „Thorsten“ (mittlere Größe), unverändert aus der
+Sammlung https://huggingface.co/rhasspy/piper-voices (de/de_DE/thorsten/medium; Sammlung unter MIT-Lizenz).
+Datensatz: Thorsten-Voice von Thorsten Müller, https://github.com/thorstenMueller/Thorsten-Voice – CC0.
+Laut Modellkarte (hq/MODEL_CARD.txt) aus dem Grundmodell „rdh“ (nl_BE, CC0) weitertrainiert.
+Prüfsumme (SHA-256) der Modelldatei: fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f
+
 Vorlesestimme von „Wetter mit Tobi“ (nebelloch.de) – Herkunft und Lizenzen der Dateien in diesem Ordner
 =====================================================================================================
 
