@@ -1,0 +1,58 @@
+# Stündlicher Check: öffnet nebelloch.de und die Testseite wie ein Handy und prüft, ob Daten da und glaubhaft sind.
+# Ergebnis: status.json im Zweig „status“ (die App liest es und schaltet bei „einfach“ auf die vereinfachte Vorhersage).
+# Bei einer Störung der Hauptseite: Meldung als Issue mit dem Etikett „stoerung“ (GitHub schickt eine E-Mail), bei Entwarnung schließt sie sich.
+name: Wächter
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/waechter/**', '.github/workflows/waechter.yml']
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: waechter
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/waechter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Browser einrichten
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: Letztes Ergebnis holen
+        run: |
+          # gibt es den Zweig „status“ noch nicht, ist das der allererste Lauf: dann einmal ein Probealarm
+          if aus=$(git ls-remote --heads origin status); then
+            if [ -z "$aus" ]; then echo "PROBE=1" >> "$GITHUB_ENV"
+            elif git fetch -q --depth 1 origin status && git show FETCH_HEAD:status.json > "$RUNNER_TEMP/vorher.json" 2>/dev/null; then echo "VORHER=$RUNNER_TEMP/vorher.json" >> "$GITHUB_ENV"; fi
+          fi
+      - name: Prüfen und melden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python .github/waechter/pruefe.py "$RUNNER_TEMP/status"
+      - name: Ergebnis ablegen (Zweig „status“)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/status"
+          git init -q -b status
+          git add status.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Check $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status

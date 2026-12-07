@@ -476,10 +476,35 @@ async function loadObs(l){
     const o={key,ts:now,h,last};sv('obs',o);if(lkey(loc)!==key)return false;const ch=!obs||obs.key!==key||obs.last!==last;obs=o;return ch}
   catch(e){return false}}
 
+/* ---------- Notbetrieb (Testseite): vereinfachte Vorhersage aus einem einzigen Modell ----------
+   Greift, wenn die volle Rechnung nicht geht:
+   'last'    der Wetterdienst liefert die große Abfrage nicht (alle Modelle), die kleine aber schon,
+   'rechnen' in der Rechnung steckt ein Fehler (Ausnahme beim Mischen),
+   'check'   der stündliche Check (GitHub-Aktion „Wächter“, Datei status.json im Zweig „status“) hat umgeschaltet,
+   'probe'   zum Ansehen: Adresse mit ?einfach.
+   Geholt wird dann nur eine kleine Abfrage ohne Modellwahl – Open-Meteo liefert sein Standardmodell für den Ort (in Mitteleuropa DWD ICON);
+   ohne Gewichte, ohne Messwerte. Die Fußzeile sagt es. Die volle Rechnung wird weiter versucht. */
+const NOTB=NEU,PROBE=NOTB&&/[?&]einfach\b/.test(location.search),STATUS='https://raw.githubusercontent.com/tobiwn-source/Wetter-mit-Tobi/status/status.json';
+let einfach='',rechErr='',rechBusy=false,chk=null;
+const EINFT={last:'der Wetterdienst liefert gerade nicht alle Modelle',rechnen:'Störung in der Rechnung',check:'die volle Rechnung wird gerade geprüft',probe:'Ansicht zum Testen'};
+async function fetchEinfach(l,vers=1){
+  const u=`${API}?latitude=${l.lat}&longitude=${l.lon}&timezone=auto`,[jd,jh]=await Promise.all([retry(()=>getJSON(`${u}&daily=${DV.join(',')}&forecast_days=16`,15000),vers),
+    retry(()=>getJSON(`${u}&hourly=${HV.join(',')}&daily=sunrise,sunset&forecast_days=3`,15000),vers)]);
+  const d=jd.daily,o={time:d.time};DV.forEach((v,i)=>o[DK[i]]=d[v]||d.time.map(()=>null));o.sun=o.sun.map(v=>v==null?null:v/3600);
+  const h=jh.hourly,q={time:h.time};HV.forEach((v,i)=>q[HK[i]]=h[v]||h.time.map(()=>null));q.s=q.s.map(v=>v==null?null:v/60);
+  if(o.tmax.every(v=>v==null)||q.t.every(v=>v==null))throw new Error('keine Daten');
+  return{raw:{icon_seamless:o},H:{off:jh.utc_offset_seconds,tz:jh.timezone||null,dt:jh.daily.time,sr:jh.daily.sunrise,ss:jh.daily.sunset,m:{icon_seamless:q}}}}
+// Auskunft des stündlichen Checks; „einfach“ gilt nur, solange sie frisch ist (höchstens 3 Stunden alt) – fällt der Check selbst aus, läuft die volle Rechnung weiter
+async function chkLoad(){if(!NOTB)return false;const was=chkEinfach();try{chk=await getJSON(STATUS+'?t='+Math.floor(Date.now()/3e5),6000)}catch(e){}return chkEinfach()!==was}
+function chkEinfach(){const c=chk&&chk[TESTP?'test':'haupt'],t=chk&&Date.parse(chk.zeit);return!!(c&&c.modus==='einfach'&&t&&Date.now()-t<3*3600e3&&Date.now()-t>-600e3)}
 async function refresh(){
   if(busy)return;const id=++reqId,l=loc;busy=true;status();
   $('#lt').textContent=`Lade Wetterdaten für ${l.name} …`;$('#load').hidden=!!(days.length||hours.length);
   let okD=false,okH=false,tmp=false;const part=()=>{$('#load').hidden=true;chips();compute();render()},bad=e=>{if(e&&e.tmp)tmp=true};
+  // Notbetrieb verlangt (Check, Rechenfehler, Probe): nur die kleine Abfrage. Geht auch die nicht, weiter mit der vollen.
+  const not=NOTB?(einfach==='rechnen'?'rechnen':chkEinfach()?'check':PROBE?'probe':''):'';
+  if(not)try{const v=await fetchEinfach(l);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach=not;busy=false;fail=false;failTmp=false;teil='';backoff=0;nextTry=0;loadedAt=new Date();part();return}
+    catch(e){if(id!==reqId)return}
   const pD=fetchDaily(l).then(v=>{if(id!==reqId)return;raw=v;okD=true;atD=Date.now();part()},bad);
   const pH=coverage(l).then(c=>fetchHourly(l,c).catch(e=>{if(!e.api||e.tmp)throw e;return coverage(l,true).then(c2=>fetchHourly(l,c2))}))
     .then(v=>{if(id!==reqId)return;H=v;okH=true;atH=Date.now();part()},bad);
@@ -490,22 +515,30 @@ async function refresh(){
   // sonst blieben alte Stundenwerte bis zu 20 Minuten unbemerkt stehen (vom Vortag: „Übermorgen“ leer).
   if(fail||teil){backoff=Math.min(15,(backoff||1)*2);nextTry=Date.now()+backoff*(tmp?30e3:teil?15e3:60e3);setTimeout(wake,nextTry-Date.now()+500)}
   else{backoff=0;nextTry=0}
+  // gar nichts kam an, das Netz ist aber da: Notbetrieb mit der kleinen Abfrage (die volle wird nach nextTry wieder versucht)
+  if(NOTB&&fail&&navigator.onLine!==false)try{const v=await fetchEinfach(l,0);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach='last';fail=false;failTmp=false;loadedAt=new Date();part();return}catch(e){if(id!==reqId)return}
+  if(!fail&&einfach!=='rechnen')einfach='';
   if(!fail){loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,tsD:atD,tsH:atH,raw,H})}
   part();
   if(!fail){loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}},()=>{});loadObs(l).then(ch=>{if(ch&&id===reqId){compute();render()}},()=>{})}
 }
-let hidAt=0,updAt=0;
+let hidAt=0,updAt=0,chkAt=0;
+const chkDiff=()=>NOTB&&!busy&&einfach!=='rechnen'&&chkEinfach()!==(einfach==='check');
+// alle 10 Minuten nachsehen, was der stündliche Check sagt
+function chkPoll(){if(!NOTB||(chkAt&&Date.now()-chkAt<10*60e3))return;chkAt=Date.now();chkLoad().then(()=>{if(chkDiff())refresh()})}
 function wake(){
   if(document.hidden){if(!hidAt)hidAt=Date.now();if(timer)stop();return}
   // nach längerer Pause wie ein neuer Start: zurück zu „Heute“ – und nachsehen, ob es eine neuere Fassung der App gibt
   if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>20*60e3){if($('#hp').hidden&&view!=='h0')setView('h0');upd()}}
-  if(!busy&&Date.now()>=nextTry&&(teil||!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
+  if(!busy&&Date.now()>=nextTry&&(teil||einfach==='last'||!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
+  else if(chkDiff())refresh();   // der stündliche Check hat umgeschaltet (in eine der beiden Richtungen)
   else if(view==='h0'||view==='d16'||view==='sun')draw();
   // Regenbilder alle 5 min auffrischen – nur solange die Karte zu sehen ist (spart Daten und Strom; beim Öffnen lädt sie ohnehin frisch) und nicht, während jemand an ihr schiebt
   if(view==='radar'&&map&&mReady&&!timer&&rLay==='rain'&&frames.length&&Date.now()-framesAt>5*60e3&&Date.now()-rTouch>90e3)radar();
   if(map&&mReady&&!timer&&isFx(rLay)&&view==='radar'&&fx&&Date.now()-fx.at>30*60e3)fxLoad();
   if(view==='radar'&&map&&mReady&&!timer&&rLay==='cloud'&&Date.now()-sat.at>10*60e3&&Date.now()-rTouch>90e3)satLoad();
   if(view==='radar'&&map)gCities();
+  chkPoll();
 }
 /* Neuere Fassung der App veröffentlicht? Dann neu laden (höchstens einmal je Fassung) – wichtig für die abgelegte App, die oft tagelang offen bleibt */
 async function upd(){if(location.protocol!=='https:'||Date.now()-updAt<10*60e3)return;updAt=Date.now();
@@ -649,7 +682,14 @@ function computeD(){
     o.wd=cmean(act.map(m=>raw[m.id].wd[i]),ws);o.n=act.filter(m=>raw[m.id].tmax[i]!=null).length;
     if(o.n)days.push(o)});
 }
-function compute(){dataV++;computeH();computeD()}
+function compute(){dataV++;
+  if(!NOTB){computeH();computeD();return}
+  const sk=skill,ob=obs;if(einfach){skill=null;obs=null}
+  try{computeH();computeD();rechErr=''}
+  catch(e){rechErr=String(e&&e.message||e).slice(0,160);try{console.error('Rechnung:',e)}catch(e2){}hours=[];hday={};days=[];
+    // einmal je Störung: kleine Abfrage holen und einfach rechnen
+    if(einfach!=='rechnen'&&!rechBusy){rechBusy=true;const l=loc;fetchEinfach(l).then(v=>{rechBusy=false;if(l!==loc)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach='rechnen';fail=false;teil='';loadedAt=new Date();compute();render()},()=>{rechBusy=false})}}
+  finally{skill=sk;obs=ob}}
 const today=()=>utcOff==null?null:new Date(Date.now()+utcOff*1000).toISOString().slice(0,10);
 const hDates=()=>{const t=today();return[...new Set(hours.map(h=>h.date))].filter(d=>!t||d>=t).slice(0,3)};
 
@@ -695,9 +735,9 @@ function status(){
     // nur ein Teil kam an: sagen, von wann die gezeigten Werte sind
     const tv=view==='d16'?(teil==='d'?atD:0):(teil==='h'?atH:0),alt=t=>{const d=new Date(t),g=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(g===1?'gestern ':g>1?d.getDate()+'.'+(d.getMonth()+1)+'. ':'')+hm(d)};
     const tn=teil&&((view==='d16')===(teil==='d'))?' · ⚠ '+(teil==='d'?'Tageswerte':'Stundenwerte')+(tv?' noch von '+alt(tv):' fehlen')+(busy?'':', neuer Versuch gleich'):'';
-    s+=full?det:`${provN||n||'–'} Modelle`;
+    s+=einfach?`⚠ vereinfachte Vorhersage (ein Modell) – ${EINFT[einfach]||''}`:full?det:`${provN||n||'–'} Modelle`;
     s+=tn;if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':' · ⚠ keine Verbindung';
-    tip=det+(fine.length?' · feinste Modelle an diesem Ort: '+fine.map(c=>c.l).join(', '):'');
+    tip=(einfach?'Notbetrieb: nur das Standardmodell des Wetterdienstes, ohne Gewichte und Messwerte. ':'')+det+(fine.length?' · feinste Modelle an diesem Ort: '+fine.map(c=>c.l).join(', '):'');
   }
   $('#st').textContent=s;$('#st').title=tip;
 }
@@ -730,7 +770,8 @@ const svg=$('#svg');let geo=null;
 function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}view==='d16'?draw16():drawH(+view[1])}
 function blank(W,Hh){geo=null;$('#sum').hidden=true;
   const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich'
-    :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte':'Die Stundenwerte')+' ließen sich gerade nicht laden – neuer Versuch gleich':'Keine Daten';
+    :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte':'Die Stundenwerte')+' ließen sich gerade nicht laden – neuer Versuch gleich'
+    :rechErr?'Störung in der Vorhersage – wir sind dran':'Keine Daten';
   svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`}
 /* ---------- Sonne: wann es hell und dunkel wird ---------- */
 /* Sonnenstand nach den NOAA-Formeln (auf etwa eine Minute genau). Liefert für einen Kalendertag am Ort die Zeitpunkte
@@ -1955,7 +1996,7 @@ function choose(p){
   loc={name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon};if(p.gps){loc.gps=1;loc.at=Date.now()}sv('loc',loc);
   if(!p.gps){recent=[loc,...recent.filter(r=>lkey(r)!==lkey(loc))].slice(0,6);sv('recent',recent)}
   $('#sug').hidden=true;q.value=lbl();q.blur();document.title=TT+lbl()+' – Wetter mit Tobi';
-  sunSel=null;reqId++;busy=false;fail=false;failTmp=false;nextTry=0;backoff=0;raw={};H=null;skill=null;loadedAt=null;atD=atH=0;teil='';sel16=0;selH=-1;
+  sunSel=null;reqId++;busy=false;fail=false;failTmp=false;nextTry=0;backoff=0;raw={};H=null;skill=null;loadedAt=null;atD=atH=0;teil='';if(einfach!=='rechnen')einfach='';sel16=0;selH=-1;
   chips();compute();render();refresh();preLater(2500);
 }
 q.value=lbl();document.title=TT+lbl()+' – Wetter mit Tobi';
@@ -2401,7 +2442,8 @@ function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAss
 function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
-window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:sunErr(),selH,sel16,view,teil,atD,atH,nextTry,busy,fail});   // für die Tests: Rechenergebnisse
+window.__chk=()=>{chkAt=0;chkPoll()};   // für die Tests: Auskunft des stündlichen Checks sofort neu holen
+window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:(()=>{try{return sunErr()}catch(e){return null}})(),selH,sel16,view,teil,atD,atH,nextTry,busy,fail,einfach,rechErr,chk});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
    daher eine kurze Anleitung und ein Testton zum Ausprobieren */
 function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
@@ -2554,6 +2596,7 @@ async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return
  chips();render();
  if(!loadedAt||Date.now()-loadedAt>10*60e3||teil)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
  preLater(2500);
+ chkPoll();
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
 try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
 setTimeout(upd,5000);setTimeout(cnt,3500);
