@@ -384,6 +384,7 @@ const lbl=()=>loc.place?loc.name+' · '+loc.place:loc.name;   // Ortsname, wie e
 let sumX=ld('sx',false)===true,lgX=ld('lgx',false)===true,showMods=ld('mods',false)===true,recent=ld('recent',[]);if(!Array.isArray(recent))recent=[];recent=recent.filter(okLoc);
 let raw={},H=null,days=[],hours=[],hday={},astro={},utcOff=null,loadedAt=null,skill=null,provN=0,fine=[];
 let busy=false,fail=false,failTmp=false,reqId=0,nextTry=0,backoff=0,sel16=0,selH=-1,dataV=0;
+let atD=0,atH=0,teil='';   // wann Tages- und Stundenwerte zuletzt wirklich ankamen · teil: was beim letzten Laden fehlte ('h' Stundenwerte, 'd' Tageswerte, '' nichts)
 
 /* ---------- Daten holen ---------- */
 async function getJSON(url,ms=12000){
@@ -397,7 +398,7 @@ const retry=async(fn,n=1)=>{try{return await fn()}catch(e){if(n<=0||(e.api&&!e.t
    Bei Überlastung (429/5xx) wird nicht aufgefächert, das würde die Last nur vervielfachen. */
 async function bundle(base,ids,take){
   const out={};
-  try{const j=await retry(()=>getJSON(base+ids.join(',')));ids.forEach(id=>out[id]=take(j,id,ids.length>1))}
+  try{const j=await retry(()=>getJSON(base+ids.join(','),20000));ids.forEach(id=>out[id]=take(j,id,ids.length>1))}
   catch(e){if(!e.api||e.tmp)throw e;
     await Promise.all(ids.map(async id=>{try{out[id]=take(await getJSON(base+id),id,false)}catch(e2){out[id]={err:e2.message||'keine Daten'}}}));
     if(ids.every(id=>out[id].err))throw e}
@@ -479,14 +480,17 @@ async function refresh(){
   if(busy)return;const id=++reqId,l=loc;busy=true;status();
   $('#lt').textContent=`Lade Wetterdaten für ${l.name} …`;$('#load').hidden=!!(days.length||hours.length);
   let okD=false,okH=false,tmp=false;const part=()=>{$('#load').hidden=true;chips();compute();render()},bad=e=>{if(e&&e.tmp)tmp=true};
-  const pD=fetchDaily(l).then(v=>{if(id!==reqId)return;raw=v;okD=true;part()},bad);
+  const pD=fetchDaily(l).then(v=>{if(id!==reqId)return;raw=v;okD=true;atD=Date.now();part()},bad);
   const pH=coverage(l).then(c=>fetchHourly(l,c).catch(e=>{if(!e.api||e.tmp)throw e;return coverage(l,true).then(c2=>fetchHourly(l,c2))}))
-    .then(v=>{if(id!==reqId)return;H=v;okH=true;part()},bad);
+    .then(v=>{if(id!==reqId)return;H=v;okH=true;atH=Date.now();part()},bad);
   await Promise.all([pD,pH]);if(id!==reqId)return;
-  busy=false;fail=!(okD||okH);failTmp=fail&&tmp;
-  // nach einem Fehlschlag in wachsenden Abständen erneut (überlasteter Dienst: früher, das Limit gilt je Minute)
-  if(fail){backoff=Math.min(15,(backoff||1)*2);nextTry=Date.now()+backoff*(tmp?30e3:60e3)}
-  else{backoff=0;nextTry=0;loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,raw,H})}
+  busy=false;fail=!(okD||okH);failTmp=fail&&tmp;teil=fail?'':!okH?'h':!okD?'d':'';
+  // nach einem Fehlschlag in wachsenden Abständen erneut (überlasteter Dienst: früher, das Limit gilt je Minute).
+  // Kam nur ein Teil an (etwa Tageswerte ja, Stundenwerte nein), gilt das nicht als frisch: Hinweis in der Fußzeile und bald ein neuer Versuch –
+  // sonst blieben alte Stundenwerte bis zu 20 Minuten unbemerkt stehen (vom Vortag: „Übermorgen“ leer).
+  if(fail||teil){backoff=Math.min(15,(backoff||1)*2);nextTry=Date.now()+backoff*(tmp?30e3:teil?15e3:60e3);setTimeout(wake,nextTry-Date.now()+500)}
+  else{backoff=0;nextTry=0}
+  if(!fail){loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,tsD:atD,tsH:atH,raw,H})}
   part();
   if(!fail){loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}},()=>{});loadObs(l).then(ch=>{if(ch&&id===reqId){compute();render()}},()=>{})}
 }
@@ -495,7 +499,7 @@ function wake(){
   if(document.hidden){if(!hidAt)hidAt=Date.now();if(timer)stop();return}
   // nach längerer Pause wie ein neuer Start: zurück zu „Heute“ – und nachsehen, ob es eine neuere Fassung der App gibt
   if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>20*60e3){if($('#hp').hidden&&view!=='h0')setView('h0');upd()}}
-  if(!busy&&Date.now()>=nextTry&&(!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
+  if(!busy&&Date.now()>=nextTry&&(teil||!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
   else if(view==='h0'||view==='d16'||view==='sun')draw();
   // Regenbilder alle 5 min auffrischen – nur solange die Karte zu sehen ist (spart Daten und Strom; beim Öffnen lädt sie ohnehin frisch) und nicht, während jemand an ihr schiebt
   if(view==='radar'&&map&&mReady&&!timer&&rLay==='rain'&&frames.length&&Date.now()-framesAt>5*60e3&&Date.now()-rTouch>90e3)radar();
@@ -688,8 +692,11 @@ function status(){
     const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:''):'')
       +(view==='h0'&&hday[today()]&&hday[today()].sunM!=null?` · Sonne bis ${hday[today()].sunM} Uhr gemessen`:'');
     if(loadedAt)s='Stand '+hm(loadedAt)+' · ';
+    // nur ein Teil kam an: sagen, von wann die gezeigten Werte sind
+    const tv=view==='d16'?(teil==='d'?atD:0):(teil==='h'?atH:0),alt=t=>{const d=new Date(t),g=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(g===1?'gestern ':g>1?d.getDate()+'.'+(d.getMonth()+1)+'. ':'')+hm(d)};
+    const tn=teil&&((view==='d16')===(teil==='d'))?' · ⚠ '+(teil==='d'?'Tageswerte':'Stundenwerte')+(tv?' noch von '+alt(tv):' fehlen')+(busy?'':', neuer Versuch gleich'):'';
     s+=full?det:`${provN||n||'–'} Modelle`;
-    if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':' · ⚠ keine Verbindung';
+    s+=tn;if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':' · ⚠ keine Verbindung';
     tip=det+(fine.length?' · feinste Modelle an diesem Ort: '+fine.map(c=>c.l).join(', '):'');
   }
   $('#st').textContent=s;$('#st').title=tip;
@@ -722,7 +729,8 @@ function band(rows,lo,hi,cx,ty,c){
 const svg=$('#svg');let geo=null;
 function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}view==='d16'?draw16():drawH(+view[1])}
 function blank(W,Hh){geo=null;$('#sum').hidden=true;
-  const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich':'Keine Daten';
+  const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich'
+    :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte':'Die Stundenwerte')+' ließen sich gerade nicht laden – neuer Versuch gleich':'Keine Daten';
   svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`}
 /* ---------- Sonne: wann es hell und dunkel wird ---------- */
 /* Sonnenstand nach den NOAA-Formeln (auf etwa eine Minute genau). Liefert für einen Kalendertag am Ort die Zeitpunkte
@@ -1947,7 +1955,7 @@ function choose(p){
   loc={name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon};if(p.gps){loc.gps=1;loc.at=Date.now()}sv('loc',loc);
   if(!p.gps){recent=[loc,...recent.filter(r=>lkey(r)!==lkey(loc))].slice(0,6);sv('recent',recent)}
   $('#sug').hidden=true;q.value=lbl();q.blur();document.title=TT+lbl()+' – Wetter mit Tobi';
-  sunSel=null;reqId++;busy=false;fail=false;failTmp=false;nextTry=0;backoff=0;raw={};H=null;skill=null;loadedAt=null;sel16=0;selH=-1;
+  sunSel=null;reqId++;busy=false;fail=false;failTmp=false;nextTry=0;backoff=0;raw={};H=null;skill=null;loadedAt=null;atD=atH=0;teil='';sel16=0;selH=-1;
   chips();compute();render();refresh();preLater(2500);
 }
 q.value=lbl();document.title=TT+lbl()+' – Wetter mit Tobi';
@@ -2393,7 +2401,7 @@ function berichtStart(from){if(spr&&spr!=='geraet'&&window.Worker&&window.WebAss
 function berichtStop(){sayStop();if(nv.on||nv.C.length){nvHalt();const p=$('#pl');if(p)p.hidden=true}sayBtn()}
 $('#say').onclick=()=>{if(say.on||nv.on){berichtStop();return}if(!spr){sprWahl();return}berichtStart()};
 window.__nv=()=>({nv,nvReady,nvHas,spr,eng});   // für die Tests
-window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:sunErr(),selH,sel16,view});   // für die Tests: Rechenergebnisse
+window.__wx=()=>({hours,hday,days,skill,obs,sunNf,SUNFIX,sunErr:sunErr(),selH,sel16,view,teil,atD,atH,nextTry,busy,fail});   // für die Tests: Rechenergebnisse
 /* „Kein Ton?“: Webseiten dürfen die Einstellungen des Browsers nicht öffnen und nicht erkennen, ob ihr Ton gesperrt ist –
    daher eine kurze Anleitung und ein Testton zum Ausprobieren */
 function tonHilfe(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='ton';
@@ -2541,10 +2549,10 @@ async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return
 
 /* ---------- Start: letzte Daten sofort zeigen, dann im Hintergrund auffrischen ---------- */
 {const c=ld('data',null),k=lkey(loc);
- if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0}
-   catch(e){raw={};H=null;days=[];hours=[];hday={};loadedAt=null;skill=null}   // gespeicherte Daten unbrauchbar: neu laden
+ if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);atD=c.tsD||c.ts;atH=c.tsH||c.ts;teil=c.ts-atH>10*60e3?'h':c.ts-atD>10*60e3?'d':'';const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0}
+   catch(e){raw={};H=null;days=[];hours=[];hday={};loadedAt=null;skill=null;atD=atH=0;teil=''}   // gespeicherte Daten unbrauchbar: neu laden
  chips();render();
- if(!loadedAt||Date.now()-loadedAt>10*60e3)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
+ if(!loadedAt||Date.now()-loadedAt>10*60e3||teil)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
  preLater(2500);
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
 try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
