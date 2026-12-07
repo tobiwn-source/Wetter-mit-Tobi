@@ -424,7 +424,7 @@ async function coverage(l,fresh){
 async function fetchHourly(l,reg){
   const meta={off:null,tz:null,dt:[],sr:[],ss:[]};
   const take=(j,id,multi)=>{const h=j.hourly,o={time:h.time};HV.forEach((v,i)=>o[HK[i]]=h[multi?v+'_'+id:v]||h.time.map(()=>null));
-    if(meta.off==null){meta.off=j.utc_offset_seconds;meta.tz=j.timezone||null}
+    if(meta.off==null){meta.off=j.utc_offset_seconds;meta.tz=j.timezone||null;meta.elev=j.elevation??null}
     const sr=j.daily&&j.daily[multi?'sunrise_'+id:'sunrise'];if(!meta.dt.length&&sr&&sr[0]){meta.dt=j.daily.time;meta.sr=sr;meta.ss=j.daily[multi?'sunset_'+id:'sunset']}
     if(o.t.every(v=>v==null))return{err:'liefert gerade keine Daten'};
     o.s=o.s.map(v=>v==null?null:v/60);return o};
@@ -433,12 +433,36 @@ async function fetchHourly(l,reg){
 /* Treffsicherheit messen: Was haben die Modelle in den letzten 14 Tagen für diesen Ort vorhergesagt (1/3/5/7 Tage im Voraus),
    und was hat die nächste DWD-Station gemessen? Bewertet wird der Fehler ohne festen Versatz (die Station liegt oft höher oder tiefer).
    Nur Deutschland – anderswo wird nichts abgerufen. */
+/* Talnebel (Testseite): Liegt die Sonnen-Station deutlich höher als der Ort (ab TALDH Metern), kann sie über dem Nebel in der Sonne stehen,
+   während es unten grau bleibt – Ulm: Station Mähringen 593 m, Stadt 485 m; am 3.12.2026 oben 1 h Sonne bei 100–300 m Sicht in Laupheim (538 m).
+   Dann zählt ihre Sonne nicht in den Stunden, in denen eine tiefer gelegene Station in der Nähe durchgehend Nebel meldet (Sicht unter 1 km
+   am Anfang und am Ende der Stunde). Talstation: höchstens 70 m über dem Ort, mindestens 40 m unter der Sonnen-Station, im Umkreis von 30 km,
+   mit laufenden Sichtmessungen. ss: Quelle der Sonnen-Station (height), d0/d1: Zeitraum, id: schon bekannte Talstation.
+   -> {id,st,h,km,f:Set(Ende der Nebelstunden in ms)} oder null */
+const TALN=NEU,TALDH=50;
+async function talFog(l,ss,d0,d1,id){
+  const hO=H&&H.elev;if(!TALN||!ss||ss.height==null||hO==null||ss.height-hO<TALDH)return null;
+  let K=[];
+  if(id)K=[{dwd_station_id:id}];
+  else{const q=await getJSON(`https://api.brightsky.dev/sources?lat=${l.lat}&lon=${l.lon}&max_dist=30000`,10000),neu=new Date(Date.now()-3*864e5).toISOString(),seen=new Set();
+    for(const s of(q.sources||[]).slice().sort((a,b)=>a.distance-b.distance)){
+      if(!s.dwd_station_id||s.observation_type==='forecast'||s.height==null||seen.has(s.dwd_station_id)||s.dwd_station_id===ss.dwd_station_id)continue;
+      if(s.height>ss.height-40||s.height>hO+70||!(s.last_record>=neu))continue;seen.add(s.dwd_station_id);K.push(s)}}
+  for(const k of K.slice(0,3)){
+    const w=await getJSON(`https://api.brightsky.dev/weather?dwd_station_id=${k.dwd_station_id}&date=${d0}&last_date=${d1}&tz=Etc/UTC`,12000);
+    const fc=new Set((w.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),V=new Map();
+    for(const r of w.weather||[])if(r.visibility!=null&&!fc.has(r.source_id))V.set(Date.parse(r.timestamp),r.visibility);
+    if(V.size<12)continue;   // misst keine Sicht: nächste
+    const f=new Set();for(const[t,v]of V)if(v<1000&&V.get(t-3600e3)<1000)f.add(t);
+    const s0=(w.sources||[]).find(s=>!fc.has(s.id))||k;
+    return{id:k.dwd_station_id,st:s0.station_name||k.station_name||'',h:s0.height??k.height??null,km:k.distance!=null?Math.round(k.distance/1000):null,f}}
+  return null}
 async function loadSkill(l){
   const key=lkey(l),c=ld('skill',null);
   // gespeichert gilt es einen Tag – mit der Sonne (Testseite) aber nur bis kurz nach Mitternacht Weltzeit, damit der gestrige Tag gleich morgens mitzählt
   const n0=new Date(),cut=Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth(),n0.getUTCDate(),1,30);
-  if(c&&c.key===key&&Date.now()-c.ts<24*3600e3&&(!SUNFIX||c.sun!==undefined&&!(c.ts<cut&&Date.now()>=cut))){const ch=!skill||skill.ts!==c.ts;skill=c;return ch}
-  const res={key,ts:Date.now()},stN=nm=>{nm=String(nm||'');return nm===nm.toUpperCase()?nm.toLowerCase().replace(/(^|[\s\-\/(])\p{L}/gu,c=>c.toUpperCase()):nm};
+  if(c&&c.key===key&&Date.now()-c.ts<24*3600e3&&(!SUNFIX||c.sun!==undefined&&!(c.ts<cut&&Date.now()>=cut))&&(!TALN||c.tv===1)){const ch=!skill||skill.ts!==c.ts;skill=c;return ch}
+  const res={key,ts:Date.now(),tv:TALN?1:0},stN=nm=>{nm=String(nm||'');return nm===nm.toUpperCase()?nm.toLowerCase().replace(/(^|[\s\-\/(])\p{L}/gu,c=>c.toUpperCase()):nm};
   if(inDE(l))try{
     const d1=new Date(),iso=d=>d.toISOString().slice(0,10);
     const b=await getJSON(`https://api.brightsky.dev/weather?lat=${l.lat}&lon=${l.lon}&max_dist=30000&date=${iso(new Date(d1-14*864e5))}&last_date=${iso(d1)}T23:00&tz=Etc/UTC`,15000);
@@ -454,17 +478,22 @@ async function loadSkill(l){
       /* Sonne: gemessene Sonnenstunden je Tag (Tage in Weltzeit – in Deutschland liegt der helle Tag ganz darin) und was die Modelle dafür
          vorhergesagt hatten: im neuesten Lauf (0) und 1/3/5/7 Tage im Voraus. Geht dabei etwas schief, bleibt es bei der Temperatur. */
       if(SUNFIX)try{res.sun=null;
-        const fcs=new Set((b.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),so={},sc={};let sid=null;
-        for(const w of b.weather||[]){if(w.sunshine==null||fcs.has(w.source_id))continue;const d=w.timestamp.slice(0,10);so[d]=(so[d]||0)+w.sunshine/60;sc[d]=(sc[d]||0)+1;
+        const fcs=new Set((b.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),so={},sc={},SH=[];let sid=null;
+        for(const w of b.weather||[]){if(w.sunshine==null||fcs.has(w.source_id))continue;SH.push([Date.parse(w.timestamp),w.sunshine,w.timestamp.slice(0,10)]);
           if(sid==null)sid=w.fallback_source_ids&&w.fallback_source_ids.sunshine||w.source_id}
-        const sd=Object.keys(so).filter(d=>sc[d]>=22).sort(),ss=(b.sources||[]).find(s=>s.id===sid)||{};
+        const ss=(b.sources||[]).find(s=>s.id===sid)||{};
+        // Talnebel: Sonne der höher gelegenen Station zählt nicht, wenn unten Nebel gemessen wurde
+        let tal=null,weg=0;try{tal=await talFog(l,ss,iso(new Date(d1-14*864e5)),iso(d1)+'T23:00')}catch(err){}
+        for(const[t,v,d]of SH){const z=tal&&tal.f.has(t)?0:v;weg+=v-z;so[d]=(so[d]||0)+z/60;sc[d]=(sc[d]||0)+1}
+        const sd=Object.keys(so).filter(d=>sc[d]>=22).sort();
         if(sd.length>=4&&!(ss.distance>30000)){
           const SL=[0,...LEADS],vn=n=>'sunshine_duration'+(n?'_previous_day'+n:''),m={};
           const js=await retry(()=>getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&timezone=GMT&hourly=${SL.map(vn).join(',')}&past_days=14&forecast_days=1&models=${ids.join(',')}`,15000)),Ts=js.hourly.time;
           for(const id of ids){m[id]={};for(const n of SL){const a=js.hourly[vn(n)+(ids.length>1?'_'+id:'')];if(!a)continue;
             const sm={},cn={};Ts.forEach((t,i)=>{if(a[i]==null)return;const d=t.slice(0,10);sm[d]=(sm[d]||0)+a[i]/3600;cn[d]=(cn[d]||0)+1});
             const r=sd.map(d=>cn[d]>=22?+sm[d].toFixed(2):null);if(r.some(x=>x!=null))m[id][n]=r}}
-          res.sun={d:sd,o:sd.map(d=>+so[d].toFixed(2)),m,st:stN(ss.station_name),km:ss.distance!=null?Math.round(ss.distance/1000):null}}
+          res.sun={d:sd,o:sd.map(d=>+so[d].toFixed(2)),m,st:stN(ss.station_name),km:ss.distance!=null?Math.round(ss.distance/1000):null,h:ss.height??null,
+            tal:tal?{id:tal.id,st:stN(tal.st),h:tal.h,km:tal.km,weg:+(weg/60).toFixed(2)}:null}}
       }catch(err){}}
   }catch(err){if(!err.api||err.tmp)return false}
   sv('skill',res);if(lkey(loc)!==key)return false;skill=res;return!!res.e}
@@ -475,7 +504,10 @@ async function loadObs(l){
   try{const b=await getJSON(`https://api.brightsky.dev/weather?lat=${l.lat}&lon=${l.lon}&max_dist=30000&date=${isoM(now-26*3600e3)}&last_date=${isoM(now)}&tz=Etc/UTC`,12000);
     const fcs=new Set((b.sources||[]).filter(s=>s.observation_type==='forecast').map(s=>s.id)),h={};let last=0;
     for(const w of b.weather||[]){if(w.sunshine==null||fcs.has(w.source_id))continue;const t=Date.parse(w.timestamp);if(isNaN(t)||t>now)continue;h[t]=w.sunshine;if(t>last)last=t}
-    const o={key,ts:now,h,last};sv('obs',o);if(lkey(loc)!==key)return false;const ch=!obs||obs.key!==key||obs.last!==last;obs=o;return ch}
+    // Talnebel wie bei den letzten 14 Tagen (Talstation aus loadSkill)
+    const tl=TALN&&skill&&skill.key===key&&skill.sun&&skill.sun.tal;let tid='';
+    if(tl)try{const tf=await talFog(l,{height:skill.sun.h},isoM(now-27*3600e3),isoM(now),tl.id);if(tf){tid=tl.id;for(const t in h)if(tf.f.has(+t))h[t]=0}}catch(e){}
+    const o={key,ts:now,h,last,tal:tid};sv('obs',o);if(lkey(loc)!==key)return false;const ch=!obs||obs.key!==key||obs.last!==last||(obs.tal||'')!==tid;obs=o;return ch}
   catch(e){return false}}
 
 /* ---------- Notbetrieb (Testseite): vereinfachte Vorhersage aus einem einzigen Modell ----------
@@ -487,7 +519,7 @@ async function loadObs(l){
    Geholt wird dann nur eine kleine Abfrage ohne Modellwahl – Open-Meteo liefert sein Standardmodell für den Ort (in Mitteleuropa DWD ICON);
    ohne Gewichte, ohne Messwerte. Die Fußzeile sagt es. Die volle Rechnung wird weiter versucht. */
 const NOTB=NEU,PROBE=NOTB&&/[?&]einfach\b/.test(location.search),STATUS='https://raw.githubusercontent.com/tobiwn-source/Wetter-mit-Tobi/status/status.json';
-let einfach='',rechErr='',rechBusy=false,chk=null;
+let einfach='',rechErr='',rechBusy=false,rechPurge=false,chk=null;
 const EINFT={last:'der Wetterdienst liefert gerade nicht alle Modelle',rechnen:'Störung in der Rechnung',check:'die volle Rechnung wird gerade geprüft',probe:'Ansicht zum Testen'};
 async function fetchEinfach(l,vers=1){
   const u=`${API}?latitude=${l.lat}&longitude=${l.lon}&timezone=auto`,[jd,jh]=await Promise.all([retry(()=>getJSON(`${u}&daily=${DV.join(',')}&forecast_days=16`,15000),vers),
@@ -522,8 +554,9 @@ async function refresh(){
   if(!fail&&einfach!=='rechnen')einfach='';
   if(!fail){loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,tsD:atD,tsH:atH,raw,H})}
   part();
-  if(!fail){loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}},()=>{});loadObs(l).then(ch=>{if(ch&&id===reqId){compute();render()}},()=>{})}
+  if(!fail){loadSkill(l).then(ch=>{if(ch&&id===reqId){chips();compute();render()}talNach(l)},()=>{});loadObs(l).then(ch=>{if(ch&&id===reqId){compute();render()}},()=>{})}
 }
+function talNach(l){const t=TALN&&skill&&skill.key===lkey(l)&&skill.sun&&skill.sun.tal;if(t&&l===loc&&obs&&obs.key===skill.key&&(obs.tal||'')!==t.id)loadObs(l).then(ch=>{if(ch&&l===loc){compute();render()}},()=>{})}
 let hidAt=0,updAt=0,chkAt=0;
 const chkDiff=()=>NOTB&&!busy&&einfach!=='rechnen'&&chkEinfach()!==(einfach==='check');
 // alle 10 Minuten nachsehen, was der stündliche Check sagt
@@ -686,12 +719,16 @@ function computeD(){
 }
 function compute(){dataV++;
   if(!NOTB){computeH();computeD();return}
-  const sk=skill,ob=obs;if(einfach){skill=null;obs=null}
-  try{computeH();computeD();rechErr=''}
-  catch(e){rechErr=String(e&&e.message||e).slice(0,160);try{console.error('Rechnung:',e)}catch(e2){}hours=[];hday={};days=[];
-    // einmal je Störung: kleine Abfrage holen und einfach rechnen
+  let sk=skill,ob=obs;if(einfach){skill=null;obs=null}
+  try{if(window.__bruch&&!einfach)throw new Error('Testbruch');   // nur für die Tests
+    computeH();computeD();rechErr=''}
+  catch(e){
+    // erster Verdacht: gespeicherte Messwerte sind beschädigt – einmal verwerfen und neu rechnen (sie werden beim nächsten Laden frisch geholt)
+    if(!einfach&&!rechPurge&&(skill||obs)){rechPurge=true;sk=ob=skill=obs=null;try{localStorage.removeItem('w16_skill');localStorage.removeItem('w16_obs')}catch(e2){}compute();return}
+    rechErr=String(e&&e.message||e).slice(0,160);try{console.error('Rechnung:',e)}catch(e2){}hours=[];hday={};days=[];
+    // sonst einmal je Störung: kleine Abfrage holen und einfach rechnen
     if(einfach!=='rechnen'&&!rechBusy){rechBusy=true;const l=loc;fetchEinfach(l).then(v=>{rechBusy=false;if(l!==loc)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach='rechnen';fail=false;teil='';loadedAt=new Date();compute();render()},()=>{rechBusy=false})}}
-  finally{skill=sk;obs=ob}}
+  finally{if(einfach){skill=sk;obs=ob}}}
 const today=()=>utcOff==null?null:new Date(Date.now()+utcOff*1000).toISOString().slice(0,10);
 const hDates=()=>{const t=today();return[...new Set(hours.map(h=>h.date))].filter(d=>!t||d>=t).slice(0,3)};
 
@@ -731,7 +768,7 @@ function status(){
   let s='',tip='';
   if(view!=='radar'&&view!=='sun'){
     const km=fine.length?`, bis ${f1(fine[0].km)} km fein`:'',full=!small()||(showMods&&view==='d16'),n=MODELS.filter(m=>raw[m.id]&&!raw[m.id].err).length;
-    const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:''):'')
+    const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:'')+(TALN&&skill.sun&&skill.sun.tal?` · Talnebel nach der Sicht in ${skill.sun.tal.st}`:''):'')
       +(view==='h0'&&hday[today()]&&hday[today()].sunM!=null?` · Sonne bis ${hday[today()].sunM} Uhr gemessen`:'');
     if(loadedAt)s='Stand '+hm(loadedAt)+' · ';
     // nur ein Teil kam an: sagen, von wann die gezeigten Werte sind
@@ -2596,7 +2633,7 @@ async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return
  if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);atD=c.tsD||c.ts;atH=c.tsH||c.ts;teil=c.ts-atH>10*60e3?'h':c.ts-atD>10*60e3?'d':'';const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0}
    catch(e){raw={};H=null;days=[];hours=[];hday={};loadedAt=null;skill=null;atD=atH=0;teil=''}   // gespeicherte Daten unbrauchbar: neu laden
  chips();render();
- if(!loadedAt||Date.now()-loadedAt>10*60e3||teil)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
+ if(!loadedAt||Date.now()-loadedAt>10*60e3||teil)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}talNach(loc)},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
  preLater(2500);
  chkPoll();
  if(!ld('tut',0)&&!navigator.webdriver||/[?&]anleitung\b/.test(location.search))setTimeout(()=>help(0),700)}
