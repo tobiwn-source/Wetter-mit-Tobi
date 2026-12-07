@@ -3,6 +3,7 @@
 und legt das Ergebnis als status.json ab (Zweig „status“). Bei einer Störung der Hauptseite entsteht eine Meldung
 (GitHub-Issue mit dem Etikett „stoerung“ – GitHub schickt dazu eine E-Mail), bei Entwarnung wird sie geschlossen.
 Steht in status.json für eine Seite „modus: einfach“, zeigt die App dort die vereinfachte Vorhersage (Notbetrieb).
+Als Störung gilt auch, wenn die Seite von sich aus nur noch die vereinfachte Vorhersage zeigt.
 
 Aufruf: pruefe.py <zielordner>      Umgebung: GH_TOKEN (für die Meldung), LAUF (Adresse dieses Laufs), VORHER (alte status.json, falls vorhanden)
 """
@@ -49,6 +50,8 @@ def pruefe_ort(browser, url, ort, route=None, einfach=einfach_holen):
     pg = ctx.new_page()
     if route:
         pg.route('**/*', route)
+    # die Auskunft des Checks selbst darf die geprüfte Seite nicht lenken – sonst bliebe sie im Notbetrieb und die Entwarnung käme nie
+    pg.route('**/status/status.json*', lambda r: r.abort())
     ausn, codes = [], []
     pg.on('pageerror', lambda e: ausn.append(str(e)[:200]))
     pg.on('response', lambda r: codes.append(r.status) if 'open-meteo.com' in r.url else None)
@@ -84,7 +87,9 @@ def pruefe_ort(browser, url, ort, route=None, einfach=einfach_holen):
     if ausn:
         fehler.append('Skriptfehler: ' + ausn[0])
     if x['einfach'] == 'rechnen':
-        fehler.append('Störung in der Rechnung' + (': ' + x['rechErr'] if x['rechErr'] else ''))
+        fehler.append('Störung in der Rechnung – die Seite zeigt nur die vereinfachte Vorhersage' + (' (' + x['rechErr'] + ')' if x['rechErr'] else ''))
+    elif x['einfach'] == 'last':
+        fehler.append('die großen Abfragen an den Wetterdienst schlagen fehl – die Seite zeigt nur die vereinfachte Vorhersage')
     if x['fail'] or x['busy'] or x['nH'] == 0:
         fehler.append('keine Wetterdaten' + (' (lädt endlos)' if x['busy'] else ''))
     else:
@@ -122,8 +127,8 @@ def pruefe_ort(browser, url, ort, route=None, einfach=einfach_holen):
                 warn.append('einfaches Modell zum Vergleich nicht erreichbar')
         if not x['einfach'] and not x['skill']:
             warn.append('ohne Gewichte nach Messwerten (Stationsdaten nicht erreichbar)')
-        if x['einfach'] in ('last', 'check'):
-            warn.append('Seite läuft im Notbetrieb (' + x['einfach'] + ')')
+        if x['einfach'] == 'check':
+            warn.append('Seite läuft im Notbetrieb, weil der Check umgeschaltet hat')
     if fehler and not art:
         art = 'daten'
     return {'fehler': fehler, 'warn': warn, 'art': art, 'limit': limit}
@@ -173,7 +178,7 @@ def melde(was, jetzt, zeit, lauf):
     offen = json.loads(gh('issue', 'list', '--label', 'stoerung', '--state', 'open', '--json', 'number', '--limit', '5') or '[]')
     if was in ('neu', 'anders'):
         text = (f'Der stündliche Check hat um {zeit} Uhr auf **nebelloch.de** eine Störung gefunden:\n\n{liste}\n\n'
-                + ('Auf der Testseite läuft dafür die vereinfachte Vorhersage (Notbetrieb).\n\n' if jetzt.get('modus') == 'einfach' else '')
+                + ('Die Seite zeigt solange die vereinfachte Vorhersage (ein Modell).\n\n' if jetzt.get('modus') == 'einfach' else '')
                 + f'Einzelheiten: {lauf}\n\nDiese Meldung schließt sich von selbst, sobald wieder alles läuft.')
         if offen:
             gh('issue', 'comment', str(offen[0]['number']), '--body', text)
