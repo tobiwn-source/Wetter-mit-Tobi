@@ -154,7 +154,7 @@ html #svg,html #syr{touch-action:pan-y pinch-zoom}html.zm #svg,html.zm #syr{touc
 .rwl button::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-54%);font-size:20px;line-height:1;color:var(--mut)}
 .rwl p{margin:1px 2px;font-size:13px;color:var(--mut)}
 footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center}
-.lgb{min-height:30px;padding:0 10px;font-size:12px;border-radius:13px;background:var(--chip);color:var(--ink)}
+.lgb{flex:none;min-height:30px;padding:0 10px;font-size:12px;border-radius:13px;background:var(--chip);color:var(--ink)}
 .lg{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
 #mb{min-height:30px;padding:0 10px;font-size:12px;border-radius:13px;background:var(--chip);color:var(--ink)}
 #hint{display:none}
@@ -165,7 +165,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
  .top{padding:4px 8px}.top form{flex:1 1 240px}.tabs{flex:3 1 380px}.top input{height:36px}button{min-height:36px}.tab{min-height:34px;padding:0 2px}.tab small{display:none}
  .mods{padding:3px 8px}
  #sum{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:3px 10px 0;font-size:13px;gap:2px 12px;scrollbar-width:none}#sum b{font-size:14.5px}#sum::-webkit-scrollbar,footer::-webkit-scrollbar{display:none}
- footer{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:2px 8px 3px;scrollbar-width:none}footer>*{flex:none}#hb{order:-1}
+ footer{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:2px 8px 3px;scrollbar-width:none}footer>*,#lg>*{flex:none}#hb{order:-1}
  .wrap{min-height:150px}.rbar{top:50px;padding:5px 12px}
  .rz button{width:32px;height:32px}.rz #zn{margin-top:3px}
  .rc{grid-template-columns:auto minmax(250px,1fr) auto;width:min(900px,100%);gap:2px 10px;padding:4px 8px}.rr{grid-column:auto}.rleg{display:none}.rx{order:4}}
@@ -1232,8 +1232,9 @@ function draw16(){
     if(cw>=44)s+=`<text x="${x+2}" y="${y0+16}" font-size="11" font-weight="600" style="fill:${wcol(g)}">${r0(d.ws)}</text>`;
     if(wTxt[i])s+=`<text x="${x}" y="${y0+31}" text-anchor="middle" font-size="9.5" style="fill:${wcol(g)}">${wTxt[i]}</text>`});
   // Was die Zahlen oben sind: rechts neben der Zeile „Wind“, „Böen“ und die Einheit (links ist zu wenig Platz)
+  // sehr niedriges Diagramm: die Einheit über „Wind“, sonst stieße sie an „mm / h“
   if(D.some(d=>d.ws!=null))s+=`<text x="${x1+4}" y="${y0+16}" font-size="${nar?9:10}" font-weight="600">Wind</text>`
-    +`<text x="${x1+4}" y="${y0+31}" font-size="${nar?9:9.5}">Böen</text><text x="${x1+4}" y="${y0+42}" font-size="${nar?8.5:9}">km/h</text>`;
+    +`<text x="${x1+4}" y="${y0+31}" font-size="${nar?9:9.5}">Böen</text><text x="${x1+4}" y="${py(pMax)-10-(y0+42)<12?y0+5:y0+42}" font-size="${nar?8.5:9}">km/h</text>`;
   {const ti=D.findIndex(d=>d.t===t0);if(ti>=0&&ti!==sel16)s+=`<line x1="${cx(ti)}" x2="${cx(ti)}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="1.300" stroke-dasharray="3 3"/>`}   // heute bleibt markiert
   s+=`<line x1="${sx}" x2="${sx}" y1="${yKn}" y2="${y1}" stroke="#e4002b" stroke-width="2.5" stroke-linecap="round"/>`;
   s+=band(D,'tmaxLo','tmaxHi',cx,ty,'var(--max)')+band(D,'tminLo','tminHi',cx,ty,'var(--min)');
@@ -1367,8 +1368,9 @@ function drawH(k){
     s+=`<text x="${x}" y="${yWs}" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:${wcol(g)}">${r0(h.w)}</text>`;
     if(cw*wsSt>=26)s+=`<text x="${x}" y="${yWg}" text-anchor="middle" font-size="9" style="fill:${wcol(g)}">${r0(g)}</text>`});
   // Was die Zahlen oben sind: rechts neben der Zeile „Wind“ (fett wie die Zahl), „Böen“ und die Einheit (links ist zu wenig Platz)
-  if(hs.some(h=>h.w!=null)){const g=cw*wsSt>=26,xr=x1+4;s+=`<text x="${xr}" y="${yWs}" font-size="${nar?9:10}" font-weight="600">Wind</text>`
-    +(g?`<text x="${xr}" y="${yWg}" font-size="${nar?9:9.5}">Böen</text>`:'')+`<text x="${xr}" y="${(g?yWg:yWs)+11}" font-size="${nar?8.5:9}">km/h</text>`}
+  // Sehr niedriges Diagramm (Handy quer): stieße „km/h“ an „mm / min“ darunter, steht die Einheit über „Wind“
+  if(hs.some(h=>h.w!=null)){const g=cw*wsSt>=26,xr=x1+4,yU=(g?yWg:yWs)+11,yK=py(pMax)-10-yU<12?yWs-11:yU;s+=`<text x="${xr}" y="${yWs}" font-size="${nar?9:10}" font-weight="600">Wind</text>`
+    +(g?`<text x="${xr}" y="${yWg}" font-size="${nar?9:9.5}">Böen</text>`:'')+`<text x="${xr}" y="${yK}" font-size="${nar?8.5:9}">km/h</text>`}
   s+=band(hs,'tLo','tHi',cx,ty,'var(--max)');
   s+=`<path d="${path(hs.map((h,i)=>[cx(i),ty(h.a)]))}" fill="none" stroke="var(--feel)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`;
   s+=now+hzL+barL+sunL;
