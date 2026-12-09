@@ -611,8 +611,9 @@ const chkDiff=()=>NOTB&&!busy&&einfach!=='rechnen'&&chkEinfach()!==(einfach==='c
 function chkPoll(){if(!NOTB||(chkAt&&Date.now()-chkAt<10*60e3))return;chkAt=Date.now();chkLoad().then(()=>{if(chkDiff())refresh()})}
 function wake(){
   if(document.hidden){if(!hidAt)hidAt=Date.now();if(timer)stop();return}
-  // nach längerer Pause wie ein neuer Start: zurück zu „Heute“ – und nachsehen, ob es eine neuere Fassung der App gibt
-  if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>20*60e3){if($('#hp').hidden&&view!=='h0')setView('h0');upd()}}
+  // wieder geöffnet: wie ein neuer Start – immer zurück zu „Heute“ (nur ein kurzer Blick woandershin, unter 5 s, lässt die Ansicht stehen; ebenso eine offene Hilfe-/Datenschutzseite).
+  // Nach längerer Pause außerdem nachsehen, ob es eine neuere Fassung der App gibt
+  if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>5e3&&$('#hp').hidden&&view!=='h0')setView('h0');if(away>20*60e3)upd()}
   if(!busy&&Date.now()>=nextTry&&(teil||einfach==='last'||!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
   else if(chkDiff())refresh();   // der stündliche Check hat umgeschaltet (in eine der beiden Richtungen)
   else if(view==='h0'||view==='d16'||view==='sun')draw();
@@ -2730,6 +2731,8 @@ try{['cov','view','gl'].forEach(k=>localStorage.removeItem('w16_'+k))}catch(e){}
 setTimeout(upd,5000);setTimeout(cnt,3500);
 if(navigator.webdriver)window.__wmt={map:()=>map,st:()=>({view,rLay,fi,n:frames.length,sat:{n:sat.t.length,k:sat.k,t:sat.t.map(t=>t.toISOString()),err:sat.err},src:frames.map(f=>f.src+(f.ok?'+':'-')).join(' '),fx:fx?fx.nx+'x'+fx.ny:null,fk,uiMin,pick:gPick,loc,sunSel,sel16,selH})};   // nur für automatische Tests
 document.addEventListener('visibilitychange',wake);
+// Seite aus dem Zwischenspeicher des Browsers zurückgeholt (Zurück-Taste): zählt ebenfalls als neues Öffnen
+addEventListener('pagehide',()=>{if(!hidAt)hidAt=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)wake()});
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
 if(INFO){$('#tabs').classList.add('t7');setTimeout(newsLoad,2500);try{localStorage.removeItem('w16_idee')}catch(e){}}
