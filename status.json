@@ -1,0 +1,19 @@
+{
+ "zeit": "2026-12-12T12:22:50Z",
+ "haupt": {
+  "ok": true,
+  "fehler": [],
+  "warn": [
+   "Hamburg: einfaches Modell zum Vergleich nicht erreichbar"
+  ],
+  "art": "",
+  "modus": "normal"
+ },
+ "test": {
+  "ok": true,
+  "fehler": [],
+  "warn": [],
+  "art": "",
+  "modus": "normal"
+ }
+}
