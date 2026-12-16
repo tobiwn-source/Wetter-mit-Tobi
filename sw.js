@@ -1,8 +1,8 @@
 /* Wetter mit Tobi – Offline-Start.
    Eigene Dateien: immer zuerst frisch aus dem Netz (Updates kommen sofort an), sonst aus dem Speicher.
    Bibliotheken mit fester Versionsnummer (lib/): aus dem Speicher. Wetterdaten merkt sich die App selbst. */
-const C='wmt-1';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon.svg','icon-192.png','manifest.json'])).catch(()=>{}))});
+const C='wmt-2';   // 16.12.2026: neues Logo
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon.svg?v=2','icon-192.png?v=2','manifest.json'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='wmt-img'&&!k.startsWith('wmt-tts')).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);

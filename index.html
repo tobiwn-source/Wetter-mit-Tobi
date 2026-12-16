@@ -19,9 +19,10 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="Wetter">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- ?v=2: neue Adresse fürs neue Logo (16.12.2026) – Browser merken sich Tab-Symbole sonst lange unter der alten -->
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <style>
@@ -293,7 +294,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <body>
 <header class="top">
   <form id="f" autocomplete="off" role="search">
-    <img class="logo" id="logo" src="icon.svg" alt="Zur Ansicht „Heute“" title="Zu „Heute“" width="26" height="26">
+    <img class="logo" id="logo" src="icon.svg?v=2" alt="Zur Ansicht „Heute“" title="Zu „Heute“" width="26" height="26">
     <h1>Wetter mit Tobi</h1>
     <input id="q" type="search" enterkeyhint="search" placeholder="Ort suchen …" aria-label="Ort">
     <button type="submit" class="ic" title="Ort suchen" aria-label="Ort suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
@@ -310,7 +311,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 </div>
 <div id="load" hidden><span id="lt">Lade Wetterdaten …</span></div>
 <button type="button" class="wb" id="wb" hidden></button>
-<div class="ah" id="ah" role="note" hidden><img src="icon.svg" alt="" width="22" height="22"><span><b>Neues Symbol:</b> Hast du die App auf dem Startbildschirm? Einmal löschen und neu ablegen – dann kommt das neue Symbol, und die Adressleiste oben verschwindet.</span><button type="button" class="lnk" id="ahs">So geht’s</button><button type="button" class="ahx" id="ahx" aria-label="Hinweis schließen">✕</button></div>
+<div class="ah" id="ah" role="note" hidden><img src="icon.svg?v=2" alt="" width="22" height="22"><span><b>Neues Symbol:</b> Hast du die App auf dem Startbildschirm? Einmal löschen und neu ablegen – dann kommt das neue Symbol, und die Adressleiste oben verschwindet.</span><button type="button" class="lnk" id="ahs">So geht’s</button><button type="button" class="ahx" id="ahx" aria-label="Hinweis schließen">✕</button></div>
 <div id="sum" aria-live="polite" hidden></div>
 <main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="Wetterdiagramm – mit den Pfeiltasten einen Tag oder eine Stunde wählen"></svg></div>
 <div id="rad" class="off"><div id="map"></div>
@@ -2586,7 +2587,7 @@ function nvFail(msg){const was=nv.on;nvHalt();try{if(nvW)nvW.terminate()}catch(e
 const SECN={intro:'Begrüßung',warn:'Warnungen',heute:'Heute',d1:'Morgen',d2:'Übermorgen',d4:'Die nächsten Tage',w2:'Die Woche danach',outro:'Ende'};
 function nvMeta(){if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const p=SPR[spr]||{},c=nv.C[nv.ci],k=c?c.k:'intro';
   try{navigator.mediaSession.metadata=new MediaMetadata({title:'Wetterbericht · '+(rep&&rep.place||loc.place||loc.name||''),artist:(p.n||'')+' · '+(SECN[k]||''),album:'Wetter mit Tobi',
-    artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+    artwork:[{src:'icon-192.png?v=2',sizes:'192x192',type:'image/png'},{src:'icon-512.png?v=2',sizes:'512x512',type:'image/png'}]})}catch(e){}}
 function nvMs(){if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=nv.on?(nv.paused?'paused':'playing'):'none'}catch(e){}}
 function nvPos(){const c=nv.C[nv.ci],a=nvAu();if(!c||!('mediaSession' in navigator)||Date.now()-nv.psAt<1000)return;nv.psAt=Date.now();
   try{navigator.mediaSession.setPositionState({duration:c.dur,playbackRate:1,position:Math.min(c.dur,a.currentTime||0)})}catch(e){}}
@@ -2649,13 +2650,13 @@ function instHTML(){
   const mine=ios?[I]:sam?[S]:and?(ffx?[F]:[A]):ffx?[F]:[P],rest=[A,S,I,P,F].filter(x=>!mine.includes(x));
   let h='<h2 id="hpt">Als App ablegen</h2>';
   if(isApp())h+='<p>✓ Du nutzt die App bereits vom Startbildschirm – hier ist nichts mehr zu tun.</p>';
-  else h+=`<p>So liegt das Nebelloch <img src="icon.svg" alt="" width="20" height="20" style="vertical-align:-4px"> wie jede andere App auf deinem Startbildschirm – kostenlos, ohne App-Store, ohne Anmeldung:</p>
+  else h+=`<p>So liegt das Nebelloch <img src="icon.svg?v=2" alt="" width="20" height="20" style="vertical-align:-4px"> wie jede andere App auf deinem Startbildschirm – kostenlos, ohne App-Store, ohne Anmeldung:</p>
     <p class="ahh"><b>Schon früher abgelegt?</b> Dann die alte App einmal löschen (Symbol lange drücken → <b>„Deinstallieren“</b> bzw. „Entfernen“) und so neu ablegen, wie unten beschrieben. Erst dann kommt das neue Symbol, und die Adressleiste oben verschwindet. Deine Orte und Einstellungen bleiben erhalten.</p>
     <button id="hpi"${instEv?'':' hidden'}>⬇ Jetzt installieren</button><ul>${mine.join('')}</ul><details><summary>Anleitung für andere Geräte</summary><ul>${rest.join('')}</ul></details>`;
   h+=`<p><b>Lieber nur merken?</b> Dann speichere die Seite als Lesezeichen: ${ios?`<b>Teilen</b> ${IC.share} → <b>„Lesezeichen hinzufügen“</b>`:and?'Menü <b>⋮</b> → den <b>Stern ☆</b> antippen':'<b>Strg + D</b> drücken (Mac: ⌘ + D)'}.</p>`;
   return h}
 const HP=[
- ()=>`<h2 id="hpt">Willkommen bei Wetter mit Tobi <img src="icon.svg" alt="" width="24" height="24" style="vertical-align:-4px"></h2>
+ ()=>`<h2 id="hpt">Willkommen bei Wetter mit Tobi <img src="icon.svg?v=2" alt="" width="24" height="24" style="vertical-align:-4px"></h2>
   <p>Oben den <b>Ort</b> eintippen – oder mit ${IC.gps} deinen Standort nehmen.</p>
   <p>Darunter wählst du, was du sehen willst:</p>
   <ul><li><b>Heute · Morgen · Übermorgen</b> – Stunde für Stunde</li><li><b>Live</b> – Karte mit Regen, Wind, Sonne, Nebel: von der Weltkugel bis in deinen Ort</li><li><b>16 Tage</b> – der Überblick</li><li><b>Tag/Nacht</b> – wann es hell und dunkel wird, Sonnenwenden und Jahreszeiten</li></ul>
