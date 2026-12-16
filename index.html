@@ -12,7 +12,7 @@
 <meta property="og:title" content="Wetter mit Tobi">
 <meta property="og:description" content="Die genauesten Wettermodelle in einer App: Live-Regenradar, 16 Tage, amtliche DWD-Warnungen, Schnee, Glätte, UV und Pollen. Kostenlos, ohne Werbung, ohne Anmeldung.">
 <meta property="og:url" content="https://nebelloch.de/">
-<meta property="og:image" content="https://nebelloch.de/vorschau2.jpg">
+<meta property="og:image" content="https://nebelloch.de/vorschau3.jpg">
 <meta property="og:image:alt" content="Wetter mit Tobi: Diagramm mit Schnee und Glätte, Live-Regenradar mit Gewitter über Ulm">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -363,7 +363,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <script>
 // eigene Adresse immer verschlüsselt (Standort und Offline-Start gehen nur mit https)
 if(location.protocol==='http:'&&/(^|\.)nebelloch\.de$/.test(location.hostname))location.replace('https://nebelloch.de'+location.pathname+location.search+location.hash);
-// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – seit 7.12.2026 ist alles Bisherige auch auf der Hauptseite (zuletzt: Reiter „News“, Tag/Nacht am Rechner)
+// Testseite nebelloch.de/test/: dieselbe App, neue Sachen erst dort (rotes „TEST“ oben). NEU: Neues sichtbar (Testseite, eigene Prüfungen am Rechner) – seit 7.12.2026 ist alles Bisherige auch auf der Hauptseite (zuletzt 16.12.: Logo „Nebelloch“, Luftfeuchte, Live-Karte am Ort)
 const TESTP=/^\/test(\/|$)/.test(location.pathname),NEU=TESTP||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TT=TESTP?'TEST · ':'';
 document.documentElement.classList.toggle('neu',NEU);document.documentElement.classList.toggle('tp',TESTP);
 const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.02;   // Seite mit zwei Fingern vergrößert?
@@ -1285,7 +1285,7 @@ function drawH(k){
   // Kopfzeile: gewählte Stunde (roter Schieber) oder ganzer Tag; „↩ Tag“ setzt den Schieber zurück
   const hd=i=>{if(i>=0){const h=hs[i];
       const top=`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+sxB()+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')
-        +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`)+(NEU&&h.rh!=null?kv('Luftfeuchte',`<b>${r0(h.rh)} %</b>`,'Feuchte'):''):'')
+        +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`)+(h.rh!=null?kv('Luftfeuchte',`<b>${r0(h.rh)} %</b>`,'Feuchte'):''):'')
         +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))+sdKv(h.sd)
         +(h.s!=null&&(isDay(h)||h.s>=1)?(h.sM?kv('Sonne gemessen',`<b style="color:var(--sunt)">${r0(h.s)} min</b>`,'Sonne gem.'):sunKv(r0(h.s)+' min')):'')
         +(h.ice>=2||sumX&&h.ice?kv('Glätte',`<b style="color:var(--ice)">${iceTxt(h)}</b>`):'')+(h.heat?kv('Hitze',`<b style="color:var(--heat)">${h.heat>1?'extreme':'starke'} Wärmebelastung</b>`):'')
@@ -1299,7 +1299,7 @@ function drawH(k){
     return `<b>${cmp()?dS:esc(dt0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>`+sxB()
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
-      +(NEU&&sumX&&hs.some(h=>h.rh!=null)?(()=>{const v=hs.map(h=>h.rh).filter(x=>x!=null),a=r0(Math.min(...v)),b=r0(Math.max(...v));return kv('Luftfeuchte',`<b>${a===b?a:a+'–'+b} %</b>`,'Feuchte')})():'')
+      +(sumX&&hs.some(h=>h.rh!=null)?(()=>{const v=hs.map(h=>h.rh).filter(x=>x!=null),a=r0(Math.min(...v)),b=r0(Math.max(...v));return kv('Luftfeuchte',`<b>${a===b?a:a+'–'+b} %</b>`,'Feuchte')})():'')
       +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
       +(sunD!=null?sunKv(sunT(sunD))+(sumX&&d&&d.sunM!=null?kv('davon gemessen',`<b>bis ${d.sunM} Uhr</b>`,'gemessen'):''):'')
       +(mi>=2||sumX&&mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
@@ -1436,8 +1436,8 @@ const ro=new ResizeObserver(()=>{if(innerWidth>innerHeight&&innerHeight<=500&&ld
    Wind, Sonne, Nebel, Temperatur: siehe unten. Antippen wählt einen beliebigen Ort; die Vorhersage nimmt dann die feinsten Modelle, die es dort gibt. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',GLU='lib/maplibre-gl-5.24.1/maplibre-gl',EOX='https://tiles.maps.eox.at/wmts/1.0.0/';
 const R_WIDE=1500,R_NEAR=10,Z_FAR=5.2;   // km: der weite Umkreis um den Ort (etwa so groß wie Europa) · „nah heran“ · Zoomstufe, unter der die Karte als weit herausgezoomt gilt
-// Umkreis, mit dem die Karte öffnet: auf der Testseite gleich die Region um den Ort (Vorschlag: „auf den Standort statt auf die Welt“), sonst der weite Umkreis
-const R_HOME=NEU?75:R_WIDE;
+// Umkreis, mit dem die Karte öffnet: gleich die Region um den Ort (Vorschlag: „auf den Standort statt auf die Welt“; bis 16.12.2026 der weite Umkreis)
+const R_HOME=75;
 let map=null,mReady=false,marker=null,frames=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide,rTouch=0,rOpen=0,pendRv=null,mapErr='',glP=null,protoOn=false;
 let warnTm=0,warnWait=false;   // Reiter Warnung: „Warnkarte lädt …“, bis die Kacheln da sind
 function warnChk(){if(warnWait&&rLay==='warn'&&view==='radar')windNow()}
@@ -1911,7 +1911,7 @@ $('#rh').addEventListener('click',e=>{if(e.target.closest('[data-eu]')){rTouch=D
 /* Zoom-Knöpfe: + / − sowie zwei Sprünge – die Stecknadel zoomt auf den Ort (10 km Umkreis), die Kugel zeigt die ganze Erde; ein zweiter Druck führt zurück zum weiten Umkreis */
 const isNear=()=>map.getZoom()>=8.3,isWorld=()=>map.getZoom()<1.9;
 function zBtns(){if(!map)return;const near=isNear(),world=isWorld(),zn=$('#zn'),zw=$('#zw');
-  const zur=NEU?'Zurück zur Region':'Zurück zum weiten Umkreis';
+  const zur='Zurück zur Region';
   zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?zur:'Auf meinen Ort zoomen (10 km Umkreis)';zn.setAttribute('aria-label',zn.title);
   zw.classList.toggle('on',world);zw.setAttribute('aria-pressed',world);zw.title=world?zur:'Ganze Welt zeigen';zw.setAttribute('aria-label',zw.title)}
 $('#zi').onclick=()=>{if(map){rTouch=Date.now();map.easeTo({zoom:map.getZoom()+1,duration:250})}};
@@ -2048,7 +2048,7 @@ async function gCities(){
   cityEls=CITY.map((ct,i)=>{const b=document.createElement('button');b.className='cty';b.dataset.t=ct[3];b.style.background=tcol(c.t[i]);b.innerHTML=`<b>${r0(c.t[i])}°</b> ${esc(ct[0])}`;
     b.addEventListener('click',e=>{e.stopPropagation();gPickAt(ct[1],ct[2],ct[0])});
     return new maplibregl.Marker({element:b,opacityWhenCovered:'0'}).setLngLat([ct[2],ct[1]]).addTo(map)});
-  cityEls.forEach(m=>{const e=m.getElement();e._w=e.offsetWidth});cityTxt='';gCityVis();cityVals()}
+  cityEls.forEach(m=>{const e=m.getElement();e._w=e.offsetWidth});cityTxt='';cityOn=true;gCityVis();cityVals()}   // cityOn: neue Schilder sind sichtbar – von vorn prüfen
 /* Werte für die Ortsschilder: Stundenreihen aller Orte (eine Abfrage, 13 Stunden, bei Bedarf), Regen aus dem Radarbild */
 let cityNow=null,cityH=null,cityHB=false,cityHF=0,cityTxt='',cityG=0;
 async function cityHLoad(){if(cityHB||Date.now()-cityHF<120e3)return;cityHB=true;
@@ -2661,7 +2661,7 @@ const HP=[
   <p><b>Tippe auf einen Tag oder eine Stunde</b> – die Werte stehen darüber, <b>mehr ▾</b> zeigt alle.</p>
   <p>${IC.rot} <b>Tipp: Handy quer drehen.</b> Dann wird das Diagramm breiter und viel besser lesbar.</p>`,
  ()=>`<h2 id="hpt">Die Live-Karte</h2>
-  <p>Der Reiter <b>Live</b> zeigt zuerst ${NEU?'die Gegend um deinen Ort':'einen weiten Umkreis um deinen Ort'}. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
+  <p>Der Reiter <b>Live</b> zeigt zuerst die Gegend um deinen Ort. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
   <p><b>Mehr Karte:</b> Der Pfeil <b>⌄</b> klappt die Leiste weg, ein Tipp auf das kleine Schild holt sie zurück.</p>
   <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Ort <b>antippen</b> zeigt die Werte genau dort. Rechts springt die <b>Stecknadel</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
   <p>Der rote Punkt ist dein Ort. <b>Tippst du woanders hin</b>, bekommst du die Vorhersage für genau dort.</p>`,
@@ -2763,8 +2763,6 @@ document.addEventListener('visibilitychange',wake);
 addEventListener('pagehide',()=>{if(!hidAt)hidAt=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)wake()});
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
-// neues Logo (Vorschlag „Nebelloch“: Tal voller Nebel, darüber die Sonne) – erst auf der Testseite; App-Symbole folgen mit der Übernahme
-if(NEU){$('#logo').src='icon-neu.svg';const li=document.querySelector('link[rel=icon][type="image/svg+xml"]');if(li)li.href='icon-neu.svg'}
 if(INFO){$('#tabs').classList.add('t7');setTimeout(newsLoad,2500);try{localStorage.removeItem('w16_idee')}catch(e){}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

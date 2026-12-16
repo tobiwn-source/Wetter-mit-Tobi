@@ -1,9 +1,9 @@
 {
   "hinweis": "Neues in der App – neueste Meldung zuerst. d = Tag, t = Überschrift, x = Text; \"test\": 1 = erst auf der Testseite zu sehen.",
   "neu": [
-    {"d": "2026-12-16", "test": 1, "t": "Neues Logo", "x": "Statt der Sonne zeigt das Logo jetzt das Nebelloch: ein Tal voller Nebel, darüber die Sonne."},
-    {"d": "2026-12-16", "test": 1, "t": "Luftfeuchtigkeit", "x": "Unter „mehr“ steht jetzt die Luftfeuchtigkeit: für eine gewählte Stunde in Prozent, für den ganzen Tag als Spanne."},
-    {"d": "2026-12-16", "test": 1, "t": "Live-Karte startet bei dir", "x": "Die Live-Karte öffnet jetzt gleich mit der Gegend um deinen Ort statt mit Europa. Die Kugel zeigt weiter die ganze Welt, „Weiter Umkreis“ ganz Europa."},
+    {"d": "2026-12-16", "t": "Neues Logo", "x": "Statt der Sonne zeigt das Logo jetzt das Nebelloch: ein Tal voller Nebel, darüber die Sonne."},
+    {"d": "2026-12-16", "t": "Luftfeuchtigkeit", "x": "Unter „mehr“ steht jetzt die Luftfeuchtigkeit: für eine gewählte Stunde in Prozent, für den ganzen Tag als Spanne."},
+    {"d": "2026-12-16", "t": "Live-Karte startet bei dir", "x": "Die Live-Karte öffnet jetzt gleich mit der Gegend um deinen Ort statt mit Europa. Die Kugel zeigt weiter die ganze Welt, „Weiter Umkreis“ ganz Europa."},
     {"d": "2026-12-16", "t": "Keine leeren Tage mehr ohne Hinweis", "x": "Reichten die Stundenwerte nicht bis übermorgen, zeigten „Morgen“ und „Übermorgen“ nur „Keine Daten“. Jetzt erkennt die App das, sagt es in der Fußzeile, holt die Werte gleich neu und zeigt bis dahin die Tageswerte. Ein Tipp auf „Stand …“ unten zeigt die letzten Abrufe."},
     {"d": "2026-12-09", "t": "Handy quer: nichts mehr übereinander", "x": "Bei quer gehaltenem Handy lag der Knopf „Legende“ unter „Schnee cm“, und rechts am Diagramm stieß „km/h“ an „mm / min“. Beides steht jetzt sauber auseinander."},
     {"d": "2026-12-09", "t": "Start immer bei „Heute“", "x": "Wenn du die App wieder öffnest, landest du jetzt immer auf dem Reiter „Heute“ – auch wenn du vorher in einem anderen Reiter warst."},
