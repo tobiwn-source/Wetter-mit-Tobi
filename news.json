@@ -1,6 +1,7 @@
 {
   "hinweis": "Neues in der App – neueste Meldung zuerst. d = Tag, t = Überschrift, x = Text; \"test\": 1 = erst auf der Testseite zu sehen.",
   "neu": [
+    {"d": "2026-12-16", "t": "Neues Symbol: App einmal neu ablegen", "x": "Hast du die App schon länger auf dem Startbildschirm? Dann lösche sie einmal (Symbol lange drücken → „Deinstallieren“) und lege sie neu ab: in Chrome Menü ⋮ → „Installieren und Verknüpfung erstellen“. Erst dann kommt das neue Symbol, und die Adressleiste oben verschwindet. Orte und Einstellungen bleiben erhalten."},
     {"d": "2026-12-16", "t": "Neues Logo", "x": "Statt der Sonne zeigt das Logo jetzt das Nebelloch: ein Tal voller Nebel, darüber die Sonne."},
     {"d": "2026-12-16", "t": "Luftfeuchtigkeit", "x": "Unter „mehr“ steht jetzt die Luftfeuchtigkeit: für eine gewählte Stunde in Prozent, für den ganzen Tag als Spanne."},
     {"d": "2026-12-16", "t": "Live-Karte startet bei dir", "x": "Die Live-Karte öffnet jetzt gleich mit der Gegend um deinen Ort statt mit Europa. Die Kugel zeigt weiter die ganze Welt, „Weiter Umkreis“ ganz Europa."},

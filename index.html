@@ -135,6 +135,9 @@ html #svg,html #syr{touch-action:pan-y pinch-zoom}html.zm #svg,html.zm #syr{touc
 .gpin .pv::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}.gpin .pv:empty{display:none}
 .gpin i{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--sun);border:2px solid #14202e;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .wb{flex:none;display:flex;align-items:center;gap:8px;margin:6px 10px 0;min-height:34px;padding:3px 10px;border-radius:10px;background:var(--wc,#ffe14d);color:var(--wk,#111);font-size:13.5px;line-height:1.25;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wb[hidden]{display:none}
+.ah{flex:none;display:flex;align-items:center;gap:8px;margin:6px 10px 0;padding:5px 6px 5px 10px;border-radius:10px;background:var(--chip);color:var(--ink);font-size:13px;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.18)}.ah[hidden]{display:none}
+.ah span{flex:1;min-width:0}.ah img{flex:none}.ah .lnk{flex:none;font-weight:600;white-space:nowrap}.ahx{flex:none;min-width:34px;min-height:34px;padding:0;border-radius:50%;background:none;color:var(--mut);font-size:16px}
+@media (max-height:500px){.ah{margin-top:3px;padding:2px 6px 2px 10px;font-size:12px}.ah img{display:none}}
 .wb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wb b{font-weight:700}.wb i{font-style:normal;font-size:18px;opacity:.7}
 .rch{display:flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:3px 10px;border-radius:9px;font-size:13px;font-weight:600;background:var(--wc,var(--bg));color:var(--wk,var(--ink));box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rch[hidden]{display:none}
 .gwc{background:#1b2333;color:#ffd84a}
@@ -246,7 +249,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .hpb h2{margin:0 0 8px;font-size:20px;line-height:1.2}.hpb p{margin:7px 0;font-size:15px;line-height:1.45}.hpb ul{margin:7px 0;padding-left:20px;font-size:15px;line-height:1.5}.hpb li{margin:3px 0}
 .hpb details{font-size:14px;margin:6px 0}.hpb summary{cursor:pointer;color:var(--mut)}
 .hpb .ic{display:inline-block;vertical-align:-3px}.hpb .lgd{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:15px;margin:8px 0}.hpb .lgd i{display:block;width:34px;height:6px;border-radius:3px}
-.hpn{display:flex;align-items:center;gap:8px;margin-top:12px}.hpb ul.lgp{font-size:13px;line-height:1.45;padding-left:16px}#st{cursor:pointer}.hpd{flex:1;display:flex;gap:7px;justify-content:center}
+.hpn{display:flex;align-items:center;gap:8px;margin-top:12px}.hpb p.ahh{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:14px}.hpb ul.lgp{font-size:13px;line-height:1.45;padding-left:16px}#st{cursor:pointer}.hpd{flex:1;display:flex;gap:7px;justify-content:center}
 .hpd button{min-height:0;width:22px;height:22px;padding:0;background:none;display:flex;align-items:center;justify-content:center}.hpd button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--grid)}.hpd button.on::before{background:#2a6db5}
 button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 2px;font-weight:600}
 #hb{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:15px;background:var(--chip);color:var(--ink)}
@@ -307,6 +310,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 </div>
 <div id="load" hidden><span id="lt">Lade Wetterdaten …</span></div>
 <button type="button" class="wb" id="wb" hidden></button>
+<div class="ah" id="ah" role="note" hidden><img src="icon.svg" alt="" width="22" height="22"><span><b>Neues Symbol:</b> Hast du die App auf dem Startbildschirm? Einmal löschen und neu ablegen – dann kommt das neue Symbol, und die Adressleiste oben verschwindet.</span><button type="button" class="lnk" id="ahs">So geht’s</button><button type="button" class="ahx" id="ahx" aria-label="Hinweis schließen">✕</button></div>
 <div id="sum" aria-live="polite" hidden></div>
 <main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="Wetterdiagramm – mit den Pfeiltasten einen Tag oder eine Stunde wählen"></svg></div>
 <div id="rad" class="off"><div id="map"></div>
@@ -2645,7 +2649,8 @@ function instHTML(){
   const mine=ios?[I]:sam?[S]:and?(ffx?[F]:[A]):ffx?[F]:[P],rest=[A,S,I,P,F].filter(x=>!mine.includes(x));
   let h='<h2 id="hpt">Als App ablegen</h2>';
   if(isApp())h+='<p>✓ Du nutzt die App bereits vom Startbildschirm – hier ist nichts mehr zu tun.</p>';
-  else h+=`<p>So liegt die Sonne <img src="icon.svg" alt="" width="20" height="20" style="vertical-align:-4px"> wie jede andere App auf deinem Startbildschirm – kostenlos, ohne App-Store, ohne Anmeldung:</p>
+  else h+=`<p>So liegt das Nebelloch <img src="icon.svg" alt="" width="20" height="20" style="vertical-align:-4px"> wie jede andere App auf deinem Startbildschirm – kostenlos, ohne App-Store, ohne Anmeldung:</p>
+    <p class="ahh"><b>Schon früher abgelegt?</b> Dann die alte App einmal löschen (Symbol lange drücken → <b>„Deinstallieren“</b> bzw. „Entfernen“) und so neu ablegen, wie unten beschrieben. Erst dann kommt das neue Symbol, und die Adressleiste oben verschwindet. Deine Orte und Einstellungen bleiben erhalten.</p>
     <button id="hpi"${instEv?'':' hidden'}>⬇ Jetzt installieren</button><ul>${mine.join('')}</ul><details><summary>Anleitung für andere Geräte</summary><ul>${rest.join('')}</ul></details>`;
   h+=`<p><b>Lieber nur merken?</b> Dann speichere die Seite als Lesezeichen: ${ios?`<b>Teilen</b> ${IC.share} → <b>„Lesezeichen hinzufügen“</b>`:and?'Menü <b>⋮</b> → den <b>Stern ☆</b> antippen':'<b>Strg + D</b> drücken (Mac: ⌘ + D)'}.</p>`;
   return h}
@@ -2746,6 +2751,15 @@ function cntShow(){$('#mnc').textContent=typeof hits==='number'?`${hits.toLocale
 async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return;let seen=false;try{seen=!!sessionStorage.getItem('w16_hit')}catch(e){}
   try{const j=await getJSON(CNT+(seen?'get/':'hit/')+CKEY,7000);if(typeof j.value!=='number')return;hits=j.value;sv('hits',hits);try{sessionStorage.setItem('w16_hit','1')}catch(e){}cntShow()}catch(e){}}
 
+/* ---------- Hinweis „neu ablegen“ (16.12.2026: neues Symbol) ----------
+   Die alte App auf dem Startbildschirm wurde unter der früheren Adresse angelegt: Chrome zeigt darin oben die Adressleiste, und das Symbol bleibt die Sonne.
+   Abhilfe nur durch Löschen und neu Ablegen. Das Schild sehen nur, die die App schon vor dem 16.12.2026 benutzt haben (erkennbar an gespeicherten Daten),
+   am Handy, nicht in der richtig installierten App, bis Ende Februar 2027 – „✕“ blendet es für immer aus. */
+{let seit=ld('seit',null);if(seit==null){seit=ld('tut',0)||ld('data',null)||ld('loc',null)?0:Date.now();sv('seit',seit)}
+ const zeig=(!navigator.webdriver||window.__ah)&&!isApp()&&seit<Date.parse('2026-12-16T08:00:00Z')&&!ld('ahx',0)&&Date.now()<Date.parse('2027-03-01T00:00:00Z')&&matchMedia('(pointer:coarse)').matches;
+ if(zeig)$('#ah').hidden=false;
+ $('#ahx').onclick=()=>{$('#ah').hidden=true;sv('ahx',1);draw()};
+ $('#ahs').onclick=()=>help(HP.length-1)}
 /* ---------- Start: letzte Daten sofort zeigen, dann im Hintergrund auffrischen ---------- */
 {const c=ld('data',null),k=lkey(loc);
  if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);atD=c.tsD||c.ts;atH=c.tsH||c.ts;teil=c.ts-atH>10*60e3?'h':c.ts-atD>10*60e3?'d':'';const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0;if(!teil&&hCov(H)<3)teil='h'}
