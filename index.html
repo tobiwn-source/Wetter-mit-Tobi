@@ -246,7 +246,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 .hpb h2{margin:0 0 8px;font-size:20px;line-height:1.2}.hpb p{margin:7px 0;font-size:15px;line-height:1.45}.hpb ul{margin:7px 0;padding-left:20px;font-size:15px;line-height:1.5}.hpb li{margin:3px 0}
 .hpb details{font-size:14px;margin:6px 0}.hpb summary{cursor:pointer;color:var(--mut)}
 .hpb .ic{display:inline-block;vertical-align:-3px}.hpb .lgd{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:15px;margin:8px 0}.hpb .lgd i{display:block;width:34px;height:6px;border-radius:3px}
-.hpn{display:flex;align-items:center;gap:8px;margin-top:12px}.hpd{flex:1;display:flex;gap:7px;justify-content:center}
+.hpn{display:flex;align-items:center;gap:8px;margin-top:12px}.hpb ul.lgp{font-size:13px;line-height:1.45;padding-left:16px}#st{cursor:pointer}.hpd{flex:1;display:flex;gap:7px;justify-content:center}
 .hpd button{min-height:0;width:22px;height:22px;padding:0;background:none;display:flex;align-items:center;justify-content:center}.hpd button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--grid)}.hpd button.on::before{background:#2a6db5}
 button.sec{background:var(--chip);color:var(--ink)}#hpi{width:100%;margin:6px 0 2px;font-weight:600}
 #hb{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:15px;background:var(--chip);color:var(--ink)}
@@ -435,9 +435,9 @@ let busy=false,fail=false,failTmp=false,reqId=0,nextTry=0,backoff=0,sel16=0,selH
 let atD=0,atH=0,teil='';   // wann Tages- und Stundenwerte zuletzt wirklich ankamen · teil: was beim letzten Laden fehlte ('h' Stundenwerte, 'd' Tageswerte, '' nichts)
 
 /* ---------- Daten holen ---------- */
-async function getJSON(url,ms=12000){
+async function getJSON(url,ms=12000){   // am Browser-Speicher vorbei (cache: 'no-store'): nie eine gespeicherte, alte Antwort
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{signal:c.signal});let j=null;try{j=await r.json()}catch(e){}
+  try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}
     if(!r.ok||!j||j.error){const e=new Error(j&&j.reason||'Fehler '+r.status);e.api=true;e.status=r.status;e.tmp=r.status===429||r.status>=500;throw e}
     return j}
   finally{clearTimeout(t)}}
@@ -580,23 +580,25 @@ function chkEinfach(){const c=chk&&chk[TESTP?'test':'haupt'],t=chk&&Date.parse(c
 async function refresh(){
   if(busy)return;const id=++reqId,l=loc;busy=true;status();
   $('#lt').textContent=`Lade Wetterdaten für ${l.name} …`;$('#load').hidden=!!(days.length||hours.length);
-  let okD=false,okH=false,tmp=false;const part=()=>{$('#load').hidden=true;chips();compute();render()},bad=e=>{if(e&&e.tmp)tmp=true};
+  let okD=false,okH=false,tmp=false,err='';const part=()=>{$('#load').hidden=true;chips();compute();render()},bad=e=>{if(e&&e.tmp)tmp=true;if(!err)err=errTxt(e)};
   // Notbetrieb verlangt (Check, Rechenfehler, Probe): nur die kleine Abfrage. Geht auch die nicht, weiter mit der vollen.
   const not=NOTB?(einfach==='rechnen'?'rechnen':chkEinfach()?'check':PROBE?'probe':''):'';
-  if(not)try{const v=await fetchEinfach(l);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach=not;busy=false;fail=false;failTmp=false;teil='';backoff=0;nextTry=0;loadedAt=new Date();part();return}
+  if(not)try{const v=await fetchEinfach(l);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach=not;busy=false;fail=false;failTmp=false;teil='';backoff=0;nextTry=0;loadedAt=new Date();logLoad({x:not,c:hCov(H)});part();return}
     catch(e){if(id!==reqId)return}
   const pD=fetchDaily(l).then(v=>{if(id!==reqId)return;raw=v;okD=true;atD=Date.now();part()},bad);
   const pH=coverage(l).then(c=>fetchHourly(l,c).catch(e=>{if(!e.api||e.tmp)throw e;return coverage(l,true).then(c2=>fetchHourly(l,c2))}))
-    .then(v=>{if(id!==reqId)return;H=v;okH=true;atH=Date.now();part()},bad);
+    // reichen die neuen Stundenwerte nicht bis übermorgen, gelten sie nicht als frisch (Hinweis, bald neuer Versuch); vollständigere ältere bleiben dann stehen
+    .then(v=>{if(id!==reqId)return;const nv=hCov(v);if(nv<3){if(!err)err=`Stundenwerte nur für ${nv} Tag${nv===1?'':'e'}`;if(hCov(H)>nv)return;H=v;atH=0;part();return}H=v;okH=true;atH=Date.now();part()},bad);
   await Promise.all([pD,pH]);if(id!==reqId)return;
   busy=false;fail=!(okD||okH);failTmp=fail&&tmp;teil=fail?'':!okH?'h':!okD?'d':'';
+  logLoad({d:okD?1:0,h:okH?1:0,c:hCov(H),f:fail?1:0,e:err});
   // nach einem Fehlschlag in wachsenden Abständen erneut (überlasteter Dienst: früher, das Limit gilt je Minute).
   // Kam nur ein Teil an (etwa Tageswerte ja, Stundenwerte nein), gilt das nicht als frisch: Hinweis in der Fußzeile und bald ein neuer Versuch –
   // sonst blieben alte Stundenwerte bis zu 20 Minuten unbemerkt stehen (vom Vortag: „Übermorgen“ leer).
   if(fail||teil){backoff=Math.min(15,(backoff||1)*2);nextTry=Date.now()+backoff*(tmp?30e3:teil?15e3:60e3);setTimeout(wake,nextTry-Date.now()+500)}
   else{backoff=0;nextTry=0}
   // gar nichts kam an, das Netz ist aber da: Notbetrieb mit der kleinen Abfrage (die volle wird nach nextTry wieder versucht)
-  if(NOTB&&fail&&navigator.onLine!==false)try{const v=await fetchEinfach(l,0);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach='last';fail=false;failTmp=false;loadedAt=new Date();part();return}catch(e){if(id!==reqId)return}
+  if(NOTB&&fail&&navigator.onLine!==false)try{const v=await fetchEinfach(l,0);if(id!==reqId)return;raw=v.raw;H=v.H;atD=atH=Date.now();einfach='last';fail=false;failTmp=false;loadedAt=new Date();logLoad({x:'last',c:hCov(H)});part();return}catch(e){if(id!==reqId)return}
   if(!fail&&einfach!=='rechnen')einfach='';
   if(!fail){loadedAt=new Date();sv('data',{key:lkey(l),ts:+loadedAt,tsD:atD,tsH:atH,raw,H})}
   part();
@@ -612,7 +614,7 @@ function wake(){
   // wieder geöffnet: wie ein neuer Start – immer zurück zu „Heute“ (nur ein kurzer Blick woandershin, unter 5 s, lässt die Ansicht stehen; ebenso eine offene Hilfe-/Datenschutzseite).
   // Nach längerer Pause außerdem nachsehen, ob es eine neuere Fassung der App gibt
   if(hidAt){const away=Date.now()-hidAt;hidAt=0;if(away>5e3&&$('#hp').hidden&&view!=='h0')setView('h0');if(away>20*60e3)upd()}
-  if(!busy&&Date.now()>=nextTry&&(teil||einfach==='last'||!loadedAt||Date.now()-loadedAt>20*60e3))refresh();
+  if(!busy&&Date.now()>=nextTry&&(teil||einfach==='last'||!loadedAt||Date.now()-loadedAt>20*60e3||hCov(H)<3))refresh();
   else if(chkDiff())refresh();   // der stündliche Check hat umgeschaltet (in eine der beiden Richtungen)
   else if(view==='h0'||view==='d16'||view==='sun')draw();
   // Regenbilder alle 5 min auffrischen – nur solange die Karte zu sehen ist (spart Daten und Strom; beim Öffnen lädt sie ohnehin frisch) und nicht, während jemand an ihr schiebt
@@ -713,7 +715,9 @@ function computeH(){
     // Nebel: Anteil der Wetterdienste, die Nebel überhaupt melden können; Sicht als Mittelwert (Median) derer, die Nebel erwarten
     let fa=0,fb=0,fr=0;const fv=[];S.forEach((q,j)=>{const v=q.wc[i],w=q.Wf[i]*(it?IT[j]:1);if(v==null||!w||!FOGM.has(q.wm[i]))return;fb+=w;if(v===45||v===48){fa+=w;if(v===48)fr+=w;if(q.vi[i]!=null)fv.push(q.vi[i])}});
     o.fg=fb?fa/fb:0;o.fgr=fa?fr/fa:0;fv.sort((a,b)=>a-b);o.vi=fv.length?fv[fv.length>>1]:null;
-    o.sf=o.p!=null&&o.p>=.05?Math.max(0,Math.min(1,(o.sn||0)/.7/o.p)):0;hours.push(o)}
+    o.sf=o.p!=null&&o.p>=.05?Math.max(0,Math.min(1,(o.sn||0)/.7/o.p)):0;
+    // relative Luftfeuchtigkeit aus Temperatur und Taupunkt (Magnus-Formel, auf etwa 1 % genau) – braucht keine zusätzliche Abfrage
+    o.rh=o.t!=null&&o.td!=null?Math.max(1,Math.min(100,100*Math.exp(17.625*o.td/(243.04+o.td)-17.625*o.t/(243.04+o.t)))):null;hours.push(o)}
   hazards(hours);
   // Tageswerte für die 16-Tage-Ansicht aus den Stunden (nur vollständige Tage)
   const by={};hours.forEach((h,i)=>(by[h.date]=by[h.date]||[]).push(i));
@@ -778,6 +782,22 @@ function compute(){dataV++;
   finally{if(einfach){skill=sk;obs=ob}}}
 const today=()=>utcOff==null?null:new Date(Date.now()+utcOff*1000).toISOString().slice(0,10);
 const hDates=()=>{const t=today();return[...new Set(hours.map(h=>h.date))].filter(d=>!t||d>=t).slice(0,3)};
+// Datum heute + i am Ort (für Reiter und leere Tage, auch wenn die Stundenwerte fehlen)
+const dN=i=>{const t=today();return t?new Date(Date.parse(t)+i*864e5).toISOString().slice(0,10):null};
+/* Für wie viele Tage ab heute (heute, morgen, übermorgen → 3) gibt es Stundenwerte? Nach dem Datum am Ort laut diesen Daten; zählt jeden Tag,
+   an dem irgendein Modell eine Temperatur liefert. Anlass 12.12.2026: „Morgen“ und „Übermorgen“ leer, ohne Warnung. */
+const hCov=X=>{if(!X||!X.m||X.off==null)return 0;const t=new Date(Date.now()+X.off*1000).toISOString().slice(0,10),D=new Set();
+  for(const id in X.m){const m=X.m[id];if(!m||m.err||!m.time||!m.t)continue;m.time.forEach((z,i)=>{if(m.t[i]!=null&&z.slice(0,10)>=t)D.add(z.slice(0,10))})}
+  return Math.min(3,D.size)};
+const errTxt=e=>!e?'':e.status?'Fehler '+e.status:e.name==='AbortError'?'Zeitüberschreitung':navigator.onLine===false?'offline':String(e.message||e).slice(0,60);
+/* Ladeprotokoll – bleibt auf dem Gerät, ohne Ort: die letzten 40 Abrufe. Antippen von „Stand …“ in der Fußzeile zeigt es (hilft, Aussetzer zu finden). */
+function logLoad(o){const L=ld('log',[]);L.push(Object.assign({t:Date.now()},o));sv('log',L.slice(-40))}
+function logOpen(){const el=$('#hp');if(el.hidden)hpBack=document.activeElement;hpMode='log';
+  const L=ld('log',[]).slice().reverse(),f=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1}. ${hm(d)}`};
+  el.innerHTML=`<div class="hpb"><h2 id="hpt">Ladeprotokoll</h2><p>Die letzten Abrufe der Wetterdaten auf diesem Gerät – hilft, Aussetzer zu finden. Es bleibt auf dem Gerät.</p><ul class="lgp">`
+    +(L.map(x=>`<li><b>${f(x.t)}</b> · `+(x.x?`vereinfachte Vorhersage (${esc(x.x)})`:x.f?'nichts geladen':`Tage ${x.d?'✓':'✗'} · Stunden ${x.h?'✓':'✗'}`)+` · ${x.c} von 3 Tagen`+(x.e?` · ${esc(x.e)}`:'')+'</li>').join('')||'<li>noch keine Einträge</li>')
+    +`</ul><div class="hpn"><span style="flex:1"></span><button data-h="x" id="hpn">Schließen</button></div></div>`;
+  el.hidden=false;$('#hpn').focus()}
 
 /* ---------- Oberfläche ---------- */
 function chips(){
@@ -787,7 +807,7 @@ function chips(){
     return`<button class="chip${on.has(m.id)?' on':''}${bad?' err':''}" data-id="${m.id}" aria-pressed="${on.has(m.id)}" title="${esc(tip)}">${esc(m.n)}</button>`}).join('');
 }
 function tabs(){
-  const ds=hDates(),sub=i=>{if(!ds[i])return'–';const d=new Date(ds[i]+'T12:00');return`<span class="l2">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}, </span>${d.getDate()}.${d.getMonth()+1}.`};
+  const ds=hDates();for(let i=0;i<3;i++)if(!ds[i])ds[i]=dN(i);const sub=i=>{if(!ds[i])return'–';const d=new Date(ds[i]+'T12:00');return`<span class="l2">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}, </span>${d.getDate()}.${d.getMonth()+1}.`};
   const tb=(v,l,s,sm)=>`<button class="tab${view===v?' on':''}" data-v="${v}"${view===v?' aria-current="page"':''}>${s?`<span class="l">${l}</span><span class="s">${s}</span>`:l}<small>${sm}</small></button>`;
   $('#tabs').innerHTML=tb('h0','Heute','',sub(0))+tb('h1','Morgen','',sub(1))+tb('h2','Übermorgen','Überm.',sub(2))+tb('radar','Live','','Radar · Welt')+tb('d16','16 Tage','','Überblick')+tb('sun','Tag/Nacht','','Sonne · Jahr')
     +(INFO?tb('news',view!=='news'&&newsNeu()?'<span class="dl">News<i class="dot" title="Neues"></i></span>':'News','','<span class="sbw">Verbesserungen</span><span class="sbn">Ideen</span>'):'');
@@ -826,12 +846,12 @@ function status(){
     const km=fine.length?`, bis ${f1(fine[0].km)} km fein`:'',full=!small()||(showMods&&view==='d16'),n=MODELS.filter(m=>raw[m.id]&&!raw[m.id].err).length;
     const det=(view==='d16'?`Tag 1–3 aus ${provN||'–'} Modellen${km} · danach ${n} globale`:`${provN||'–'} Modelle${km}`)+(skill&&skill.e?` · gewichtet nach Messwerten der DWD-Station ${skill.st}`+(SUNFIX&&skill.sun&&skill.sun.st&&skill.sun.st!==skill.st?` (Sonne: ${skill.sun.st})`:'')+(TALN&&skill.sun&&skill.sun.tal?` · Talnebel nach der Sicht in ${skill.sun.tal.st}`:''):'')
       +(view==='h0'&&hday[today()]&&hday[today()].sunM!=null?` · Sonne bis ${hday[today()].sunM} Uhr gemessen`:'');
-    if(loadedAt)s='Stand '+hm(loadedAt)+' · ';
-    // nur ein Teil kam an: sagen, von wann die gezeigten Werte sind
+    // von wann die gezeigten Werte sind – mit „gestern“ oder Datum, wenn nicht von heute
     const tv=view==='d16'?(teil==='d'?atD:0):(teil==='h'?atH:0),alt=t=>{const d=new Date(t),g=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(g===1?'gestern ':g>1?d.getDate()+'.'+(d.getMonth()+1)+'. ':'')+hm(d)};
+    if(loadedAt)s='Stand '+alt(+loadedAt)+' · ';
     const tn=teil&&((view==='d16')===(teil==='d'))?' · ⚠ '+(teil==='d'?'Tageswerte':'Stundenwerte')+(tv?' noch von '+alt(tv):' fehlen')+(busy?'':', neuer Versuch gleich'):'';
     s+=einfach?`⚠ vereinfachte Vorhersage (ein Modell) – ${EINFT[einfach]||''}`:full?det:`${provN||n||'–'} Modelle`;
-    s+=tn;if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':' · ⚠ keine Verbindung';
+    s+=tn;if(busy)s+=' · aktualisiere …';else if(fail)s+=failTmp?' · ⚠ Wetterdienst überlastet, neuer Versuch gleich':navigator.onLine===false?' · ⚠ keine Internetverbindung':' · ⚠ Wetterdienst nicht erreichbar, neuer Versuch gleich';
     tip=(einfach?'Notbetrieb: nur das Standardmodell des Wetterdienstes, ohne Gewichte und Messwerte. ':'')+det+(fine.length?' · feinste Modelle an diesem Ort: '+fine.map(c=>c.l).join(', '):'');
   }
   $('#st').textContent=s;$('#st').title=tip;
@@ -864,11 +884,14 @@ function band(rows,lo,hi,cx,ty,c){
   if(!a.length)return'';return`<path d="${path(a)} L${b[0][0]},${b[0][1]} ${path(b).replace(/^M[^C]*/,'')} Z" fill="${c}" opacity=".16"/>`}
 const svg=$('#svg');let geo=null;
 function draw(){if(view==='sun'){drawSun();return}if(view==='radar'){mapSize();return}if(infoV())return;view==='d16'?draw16():drawH(+view[1])}
-function blank(W,Hh){geo=null;$('#sum').hidden=true;
-  const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':'Keine Verbindung')+' – neuer Versuch gleich'
-    :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte':'Die Stundenwerte')+' ließen sich gerade nicht laden – neuer Versuch gleich'
-    :rechErr?'Störung in der Vorhersage – wir sind dran':'Keine Daten';
-  svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`}
+function blank(W,Hh,dt){geo=null;$('#sum').hidden=true;
+  const wt=dt?new Date(dt+'T12:00').toLocaleDateString('de-DE',{weekday:'long'}):'',tg=dt&&view!=='d16'&&days.find(d=>d.t===dt&&d.tmax!=null);
+  const t=busy?'Lade Wetterdaten …':fail?(failTmp?'Der Wetterdienst ist gerade überlastet':navigator.onLine===false?'Keine Internetverbindung':'Der Wetterdienst ist gerade nicht erreichbar')+' – neuer Versuch gleich'
+    :teil&&((view==='d16')===(teil==='d'))?(teil==='d'?'Die Tageswerte ließen sich':(wt?'Die Stundenwerte für '+wt:'Die Stundenwerte')+' ließen sich')+' gerade nicht laden – neuer Versuch gleich'
+    :rechErr?'Störung in der Vorhersage – wir sind dran':wt?'Für '+wt+' fehlen noch die Stundenwerte – neuer Versuch gleich':'Keine Daten';
+  // gibt es für den Tag schon die Tageswerte (16-Tage-Abfrage), stehen sie darunter
+  const t2=tg?`Tageswerte: ${r0(tg.tmax)}° / ${r0(tg.tmin)}°`+(tg.pr!=null?` · ${f1(tg.pr)} mm`:'')+(tg.sun!=null?` · Sonne ${sunT(tg.sun)}`:''):'';
+  svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`+(t2?`<text x="${W/2}" y="${Hh/2+24}" text-anchor="middle" style="font-size:13px;fill:var(--mut)">${esc(t2)}</text>`:'')}
 /* ---------- Sonne: wann es hell und dunkel wird ---------- */
 /* Sonnenstand nach den NOAA-Formeln (auf etwa eine Minute genau). Liefert für einen Kalendertag am Ort die Zeitpunkte
    als ms seit 1970: Sonnenhöchststand, Auf-/Untergang und die Dämmerungen (bürgerlich −6°, nautisch −12°, astronomisch −18°).
@@ -1254,7 +1277,7 @@ function draw16(){
 function drawH(k){
   let W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
   const date=hDates()[k],hs=date?hours.filter(h=>h.date===date):[];
-  if(!hs.length){blank(W,Hh);return}
+  if(!hs.length){blank(W,Hh,dN(k));return}
   if(selH>=hs.length)selH=-1;
   const dd0=hday[date],sunD=dd0&&dd0.sun!=null?dd0.sun:hs.some(h=>h.s!=null)?hs.reduce((a,h)=>a+(h.s||0),0)/60:null,
     sunKv=v=>kv('Sonne',`<b style="color:var(--sunt)">${v}</b>`),isDay=h=>{const A=astro[date];return!A||A.sr==null||h.h+.5>A.sr&&h.h+.5<A.ss};
@@ -1262,7 +1285,7 @@ function drawH(k){
   // Kopfzeile: gewählte Stunde (roter Schieber) oder ganzer Tag; „↩ Tag“ setzt den Schieber zurück
   const hd=i=>{if(i>=0){const h=hs[i];
       const top=`<b>${cmp()?'':dS+', '}${h.h} Uhr</b><button class="lnk sm" data-x aria-label="Schieber zurücksetzen – ganzer Tag">↩ Tag</button>`+sxB()+kv('Temperatur',`<b style="color:var(--max)">${f1(h.t)}°</b>`,'Temp.')
-        +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`):'')
+        +(sumX?kv('gefühlt',`<b style="color:var(--feel)">${r0(h.a)}°</b>`)+(NEU&&h.rh!=null?kv('Luftfeuchte',`<b>${r0(h.rh)} %</b>`,'Feuchte'):''):'')
         +(h.sn>=.05?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(h.sn)}</b>`)+(h.p-h.sn/.7>=.05?kv('Regen',`<b>${f1(h.p-h.sn/.7)} mm</b>`):''):kv('Regen',`<b>${f1(h.p)} mm</b>`))+sdKv(h.sd)
         +(h.s!=null&&(isDay(h)||h.s>=1)?(h.sM?kv('Sonne gemessen',`<b style="color:var(--sunt)">${r0(h.s)} min</b>`,'Sonne gem.'):sunKv(r0(h.s)+' min')):'')
         +(h.ice>=2||sumX&&h.ice?kv('Glätte',`<b style="color:var(--ice)">${iceTxt(h)}</b>`):'')+(h.heat?kv('Hitze',`<b style="color:var(--heat)">${h.heat>1?'extreme':'starke'} Wärmebelastung</b>`):'')
@@ -1276,6 +1299,7 @@ function drawH(k){
     return `<b>${cmp()?dS:esc(dt0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>`+sxB()
       +kv('Temperatur',`<b style="color:var(--max)">${r0(d?d.tmax:Math.max(...tv))}°</b> / <b style="color:var(--min)">${r0(d?d.tmin:Math.min(...tv))}°</b>`,'Temp.')
       +(sumX&&fa.length?kv('gefühlt bis',`<b style="color:var(--feel)">${r0(Math.min(...fa))}°</b>`,'gefühlt'):'')
+      +(NEU&&sumX&&hs.some(h=>h.rh!=null)?(()=>{const v=hs.map(h=>h.rh).filter(x=>x!=null),a=r0(Math.min(...v)),b=r0(Math.max(...v));return kv('Luftfeuchte',`<b>${a===b?a:a+'–'+b} %</b>`,'Feuchte')})():'')
       +(snD>=.1?kv('Schnee',`<b style="color:var(--snowt)">${snTxt(snD)}</b>`)+(rpD>=.05?kv('Regen',`<b>${f1(rpD)} mm</b>`):''):kv('Regen',`<b>${f1(pD)} mm</b>`))+sdKv(Math.max(0,...hs.map(h=>h.sd||0)))
       +(sunD!=null?sunKv(sunT(sunD))+(sumX&&d&&d.sunM!=null?kv('davon gemessen',`<b>bis ${d.sunM} Uhr</b>`,'gemessen'):''):'')
       +(mi>=2||sumX&&mi?kv('Glätte',`<b style="color:var(--ice)">${mi===3?'Glatteis':mi===2?'Gefahr':'Reif möglich'}</b> ${hzRng(hs,h=>h.ice>=Math.min(mi,2))}`):'')
@@ -1411,7 +1435,9 @@ const ro=new ResizeObserver(()=>{if(innerWidth>innerHeight&&innerHeight<=500&&ld
    Wolken: Satelliten-Weltbild des DWD (3 km, alle 3 h), in weiße Wolken umgerechnet – nur so weit hinein, wie es scharf bleibt.
    Wind, Sonne, Nebel, Temperatur: siehe unten. Antippen wählt einen beliebigen Ort; die Vorhersage nimmt dann die feinsten Modelle, die es dort gibt. */
 const WMS='https://maps.dwd.de/geoserver/dwd/wms',GLU='lib/maplibre-gl-5.24.1/maplibre-gl',EOX='https://tiles.maps.eox.at/wmts/1.0.0/';
-const R_WIDE=1500,R_NEAR=10,Z_FAR=5.2;   // km: der weite Umkreis um den Ort, mit dem die Karte öffnet (etwa so groß wie Europa) · „nah heran“ · Zoomstufe, unter der die Karte als weit herausgezoomt gilt
+const R_WIDE=1500,R_NEAR=10,Z_FAR=5.2;   // km: der weite Umkreis um den Ort (etwa so groß wie Europa) · „nah heran“ · Zoomstufe, unter der die Karte als weit herausgezoomt gilt
+// Umkreis, mit dem die Karte öffnet: auf der Testseite gleich die Region um den Ort (Vorschlag: „auf den Standort statt auf die Welt“), sonst der weite Umkreis
+const R_HOME=NEU?75:R_WIDE;
 let map=null,mReady=false,marker=null,frames=[],fi=0,timer=null,framesAt=0,mapKey='',gen=0,ldT=0,ldD=0,ldHide,rTouch=0,rOpen=0,pendRv=null,mapErr='',glP=null,protoOn=false;
 let warnTm=0,warnWait=false;   // Reiter Warnung: „Warnkarte lädt …“, bis die Kacheln da sind
 function warnChk(){if(warnWait&&rLay==='warn'&&view==='radar')windNow()}
@@ -1438,7 +1464,7 @@ const here=()=>loc.place||(loc.gps?'dir':loc.name);
 /* Ausschnitt setzen: Kreis mit diesem Halbmesser (km) um den Ort – er liegt im freien Teil der Karte über der Bedienleiste */
 function around(km,ms){if(!map)return;const dy=km/111.32,dx=Math.min(170,km/(111.32*Math.max(.15,Math.cos(loc.lat*Math.PI/180))));stop();
   map.fitBounds([[loc.lon-dx,Math.max(-80,loc.lat-dy)],[loc.lon+dx,Math.min(80,loc.lat+dy)]],{padding:{top:14,left:14,right:14,bottom:$('.rb').offsetHeight+18},maxZoom:13,duration:ms||0})}
-const goHome=ms=>around(R_WIDE,ms),goNear=ms=>around(R_NEAR,ms);
+const goHome=ms=>around(R_HOME,ms),goWide=ms=>around(R_WIDE,ms),goNear=ms=>around(R_NEAR,ms);
 let nearNext=false;   // der nächste Ortswechsel zoomt gleich nah heran (Standort-Knopf)
 /* Zeichenfläche nur neu anlegen, wenn sich die Größe wirklich geändert hat (das Neuanlegen kostet Zeit und Strom) */
 let mapWH='';
@@ -1881,12 +1907,13 @@ async function dryHint(){const el=$('#rh');if(view!=='radar'||rLay!=='rain'||!ma
   if(g!==gen||view!=='radar'||rLay!=='rain'||frames[fi]!==f){if(view!=='radar'||rLay!=='rain')el.hidden=true;return}
   if(sh==null||sh>=.004||map.getZoom()<Z_FAR){el.hidden=true;return}
   el.innerHTML=`<span>☂ Bei ${esc(here())} gerade kein Regen</span><button class="lnk" data-eu>Weiter Umkreis</button>`;el.hidden=false}
-$('#rh').addEventListener('click',e=>{if(e.target.closest('[data-eu]')){rTouch=Date.now();goHome(1300)}});
+$('#rh').addEventListener('click',e=>{if(e.target.closest('[data-eu]')){rTouch=Date.now();goWide(1300)}});
 /* Zoom-Knöpfe: + / − sowie zwei Sprünge – die Stecknadel zoomt auf den Ort (10 km Umkreis), die Kugel zeigt die ganze Erde; ein zweiter Druck führt zurück zum weiten Umkreis */
 const isNear=()=>map.getZoom()>=8.3,isWorld=()=>map.getZoom()<1.9;
 function zBtns(){if(!map)return;const near=isNear(),world=isWorld(),zn=$('#zn'),zw=$('#zw');
-  zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?'Zurück zum weiten Umkreis':'Auf meinen Ort zoomen (10 km Umkreis)';zn.setAttribute('aria-label',zn.title);
-  zw.classList.toggle('on',world);zw.setAttribute('aria-pressed',world);zw.title=world?'Zurück zum weiten Umkreis':'Ganze Welt zeigen';zw.setAttribute('aria-label',zw.title)}
+  const zur=NEU?'Zurück zur Region':'Zurück zum weiten Umkreis';
+  zn.classList.toggle('on',near);zn.setAttribute('aria-pressed',near);zn.title=near?zur:'Auf meinen Ort zoomen (10 km Umkreis)';zn.setAttribute('aria-label',zn.title);
+  zw.classList.toggle('on',world);zw.setAttribute('aria-pressed',world);zw.title=world?zur:'Ganze Welt zeigen';zw.setAttribute('aria-label',zw.title)}
 $('#zi').onclick=()=>{if(map){rTouch=Date.now();map.easeTo({zoom:map.getZoom()+1,duration:250})}};
 $('#zo').onclick=()=>{if(map){rTouch=Date.now();map.easeTo({zoom:map.getZoom()-1,duration:250})}};
 $('#zn').onclick=()=>{if(!map)return;rTouch=Date.now();isNear()?goHome(1500):goNear(1500)};
@@ -2634,7 +2661,7 @@ const HP=[
   <p><b>Tippe auf einen Tag oder eine Stunde</b> – die Werte stehen darüber, <b>mehr ▾</b> zeigt alle.</p>
   <p>${IC.rot} <b>Tipp: Handy quer drehen.</b> Dann wird das Diagramm breiter und viel besser lesbar.</p>`,
  ()=>`<h2 id="hpt">Die Live-Karte</h2>
-  <p>Der Reiter <b>Live</b> zeigt zuerst einen weiten Umkreis um deinen Ort. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
+  <p>Der Reiter <b>Live</b> zeigt zuerst ${NEU?'die Gegend um deinen Ort':'einen weiten Umkreis um deinen Ort'}. In der Leiste unten wählst du <b>Regen, Wind, Sonne, Nebel</b> oder <b>Temperatur</b>; mit <b>▶</b> läuft der Verlauf ab – beim Regen bis zwei Stunden voraus, sonst zwölf Stunden.</p>
   <p><b>Mehr Karte:</b> Der Pfeil <b>⌄</b> klappt die Leiste weg, ein Tipp auf das kleine Schild holt sie zurück.</p>
   <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Ort <b>antippen</b> zeigt die Werte genau dort. Rechts springt die <b>Stecknadel</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
   <p>Der rote Punkt ist dein Ort. <b>Tippst du woanders hin</b>, bekommst du die Vorhersage für genau dort.</p>`,
@@ -2700,6 +2727,7 @@ const SHARE_TXT='Wetter mit Tobi – Stunde für Stunde, 16 Tage und eine Live-K
 function menu(open){const el=$('#mn'),b=$('#hb');if(open===undefined)open=el.hidden;el.hidden=$('#mnb').hidden=!open;b.setAttribute('aria-expanded',open);
   if(open){cntShow();const r=b.getBoundingClientRect();el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=(innerHeight-r.top+6)+'px';el.querySelector('button').focus()}}
 $('#hb').onclick=e=>{e.stopPropagation();menu()};
+$('#st').addEventListener('click',logOpen);
 $('#mnb').onclick=()=>menu(false);
 $('#mn').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;menu(false);const m=b.dataset.m;if(m==='app')help(HP.length-1);else if(m==='help')help(0);else if(m==='ds')dsOpen();else share()});
 /* Teilen: am Handy das Teilen-Menü des Geräts (WhatsApp, Nachrichten …), sonst ein kleines Fenster mit WhatsApp, E-Mail und „Link kopieren“ */
@@ -2720,7 +2748,7 @@ async function cnt(){if(location.protocol!=='https:'||navigator.webdriver)return
 
 /* ---------- Start: letzte Daten sofort zeigen, dann im Hintergrund auffrischen ---------- */
 {const c=ld('data',null),k=lkey(loc);
- if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);atD=c.tsD||c.ts;atH=c.tsH||c.ts;teil=c.ts-atH>10*60e3?'h':c.ts-atD>10*60e3?'d':'';const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0}
+ if(c&&c.key===k&&c.ts&&Date.now()-c.ts<48*3600e3)try{raw=c.raw&&typeof c.raw==='object'?c.raw:{};H=c.H&&typeof c.H==='object'?c.H:null;loadedAt=new Date(c.ts);atD=c.tsD||c.ts;atH=c.tsH||c.ts;teil=c.ts-atH>10*60e3?'h':c.ts-atD>10*60e3?'d':'';const s=ld('skill',null);if(s&&s.key===k&&s.e)skill=s;compute();if(!days.length&&!hours.length)throw 0;if(!teil&&hCov(H)<3)teil='h'}
    catch(e){raw={};H=null;days=[];hours=[];hday={};loadedAt=null;skill=null;atD=atH=0;teil=''}   // gespeicherte Daten unbrauchbar: neu laden
  chips();render();
  if(!loadedAt||Date.now()-loadedAt>10*60e3||teil)refresh();else{loadSkill(loc).then(ch=>{if(ch){chips();compute();render()}talNach(loc)},()=>{});if(!obs||obs.key!==k||Date.now()-obs.ts>20*60e3)loadObs(loc).then(ch=>{if(ch){compute();render()}},()=>{})}
