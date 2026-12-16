@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="nb" cx="42%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffc928"/><stop offset="1" stop-color="#f29a00"/></radialGradient>
+<clipPath id="nc"><path d="M0 22 C12 22 20 50 32 52 C44 50 52 20 64 18 L64 64 L0 64 Z"/></clipPath></defs>
+<circle cx="47" cy="14" r="8.5" fill="url(#nb)" stroke="#f29a00" stroke-width="1.2"/>
+<g stroke="#ffb400" stroke-width="3" stroke-linecap="round"><line x1="47" y1="1.5" x2="47" y2="3.5"/><line x1="59.5" y1="14" x2="61.5" y2="14"/><line x1="55.8" y1="5.2" x2="57.3" y2="3.7"/><line x1="38.2" y1="5.2" x2="36.7" y2="3.7"/></g>
+<path d="M0 22 C12 22 20 50 32 52 C44 50 52 20 64 18 L64 64 L0 64 Z" fill="#3c9a5c"/>
+<path d="M0 34 C12 34 20 58 32 60 C44 58 52 32 64 30 L64 64 L0 64 Z" fill="#2c7a47"/>
+<g fill="none" stroke-linecap="round"><line x1="9" y1="38" x2="55" y2="38" stroke="#eef3f8" stroke-width="5" opacity=".95"/>
+<line x1="15" y1="45.5" x2="49" y2="45.5" stroke="#eef3f8" stroke-width="5" opacity=".9"/><line x1="21" y1="53" x2="43" y2="53" stroke="#eef3f8" stroke-width="5" opacity=".85"/></g>
+</svg>

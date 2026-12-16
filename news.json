@@ -1,6 +1,7 @@
 {
   "hinweis": "Neues in der App – neueste Meldung zuerst. d = Tag, t = Überschrift, x = Text; \"test\": 1 = erst auf der Testseite zu sehen.",
   "neu": [
+    {"d": "2026-12-16", "test": 1, "t": "Neues Logo", "x": "Statt der Sonne zeigt das Logo jetzt das Nebelloch: ein Tal voller Nebel, darüber die Sonne."},
     {"d": "2026-12-16", "test": 1, "t": "Luftfeuchtigkeit", "x": "Unter „mehr“ steht jetzt die Luftfeuchtigkeit: für eine gewählte Stunde in Prozent, für den ganzen Tag als Spanne."},
     {"d": "2026-12-16", "test": 1, "t": "Live-Karte startet bei dir", "x": "Die Live-Karte öffnet jetzt gleich mit der Gegend um deinen Ort statt mit Europa. Die Kugel zeigt weiter die ganze Welt, „Weiter Umkreis“ ganz Europa."},
     {"d": "2026-12-16", "t": "Keine leeren Tage mehr ohne Hinweis", "x": "Reichten die Stundenwerte nicht bis übermorgen, zeigten „Morgen“ und „Übermorgen“ nur „Keine Daten“. Jetzt erkennt die App das, sagt es in der Fußzeile, holt die Werte gleich neu und zeigt bis dahin die Tageswerte. Ein Tipp auf „Stand …“ unten zeigt die letzten Abrufe."},

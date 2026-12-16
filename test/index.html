@@ -2765,6 +2765,8 @@ document.addEventListener('visibilitychange',wake);
 addEventListener('pagehide',()=>{if(!hidAt)hidAt=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)wake()});
 window.addEventListener('online',()=>{nextTry=0;wake()});
 setInterval(wake,60e3);
+// neues Logo (Vorschlag „Nebelloch“: Tal voller Nebel, darüber die Sonne) – erst auf der Testseite; App-Symbole folgen mit der Übernahme
+if(NEU){$('#logo').src='icon-neu.svg';const li=document.querySelector('link[rel=icon][type="image/svg+xml"]');if(li)li.href='icon-neu.svg'}
 if(INFO){$('#tabs').classList.add('t7');setTimeout(newsLoad,2500);try{localStorage.removeItem('w16_idee')}catch(e){}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
