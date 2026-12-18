@@ -161,15 +161,21 @@ def entscheide(vorher, jetzt):
     return 'vorbei' if war else ''
 
 
-def gh(*args, eingabe=None):
-    try:
-        r = subprocess.run(['gh', *args], input=eingabe, capture_output=True, text=True, timeout=60)
-        if r.returncode:
+def gh(*args, eingabe=None, versuche=3):
+    # GitHub vom Prüfrechner aus kurz nicht erreichbar? Bis zu dreimal versuchen (20 s Pause), dann aufgeben, ohne den Lauf scheitern zu lassen
+    for i in range(versuche):
+        try:
+            r = subprocess.run(['gh', *args], input=eingabe, capture_output=True, text=True, timeout=60)
+            if r.returncode == 0:
+                return r.stdout
             print('gh', ' '.join(args[:3]), '->', r.stderr.strip()[:300])
-        return r.stdout if r.returncode == 0 else None
-    except Exception as e:
-        print('gh nicht möglich:', e)
-        return None
+            if not any(w in r.stderr.lower() for w in ('connect', 'timeout', 'timed out', 'eof', '502', '503', '504')):
+                return None
+        except Exception as e:
+            print('gh nicht möglich:', e)
+        if i < versuche - 1:
+            time.sleep(20)
+    return None
 
 
 def melde(was, jetzt, zeit, lauf):

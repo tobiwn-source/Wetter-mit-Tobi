@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           sparse-checkout: .github/waechter
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Browser einrichten
@@ -48,6 +48,10 @@ jobs:
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/waechter/pruefe.py "$RUNNER_TEMP/status"
       - name: Ergebnis ablegen (Zweig „status“)
+        # Ist GitHub vom Prüfrechner aus kurz nicht erreichbar (18.12.2026: „Failed to connect to github.com“), bis zu viermal versuchen.
+        # Klappt es gar nicht, nur ein Hinweis statt Fehlschlag (sonst kommt eine E-Mail „All jobs have failed“, obwohl die Seiten in Ordnung sind):
+        # die App beachtet ohnehin nur Ergebnisse, die jünger als 3 Stunden sind, und der nächste Lauf legt ein frisches ab.
+        # Echte Störungen meldet der Schritt davor als Issue.
         env:
           TOKEN: ${{ github.token }}
         run: |
@@ -55,4 +59,8 @@ jobs:
           git init -q -b status
           git add status.json
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Check $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status
+          for i in 1 2 3 4; do
+            if git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status; then exit 0; fi
+            echo "Hochladen fehlgeschlagen (Versuch $i), neuer Versuch in 20 s"; sleep 20
+          done
+          echo "::warning::Ergebnis konnte nicht abgelegt werden (GitHub nicht erreichbar) – der nächste Lauf holt das nach"
