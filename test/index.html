@@ -94,6 +94,9 @@ svg .v{font-size:11px;font-weight:600}
 #svg{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 /* Mit zwei Fingern in die Diagramme zoomen – der Browser vergrößert die Seite. Solange vergrößert ist (Klasse zm), verschiebt ein Finger den Ausschnitt. */
 html #svg,html #syr{touch-action:pan-y pinch-zoom}html.zm #svg,html.zm #syr{touch-action:pan-x pan-y pinch-zoom}
+/* Griff über dem roten Schieber: auch vergrößert waagrecht ziehbar (dort verschiebt der Browser den Ausschnitt nicht) */
+.gripx{position:absolute;z-index:2;touch-action:pan-y pinch-zoom;cursor:ew-resize;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.gripx[hidden]{display:none}
+#svg .grip{pointer-events:none}
 .lnk.sm{position:relative;min-height:24px;padding:0 8px;font-size:12px;border-radius:12px}.lnk.sm::after{content:'';position:absolute;inset:-9px -5px}   /* klein gezeichnet, aber gut zu treffen */
 .o{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 /* Radar */
@@ -315,7 +318,7 @@ html.tp::after{content:'TEST';position:fixed;top:0;left:50%;transform:translateX
 <button type="button" class="wb" id="wb" hidden></button>
 <div class="ah" id="ah" role="note" hidden><img src="icon.svg?v=2" alt="" width="22" height="22"><span><b>Neues Symbol:</b> Hast du die App auf dem Startbildschirm? Einmal löschen und neu ablegen – dann kommt das neue Symbol, und die Adressleiste oben verschwindet.</span><button type="button" class="lnk" id="ahs">So geht’s</button><button type="button" class="ahx" id="ahx" aria-label="Hinweis schließen">✕</button></div>
 <div id="sum" aria-live="polite" hidden></div>
-<main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="Wetterdiagramm – mit den Pfeiltasten einen Tag oder eine Stunde wählen"></svg></div>
+<main class="wrap"><div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="Wetterdiagramm – mit den Pfeiltasten einen Tag oder eine Stunde wählen"></svg><div class="gripx" id="cgrip" hidden aria-hidden="true"></div></div>
 <div id="rad" class="off"><div id="map"></div>
   <div class="rz" role="group" aria-label="Zoom"><button id="zi" aria-label="Hineinzoomen" title="Hineinzoomen">+</button><button id="zo" aria-label="Herauszoomen" title="Herauszoomen">−</button>
     <button id="zn" aria-label="Auf den Ort zoomen (10 km)" title="Auf den Ort zoomen (10 km)"><svg viewBox="0 0 24 24"><path d="M12 21.500s-6.800-6.300-6.800-11.300a6.800 6.800 0 0 1 13.600 0c0 5-6.800 11.300-6.800 11.300z"/><circle cx="12" cy="10.200" r="2.500"/></svg></button>
@@ -898,7 +901,7 @@ function blank(W,Hh,dt){geo=null;$('#sum').hidden=true;
     :rechErr?'Störung in der Vorhersage – wir sind dran':wt?'Für '+wt+' fehlen noch die Stundenwerte – neuer Versuch gleich':'Keine Daten';
   // gibt es für den Tag schon die Tageswerte (16-Tage-Abfrage), stehen sie darunter
   const t2=tg?`Tageswerte: ${r0(tg.tmax)}° / ${r0(tg.tmin)}°`+(tg.pr!=null?` · ${f1(tg.pr)} mm`:'')+(tg.sun!=null?` · Sonne ${sunT(tg.sun)}`:''):'';
-  svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`+(t2?`<text x="${W/2}" y="${Hh/2+24}" text-anchor="middle" style="font-size:13px;fill:var(--mut)">${esc(t2)}</text>`:'')}
+  $('#cgrip').hidden=true;svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" style="font-size:14px">${esc(t)}</text>`+(t2?`<text x="${W/2}" y="${Hh/2+24}" text-anchor="middle" style="font-size:13px;fill:var(--mut)">${esc(t2)}</text>`:'')}
 /* ---------- Sonne: wann es hell und dunkel wird ---------- */
 /* Sonnenstand nach den NOAA-Formeln (auf etwa eine Minute genau). Liefert für einen Kalendertag am Ort die Zeitpunkte
    als ms seit 1970: Sonnenhöchststand, Auf-/Untergang und die Dämmerungen (bürgerlich −6°, nautisch −12°, astronomisch −18°).
@@ -983,7 +986,7 @@ function drawSun(){
   let W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=218;
   const N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,desk?el.clientWidth+'x'+el.clientHeight:W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
   // nur der Tag hat gewechselt: Karte des Tages neu füllen und den Schieber versetzen (das Jahresbild bleibt stehen – so lässt sich der Schieber flüssig ziehen)
-  if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${(sunG.x0+(si+.5)/N*(sunG.x1-sunG.x0)).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);return}
+  if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${(sunG.x0+(si+.5)/N*(sunG.x1-sunG.x0)).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);sunGrip();return}
   el.classList.toggle('dk',desk);
   const frame=g=>`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" ${desk?'preserveAspectRatio="none"':`viewBox="0 0 ${W} ${Hh}" width="100%"`} tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
     +'<div class="slg"><span>'+(desk?'gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder klicken · gestrichelt = heute · farbige Linien = Beginn der Jahreszeiten (Sonnenwenden, Tagundnachtgleichen)':'senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten')+'</span></div></section>';
@@ -1004,16 +1007,21 @@ function drawSun(){
   if(sy===Y){const tx=xx((Date.UTC(Y,M,D)-Date.UTC(Y,0,1))/864e5);g+=`<line x1="${tx}" x2="${tx}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-(desk?9:6)}" y2="${y1}" stroke="#e4002b" stroke-width="${desk?3.5:3}" stroke-linecap="round"/><circle cy="${y0-(desk?8:5)}" r="${desk?9.5:7.5}" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
   if(desk){const s_=$('#syr');s_.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s_.innerHTML=g}else el.innerHTML=frame(g);
-  sunG={key,W,x0,x1,N,sy,h:$('#sday').getBoundingClientRect().height};
+  sunG={key,W,x0,x1,N,sy,h:$('#sday').getBoundingClientRect().height};sunGrip();
 }
+// Griff über den roten Schieber im Jahresbild legen (liegt in #sun und rollt mit)
+function sunGrip(){const el=$('#sun'),ln=$('#sln');let g=$('#sgrip');if(!ln){if(g)g.hidden=true;return}
+  if(!g){g=document.createElement('div');g.id='sgrip';g.className='gripx';g.setAttribute('aria-hidden','true');el.appendChild(g)}
+  const b=el.getBoundingClientRect(),r=ln.getBoundingClientRect();
+  g.style.left=(r.left-b.left+el.scrollLeft)+'px';g.style.top=(r.top-b.top+el.scrollTop)+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';g.hidden=false}
 /* Tag wählen: Schieber im Jahresbild ziehen oder antippen, Knöpfe ‹ › für einzelne Tage, „Heute“ springt zurück */
 const sunSet=(y,m,d)=>{const x=new Date(Date.UTC(y,m,d));sunSel=[x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate()];drawSun()};
 const sunStep=n=>{const S=sunSel||sunToday();sunSet(S[0],S[1],S[2]+n)};
 const sunAt=e=>{const sv_=$('#syr');if(!sv_||!sunG)return;const r=sv_.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*sunG.W;sunSet(sunG.sy,0,1+Math.max(0,Math.min(sunG.N-1,Math.floor((x-sunG.x0)/(sunG.x1-sunG.x0)*sunG.N))))};
 $('#sun').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;if(d)sunStep(d);else{sunSel=null;drawSun()}});
-$('#sun').addEventListener('pointerdown',e=>{const sv_=e.target.closest('#syr');if(!sv_)return;sunDn={x:e.clientX,y:e.clientY,go:e.pointerType==='mouse',id:e.pointerId};try{sv_.setPointerCapture(e.pointerId)}catch(er){}if(sunDn.go){sunAt(e);e.preventDefault()}});
-$('#sun').addEventListener('pointermove',e=>{if(!sunDn||e.pointerId!==sunDn.id)return;if(!sunDn.go&&Math.abs(e.clientX-sunDn.x)>4){if(e.pointerType==='touch'&&zoomed()){sunDn=null;return}sunDn.go=true}if(sunDn.go)sunAt(e)});
-$('#sun').addEventListener('pointerup',e=>{if(sunDn&&e.pointerId===sunDn.id&&Math.abs(e.clientX-sunDn.x)<=4&&Math.abs(e.clientY-sunDn.y)<=8&&e.target.closest('#syr'))sunAt(e);sunDn=null});
+$('#sun').addEventListener('pointerdown',e=>{const sv_=e.target.closest('#syr,#sgrip');if(!sv_)return;sunDn={x:e.clientX,y:e.clientY,go:e.pointerType==='mouse',id:e.pointerId,grip:sv_.id==='sgrip'};try{sv_.setPointerCapture(e.pointerId)}catch(er){}if(sunDn.go){sunAt(e);e.preventDefault()}});
+$('#sun').addEventListener('pointermove',e=>{if(!sunDn||e.pointerId!==sunDn.id)return;if(!sunDn.go&&Math.abs(e.clientX-sunDn.x)>(sunDn.grip?2:4)){if(e.pointerType==='touch'&&zoomed()&&!sunDn.grip){sunDn=null;return}sunDn.go=true}if(sunDn.go)sunAt(e)});
+$('#sun').addEventListener('pointerup',e=>{if(sunDn&&e.pointerId===sunDn.id&&Math.abs(e.clientX-sunDn.x)<=4&&Math.abs(e.clientY-sunDn.y)<=8&&e.target.closest('#syr,#sgrip'))sunAt(e);sunDn=null});
 $('#sun').addEventListener('pointercancel',()=>{sunDn=null});
 $('#sun').addEventListener('touchmove',e=>{if(e.touches.length>1){sunDn=null;return}if(sunDn&&sunDn.go&&e.cancelable)e.preventDefault()},{passive:false});   // während des Ziehens rollt die Seite nicht mit
 $('#sun').addEventListener('keydown',e=>{if(!e.target.closest('#syr'))return;const n={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-30,PageUp:30}[e.key];
@@ -1277,8 +1285,9 @@ function draw16(){
   if(fl16)D.forEach((d,i)=>{const F=FL[i],I=[];if(F.ice)I.push(x=>icoIce(x,y1+39,4.3,F.ice>=2?'var(--ice)':'var(--mut)',1.7));if(F.ts>=.3)I.push(x=>icoBolt(x,y1+39,5));if(F.heat)I.push(x=>icoHeat(x,y1+39,5));
     const n=Math.min(I.length,cw>=26?2:1),x=cx(i);for(let k=0;k<n;k++)s+=I[k](x+(k-(n-1)/2)*11)});
   s+=`<circle cx="${sx}" cy="${yKn}" r="6.5" fill="#e4002b" stroke="#fff" stroke-width="2"/>`;
+  s+=`<rect class="grip" x="${sx-20}" y="${yKn-12}" width="40" height="${y1-yKn+14}" fill="none"/>`;   // Lage des Griffs
   geo={x0,cw,n:N};
-  svg.innerHTML=`<defs>${ICEP}<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="var(--mut)" stroke-width="1" opacity=".25"/></pattern></defs>`+s;
+  svg.innerHTML=`<defs>${ICEP}<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="var(--mut)" stroke-width="1" opacity=".25"/></pattern></defs>`+s;gripPos();
 }
 
 function drawH(k){
@@ -1409,24 +1418,33 @@ function drawH(k){
     if(tl[i])s+=`<circle cx="${x}" cy="${ty(h.t)}" r="2.5" fill="var(--max)"/><text class="v o" x="${x}" y="${ty(h.t)-8}" text-anchor="middle" style="fill:var(--max)">${r0(h.t)}°</text>`;
     if(h.h%hl===0)s+=`<text x="${x}" y="${y1+15}" text-anchor="middle" style="fill:var(--ink)">${h.h}${h.h===0&&cw*hl>=40?' Uhr':''}</text>`});
   s+=`<circle cx="${sx}" cy="${yKn}" r="6.5" fill="#e4002b" stroke="#fff" stroke-width="2"/>`;
+  s+=`<rect class="grip" x="${sx-20}" y="${yKn-12}" width="40" height="${y1-yKn+14}" fill="none"/>`;   // Lage des Griffs
   geo={x0,cw,n:N};
-  svg.innerHTML=`<defs>${ICEP}${FOGP}</defs>`+s;
+  svg.innerHTML=`<defs>${ICEP}${FOGP}</defs>`+s;gripPos();
 }
 /* Roter Schieber: im Diagramm waagrecht ziehen wählt fortlaufend Tag bzw. Stunde; antippen ebenso (dieselbe Stunde noch einmal: zurück zum ganzen Tag) */
-let cDn=null;
-svg.addEventListener('pointerdown',e=>{if(!geo||(e.pointerType==='mouse'&&e.button))return;cDn={x:e.clientX,y:e.clientY,go:false,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(er){}});
+let cDn=null;const cg=$('#cgrip');
+// Griff über den roten Schieber legen (nach jedem Zeichnen; die Lage steht als unsichtbares Rechteck .grip im Diagramm)
+function gripPos(){const r0=svg.querySelector('.grip'),f=$('#fig').getBoundingClientRect(),r=r0&&r0.getBoundingClientRect();
+  if(!r||!r.width||!geo){cg.hidden=true;return}
+  cg.style.left=(r.left-f.left)+'px';cg.style.top=(r.top-f.top)+'px';cg.style.width=r.width+'px';cg.style.height=r.height+'px';cg.hidden=false}
+const cDown=e=>{if(!geo||(e.pointerType==='mouse'&&e.button))return;cDn={x:e.clientX,y:e.clientY,go:false,id:e.pointerId,grip:e.currentTarget===cg};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(er){}};
+svg.addEventListener('pointerdown',cDown);cg.addEventListener('pointerdown',cDown);
 // zweiter Finger auf dem Bildschirm: der Browser zoomt, die Schieber (hier und im Jahreslauf der Sonne) bleiben stehen
 document.addEventListener('touchstart',e=>{if(e.touches.length>1){cDn=null;sunDn=null}},{passive:true,capture:true});
-svg.addEventListener('pointermove',e=>{if(!cDn||!geo||e.pointerId!==cDn.id)return;
-  if(!cDn.go&&Math.abs(e.clientX-cDn.x)>5){if(e.pointerType==='touch'&&zoomed()){cDn=null;return}cDn.go=true}   // vergrößert: der Finger verschiebt den Ausschnitt
+const cMove=e=>{if(!cDn||!geo||e.pointerId!==cDn.id)return;
+  if(!cDn.go&&Math.abs(e.clientX-cDn.x)>(cDn.grip?2:5)){if(e.pointerType==='touch'&&zoomed()&&!cDn.grip){cDn=null;return}cDn.go=true}   // vergrößert: der Finger verschiebt den Ausschnitt – außer am Griff
   if(!cDn.go)return;
   const i=Math.max(0,Math.min(geo.n-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw)));
-  if(view==='d16'){if(i!==sel16){sel16=i;draw()}}else if(i!==selH){selH=i;draw()}});
-svg.addEventListener('pointerup',e=>{const d=cDn;cDn=null;if(!d||!geo||d.go||e.pointerId!==d.id||Math.abs(e.clientY-d.y)>10)return;
+  if(view==='d16'){if(i!==sel16){sel16=i;draw()}}else if(i!==selH){selH=i;draw()}};
+svg.addEventListener('pointermove',cMove);cg.addEventListener('pointermove',cMove);
+const cUp=e=>{const d=cDn;cDn=null;if(!d||!geo||d.go||e.pointerId!==d.id||Math.abs(e.clientY-d.y)>10)return;
   const i=Math.floor((e.clientX-svg.getBoundingClientRect().left-geo.x0)/geo.cw);if(i<0||i>=geo.n)return;
-  if(view==='d16')sel16=i;else selH=selH===i?-1:i;draw()});
-svg.addEventListener('pointercancel',()=>{cDn=null});
-svg.addEventListener('touchmove',e=>{if(e.touches.length>1){cDn=null;return}if(cDn&&cDn.go&&e.cancelable)e.preventDefault()},{passive:false});   // während des Ziehens rollt nichts mit
+  if(view==='d16')sel16=i;else selH=selH===i?-1:i;draw()};
+svg.addEventListener('pointerup',cUp);cg.addEventListener('pointerup',cUp);
+svg.addEventListener('pointercancel',()=>{cDn=null});cg.addEventListener('pointercancel',()=>{cDn=null});
+const cTm=e=>{if(e.touches.length>1){cDn=null;return}if(cDn&&cDn.go&&e.cancelable)e.preventDefault()};   // während des Ziehens rollt nichts mit
+svg.addEventListener('touchmove',cTm,{passive:false});cg.addEventListener('touchmove',cTm,{passive:false});
 svg.addEventListener('keydown',e=>{if(!geo)return;const k=e.key,d=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,cl=i=>Math.max(0,Math.min(geo.n-1,i));
   if(view==='d16'){if(d)sel16=cl(sel16+d);else if(k==='Home')sel16=0;else if(k==='End')sel16=geo.n-1;else if(k==='Enter'){const b=$('#sum [data-go]');if(b)setView(b.dataset.go);return}else return}
   else{if(d)selH=selH<0?(d>0?0:geo.n-1):cl(selH+d);else if(k==='Home')selH=0;else if(k==='End')selH=geo.n-1;else if(k==='Escape'&&selH>=0)selH=-1;else return}
