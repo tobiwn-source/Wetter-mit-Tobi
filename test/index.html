@@ -998,15 +998,15 @@ function drawSun(){
     +(arr(sun)?`<span style="left:${Math.max(6,fr(sun[0])/24*100)}%">↑ ${T(sun[0])}</span><span style="left:${Math.min(94,fr(sun[1])/24*100)}%">↓ ${T(sun[1])}</span>`:'')+(desk?(el.clientWidth>=1150?[0,3,6,9,12,15,18,21,24]:[0,6,12,18,24]).map(v=>`<em style="left:${v/24*100}%">${v} Uhr</em>`).join(''):'')+'</div>';
   h+='<div class="slg"><span><i style="background:#ffd24a"></i>Tag</span><span><i style="background:#6d93cf"></i>Dämmerung'+(desk&&el.clientWidth<1200?'':' (hell genug für draußen)')+'</span><span><i style="background:#2b4a86"></i>späte Dämmerung</span><span><i style="background:#0f1c3a"></i>Nacht</span>'+`<span${isT?'':' style="visibility:hidden"'}><i style="background:#e4002b;width:3px"></i>jetzt</span></div></div>`;
   // --- Jahresbild mit Schieber: der rote Schieber wählt den Tag ---
-  let W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=240;
+  let W=Math.max(280,Math.min(760,el.clientWidth-44)),Hh=256;
   const N=(Date.UTC(sy+1,0,1)-Date.UTC(sy,0,1))/864e5,si=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,key=[sy,desk?el.clientWidth+'x'+el.clientHeight:W,lkey(loc),off,H&&H.tz,Y,M,D].join(),sl=$('#sln');
   // nur der Tag hat gewechselt: Karte des Tages neu füllen und den Schieber versetzen (das Jahresbild bleibt stehen – so lässt sich der Schieber flüssig ziehen)
   if(sunG&&sunG.key===key&&sl&&$('#sday')){const dc=$('#sday');dc.innerHTML=h;sunG.h=Math.max(sunG.h,dc.getBoundingClientRect().height);dc.style.minHeight=sunG.h+'px';$('#sreset').style.visibility=isT?'hidden':'';sl.setAttribute('transform',`translate(${(sunG.x0+(si+.5)/N*(sunG.x1-sunG.x0)).toFixed(1)},0)`);const sv_=$('#syr');sv_.setAttribute('aria-valuenow',si+1);sv_.setAttribute('aria-valuetext',dTxt);sunGrip();return}
   el.classList.toggle('dk',desk);
   const frame=g=>`<section class="sc" id="sday">${h}</section><section class="sc sy"><div class="syh"><h2>Tageslicht im Jahr ${sy}</h2><button class="sec" id="sreset" data-d="0"${isT?' style="visibility:hidden"':''}>↩ Heute</button></div><svg id="syr" ${desk?'preserveAspectRatio="none"':`viewBox="0 0 ${W} ${Hh}" width="100%"`} tabindex="0" role="slider" aria-label="Tag wählen" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${si+1}" aria-valuetext="${esc(dTxt)}">${g}</svg>`
-    +'<div class="slg"><span>'+(desk?'gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder klicken · gestrichelt = heute · farbige Linien = Beginn der Jahreszeiten (Sonnenwenden, Tagundnachtgleichen)':'senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten')+'</span></div></section>';
+    +'<div class="slg"><span>'+(desk?'gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder klicken · gestrichelt = heute · farbige Linien = Beginn der Jahreszeiten (Sonnenwenden, Tagundnachtgleichen)':'senkrecht: Uhrzeit · gelb = Sonne am Himmel · <b style="color:#e4002b">roter Schieber</b> = gewählter Tag – ziehen oder antippen · gestrichelt = heute · farbige Linien = Sonnenwenden und Tagundnachtgleichen, dort beginnen die Jahreszeiten (Datum unter dem Band)')+'</span></div></section>';
   if(desk){el.innerHTML=frame('');const r=$('#syr').getBoundingClientRect();W=Math.max(600,Math.round(r.width));Hh=Math.max(200,Math.round(r.height))}
-  const x0=desk?54:26,x1=W-(desk?14:6),y0=desk?26:14,y1=desk?Hh-60:Hh-36,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
+  const x0=desk?54:26,x1=W-(desk?14:6),y0=desk?26:14,y1=desk?Hh-67:Hh-52,xx=i=>x0+(i+.5)/N*(x1-x0),yy=v=>y0+v/24*(y1-y0);
   const rows=[];for(let i=0;i<N;i++){const s=sd(sy,0,1+i),n=fr(s.noon);rows.push([s.nau,s.civ,s.sun].map(p=>span(p)||[n,n]))}
   const poly=(k,c)=>`<path d="M${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][0]).toFixed(1)).join(' L')} L${rows.map((r,i)=>xx(i).toFixed(1)+','+yy(r[k][1]).toFixed(1)).reverse().join(' L')} Z" fill="${c}"/>`;
   let g=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="#0f1c3a"/>`+poly(0,'#2b4a86')+poly(1,'#6d93cf')+poly(2,'#ffd24a');
@@ -1014,11 +1014,12 @@ function drawSun(){
   for(let m=0;m<12;m++){const i=(Date.UTC(sy,m,1)-Date.UTC(sy,0,1))/864e5,x=x0+i/N*(x1-x0);if(m)g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-opacity=".18"/>`;
     g+=`<text x="${x+(x1-x0)/24}" y="${y1+(desk?19:13)}" text-anchor="middle">${W<420?MON[m][0]:desk?MON[m]:MON[m].slice(0,3)}</text>`}
   // Jahreszeiten als Band unter den Monaten, Sonnenwenden und Tagundnachtgleichen als Linien
-  const bx=i=>x0+Math.max(0,Math.min(N,i))/N*(x1-x0),b0=y1+(desk?30:18),b1=y1+(desk?52:32);
+  const bx=i=>x0+Math.max(0,Math.min(N,i))/N*(x1-x0),b0=y1+(desk?27:18),b1=y1+(desk?47:32);
   evs.forEach((e,j)=>{const n=evs[j+1],xa=bx(e.i),xb=n?bx(n.i):x1;if(xb-xa<.5)return;
     g+=`<rect x="${xa.toFixed(1)}" y="${b0}" width="${(xb-xa).toFixed(1)}" height="${b1-b0}" fill="${SCOL[e.s]}"/>`;
-    if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+(desk?15.5:10.5)}" text-anchor="middle" style="fill:#0f1c3a;font-size:${desk?13.5:10}px;font-weight:700">${SEAS[e.s]}</text>`});
-  evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${desk?y1:b1}" stroke="${SCOL[e.s]}" stroke-width="2"/>`}});
+    if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+(desk?14.7:10.5)}" text-anchor="middle" style="fill:#0f1c3a;font-size:${desk?13.5:10}px;font-weight:700">${SEAS[e.s]}</text>`});
+  // … und unter dem Band das Datum, an dem die Jahreszeit beginnt
+  evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="${SCOL[e.s]}" stroke-width="2"/><text class="sdt" x="${Math.min(+x,W-(desk?22:17)).toFixed(1)}" y="${b1+(desk?16:13)}" text-anchor="middle" style="fill:var(--ink);font-size:${desk?13.5:W<300?10:11}px;font-weight:600">${(d=>d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.')(new Date(Date.UTC(sy,0,1+e.i)))}</text>`}});
   // Zeitumstellung: Beschriftung mittig im freien Feld zwischen den Jahreszeiten-Linien, von dort ein Strich mit Endpunkten zum Umstellungstag (Mitte des Sprungs beim Sonnenaufgang)
   const zl=[x0,x1].concat(evs.filter(e=>e.i>=0&&e.i<N).map(e=>xx(e.i)));
   zu.forEach(u=>{if(u.i<1||u.i>=N)return;
