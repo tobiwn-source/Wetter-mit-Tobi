@@ -207,7 +207,7 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 /* Karte des gewählten Tages: jede Zeile hat ihren festen Platz, damit die Karte für jeden Tag gleich hoch ist und das Jahresbild darunter beim Ziehen des Schiebers nicht wandert */
 .sv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;margin:2px 0 4px;align-items:baseline}.sv>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
 .sv b{font-size:18px}.sv .k,.sn2{color:var(--mut)}.sn2{font-size:13px}
-@media (max-width:350px){.sv{font-size:13px;gap:5px 10px}.sv b{font-size:16px}.sn2{font-size:12px}}
+@media (max-width:350px){.sv{font-size:13px;gap:5px 10px}.sv b{font-size:16px}.sn2{font-size:12px}}@media (max-width:350px){.sv.zu{gap:5px 6px}.sv.zu b{font-size:15px}}
 .sm{font-size:14.5px;line-height:1.3;min-height:2.6em;margin:6px 0 4px;font-weight:600}
 .sbar{position:relative;height:24px;border-radius:7px;margin:12px 0 22px;background:#0f1c3a;overflow:visible}
 .sbar>div{position:absolute;top:0;bottom:0}.sbar>div:first-child{border-radius:7px 0 0 7px}
@@ -228,7 +228,8 @@ footer{flex:none;font-size:12px;color:var(--mut);padding:4px 10px 6px;display:fl
 #sun.dk .snav h2 span:first-child{font-size:14px}#sun.dk .snav h2 span+span{font-size:21px}
 #sun.dk .sm{font-size:16px}#sun.dk .sea{font-size:14px;margin-bottom:0}
 #sun.dk .sv{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));font-size:15px;gap:6px 24px;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(128,142,158,.3)}#sun.dk .sv b{font-size:21px}#sun.dk .sn2{font-size:14px}
-@media (min-width:1600px){#sun.dk .sv{grid-template-columns:repeat(8,auto);justify-content:space-between}}
+#sun.dk .sv.zu{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:1199px){#sun.dk .sv.zu{grid-template-columns:1fr 1.1fr 1.25fr 1.3fr 1fr;gap:6px 10px;font-size:14px}#sun.dk .sv.zu b{font-size:18px}}#sun.dk .sv.zu>:nth-child(9){order:1}#sun.dk .sv.zu>:nth-child(n+5):nth-child(-n+8){order:2}#sun.dk .sv.zu>:nth-child(10){order:3}   /* mit Zeitumstellung zehn Werte: zwei Reihen zu fünf, Tageslänge und Unterschied bleiben nebeneinander */
+@media (min-width:1600px){#sun.dk .sv:not(.zu){grid-template-columns:repeat(8,auto);justify-content:space-between}}
 #sun.dk .sbar{height:48px;border-radius:10px;margin:26px 0 32px}#sun.dk .sbar>div:first-child{border-radius:10px 0 0 10px}
 #sun.dk .sbar>i{top:-6px;bottom:-6px;width:3px}#sun.dk .sbar>span{top:53px;font-size:14px}
 #sun.dk .sbar>em{display:block;position:absolute;top:-21px;transform:translateX(-50%);font-size:12.5px;font-style:normal;color:var(--mut);white-space:nowrap}#sun.dk .sbar>em:first-of-type{transform:none}#sun.dk .sbar>em:last-of-type{transform:translateX(-100%)}
@@ -925,6 +926,16 @@ const SEQ=(()=>{const R=Math.PI/180,mem={},C=[[2451623.80984,365242.37404,.05169
     [45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
   return y=>mem[y]||(mem[y]=C.map(c=>{const Y=(y-2000)/1000,J=c[0]+Y*(c[1]+Y*(c[2]+Y*(c[3]+Y*c[4]))),T=(J-2451545)/36525,W=(35999.373*T-2.47)*R,dl=1+.0334*Math.cos(W)+.0007*Math.cos(2*W),S=P.reduce((a,p)=>a+p[0]*Math.cos((p[1]+p[2]*T)*R),0);
     return(J+.00001*S/dl-2440587.5)*864e5-69e3}))})();   // −69 s: Erdzeit → Weltzeit
+/* Zeitumstellungen eines Jahres am Ort, aus der Zeitzone gelesen (gilt weltweit; leer, wo die Uhr nicht umgestellt wird):
+   ms = Zeitpunkt, s = true: Sommerzeit beginnt, von/bis = Uhrzeit vorher und nachher */
+const tzUm=(()=>{const mem={};return(tz,y)=>{const k=tz+y;if(mem[k])return mem[k];const r=[];
+  try{const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}),
+      of=ms=>{const p={};f.formatToParts(ms).forEach(x=>p[x.type]=+x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-ms},
+      uh=ms=>{const d=new Date(ms);return d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')},E=Date.UTC(y+1,0,1);
+    for(let a=Date.UTC(y,0,1),o=of(a);a<E;){const b=Math.min(E,a+6048e5),q=of(b);
+      if(q!==o){let u=a,v=b;while(v-u>6e4){const m=u+Math.floor((v-u)/12e4)*6e4;if(of(m)===o)u=m;else v=m}r.push({ms:v,s:q>o,von:uh(v+o),bis:uh(v+q)})}
+      a=b;o=q}}catch(e){}
+  return mem[k]=r}})();
 const SEAS=['Frühling','Sommer','Herbst','Winter'],SCOL=['#86dc8f','#ffa64d','#e0905a','#93c8ff'];
 let sunSel=null,sunG=null,sunDn=null;   // gewählter Tag [Jahr, Monat, Tag] (null = heute) · Maße des Jahresbilds · laufender Zug am Schieber
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -963,17 +974,21 @@ function drawSun(){
   const ymd=ms=>{if(dfm){const p=dfm.formatToParts(ms),g=k=>+p.find(x=>x.type===k).value;return[g('year'),g('month')-1,g('day')]}const d=new Date(ms+off);return[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
   const south=loc.lat<0,evs=[];[sy-1,sy,sy+1].forEach(y=>SEQ(y).forEach((ms,k)=>{const[a,b,c]=ymd(ms);evs.push({ms,k,s:(k+(south?2:0))%4,i:Math.round((Date.UTC(a,b,c)-Date.UTC(sy,0,1))/864e5)})}));
   const evN=e=>e.k%2?(e.s===1?'Sommersonnenwende':'Wintersonnenwende'):'Tagundnachtgleiche';
-  const siD=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,evC=evs.filter(e=>e.i<=siD).pop(),evX=evs.find(e=>e.i>siD);
+  const wide=el.clientWidth>=470,siD=(Date.UTC(sy,sm,sdd)-Date.UTC(sy,0,1))/864e5,evC=evs.filter(e=>e.i<=siD).pop(),evX=evs.find(e=>e.i>siD);
   let sea;if(evC.i===siD)sea=`${SEAS[evC.s]}anfang · `+(evC.k%2?`Sonnenwende um ${T(evC.ms)} · ${evC.s===1?'längster':'kürzester'} Tag`:`Tagundnachtgleiche um ${T(evC.ms)}`);
   else{const n=evX.i-siD,dx=new Date(Date.UTC(sy,0,1+evX.i,12));sea=`${SEAS[evC.s]} · ${evN(evX)} ${n===1?'morgen':'in '+n+' Tagen'} <span class="nw">(${dx.getUTCDate()}.${dx.getUTCMonth()+1}.)</span>`}
+  // Zeitumstellung: vom gewählten Tag aus der jeweils nächste Beginn von Sommer- und Winterzeit; am Umstellungstag selbst steht, was die Uhr macht
+  const zu=H&&H.tz?tzUm(H.tz,sy).concat(tzUm(H.tz,sy+1)).map(u=>{const[a,b,c]=ymd(u.ms);return Object.assign({y:a,m:b,d:c,i:Math.round((Date.UTC(a,b,c)-Date.UTC(sy,0,1))/864e5)},u)}):[];
+  const zN=s=>{const u=zu.find(u=>u.s===s&&u.i>=siD);return u?u.d+'.'+(u.m+1)+'.'+(u.y===sy?'':wide?u.y:String(u.y).slice(2)):'–'},zH=zu.find(u=>u.i===siD);
+  if(zH)sea=`${SEAS[evC.s]} · Zeitumstellung: Uhr um ${zH.von} auf ${zH.bis} ${zH.s?'vorstellen':'zurückstellen'}`;
   const dU=new Date(Date.UTC(sy,sm,sdd,12)),wd=dU.toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'}),dm=dU.toLocaleDateString('de-DE',Object.assign({day:'numeric',month:'long',timeZone:'UTC'},sy===Y?{}:{year:'numeric'})),dTxt=wd+', '+dm;
   // „jetzt“ in der Legende behält seinen Platz auch dann, wenn es nicht zu sehen ist – sonst spränge die Höhe
   // am Rechner (breites, hohes Fenster): Tag oben über die ganze Breite, das Jahresbild füllt die übrige Höhe und wird in seiner wahren Größe gezeichnet
   const desk=el.clientWidth>=1000&&el.clientHeight>=600;
   let h=`<div class="sdl"><div class="snav"><button data-d="-1" aria-label="Einen Tag zurück">‹</button><h2><span>${isT?'Heute · ':''}${esc(wd)}</span><span>${esc(dm)}</span></h2><button data-d="1" aria-label="Einen Tag weiter">›</button></div>`
     +`<p class="sm" aria-live="polite">${msg}</p><p class="sea"><i style="background:${SCOL[evC.s]}"></i><span>${sea}</span></p>`;
-  const wide=el.clientWidth>=470;
-  h+='<div class="sv">'+kv2(wide?'Sonnenaufgang':'Aufgang',arr(sun)?T(sun[0]):'–')+kv2(wide?'Sonnenuntergang':'Untergang',arr(sun)?T(sun[1]):'–')
+  h+=`<div class="sv${zu.length?' zu':''}">`+kv2(wide?'Sonnenaufgang':'Aufgang',arr(sun)?T(sun[0]):'–')+kv2(wide?'Sonnenuntergang':'Untergang',arr(sun)?T(sun[1]):'–')
+    +(zu.length?kv2(wide?'Sommerzeit ab':'Sommerzeit',zN(true))+kv2(wide?'Winterzeit ab':'Winterzeit',zN(false)):'')
     +kv2('Tageslänge',dur(len(t)))+`<span class="sn2">${dif(len(t)-len(yd))} min ${isT?'zu gestern':'zum Vortag'}</span>`
     +kv2('Hell ab',arr(civ)?T(civ[0]):'–')+kv2('Dunkel ab',arr(civ)?T(civ[1]):'–')
     +kv2('Höchststand',T(t.noon))+kv2('Sonnenhöhe',r0(Math.max(t.alt,-90))+'°')+'</div></div><div class="sdr">';
@@ -1004,6 +1019,8 @@ function drawSun(){
     g+=`<rect x="${xa.toFixed(1)}" y="${b0}" width="${(xb-xa).toFixed(1)}" height="${b1-b0}" fill="${SCOL[e.s]}"/>`;
     if(xb-xa>=(W<420?40:46))g+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${b0+(desk?15.5:10.5)}" text-anchor="middle" style="fill:#0f1c3a;font-size:${desk?13.5:10}px;font-weight:700">${SEAS[e.s]}</text>`});
   evs.forEach(e=>{if(e.i>=0&&e.i<N){const x=xx(e.i).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${desk?y1:b1}" stroke="${SCOL[e.s]}" stroke-width="2"/>`}});
+  zu.forEach(u=>{if(u.i<0||u.i>=N)return;const x=x0+u.i/N*(x1-x0),fs=desk?13:10,n=u.s?'Sommerzeit':'Winterzeit',tx=Math.min(x+(desk?6:4),x1-fs*5.5),r=rows[u.i][2],st=`text-anchor="start" style="fill:#fff;font-size:${fs}px;font-weight:600;paint-order:stroke;stroke:#0f1c3a;stroke-width:3px;stroke-linejoin:round"`;
+    g+=`<g class="zuf"><path d="M${x.toFixed(1)},${y0} V${yy(r[0]).toFixed(1)} M${x.toFixed(1)},${yy(r[1]).toFixed(1)} V${y1}" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><text x="${tx.toFixed(1)}" y="${y0+fs}" ${st}>${n}</text><text x="${tx.toFixed(1)}" y="${(y0+fs*2.1).toFixed(1)}" ${st}>ab ${u.d}.${u.m+1}.</text></g>`});
   if(sy===Y){const tx=xx((Date.UTC(Y,M,D)-Date.UTC(Y,0,1))/864e5);g+=`<line x1="${tx}" x2="${tx}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   g+=`<g id="sln" transform="translate(${xx(si).toFixed(1)},0)"><line y1="${y0-(desk?9:6)}" y2="${y1}" stroke="#e4002b" stroke-width="${desk?3.5:3}" stroke-linecap="round"/><circle cy="${y0-(desk?8:5)}" r="${desk?9.5:7.5}" fill="#e4002b" stroke="#fff" stroke-width="2"/><rect x="-22" y="0" width="44" height="${Hh}" fill="transparent"/></g>`;
   if(desk){const s_=$('#syr');s_.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s_.innerHTML=g}else el.innerHTML=frame(g);
@@ -2692,7 +2709,7 @@ const HP=[
   <p><b>Zoomen</b> mit zwei Fingern – von der <b>Weltkugel</b> bis in deinen Ort. Ort <b>antippen</b> zeigt die Werte genau dort. Rechts springt die <b>Stecknadel</b> direkt auf deinen Ort (10 km Umkreis), die <b>Kugel</b> zur ganzen Welt; ein zweiter Druck führt zurück.</p>
   <p>Der rote Punkt ist dein Ort. <b>Tippst du woanders hin</b>, bekommst du die Vorhersage für genau dort.</p>`,
  ()=>`<h2 id="hpt">Sonne: Tag und Nacht</h2>
-  <p>Sonnenauf- und -untergang, ab wann es hell und ab wann es dunkel ist.</p>
+  <p>Sonnenauf- und -untergang, ab wann es hell und ab wann es dunkel ist – und wann die Uhr auf Sommer- und Winterzeit umgestellt wird.</p>
   <p>Im <b>Jahresbild</b> den <b>roten Schieber</b> ziehen (oder antippen) – dann gelten alle Zeiten für diesen Tag. Mit <b>‹ ›</b> geht es tageweise, <b>„Heute“</b> springt zurück.</p>`,
  instHTML];
 let hpMode='help';
