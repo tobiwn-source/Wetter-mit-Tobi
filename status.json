@@ -1,0 +1,21 @@
+{
+ "zeit": "2027-01-02T18:29:30Z",
+ "haupt": {
+  "ok": true,
+  "fehler": [],
+  "warn": [
+   "Hamburg: einfaches Modell zum Vergleich nicht erreichbar"
+  ],
+  "art": "",
+  "modus": "normal"
+ },
+ "test": {
+  "ok": true,
+  "fehler": [],
+  "warn": [
+   "Ulm: einfaches Modell zum Vergleich nicht erreichbar"
+  ],
+  "art": "",
+  "modus": "normal"
+ }
+}
